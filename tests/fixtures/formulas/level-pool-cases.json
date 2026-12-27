@@ -9,7 +9,7 @@
       "locator": "example 17-1, tables 17-4 (columns 1 and 10), 17-5 and 17-7 (columns 2 and 5), pp. 17-11 to 17-17"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         0.0,
         1250.0,
         2500.0,
@@ -43,7 +43,7 @@
         20199960.0,
         25674840.0
       ],
-      "table_outflow_m3s": [
+      "table_outflow_m3_per_s": [
         0.0,
         50.0,
         150.0,
@@ -56,10 +56,10 @@
         10000.0
       ],
       "subreaches": 1,
-      "initial_outflow_m3s": 0.0
+      "initial_outflow_m3_per_s": 0.0
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         0.0,
         290.0,
         1016.0,
@@ -82,31 +82,31 @@
       ]
     },
     "printed_precision": {
-      "outflow_m3s": 1.0
+      "outflow_m3_per_s": 1.0
     },
     "intermediate_rounding": [
       {
         "step": "the average inflows that end in .5 are printed and used rounded up (4,687.5 as 4,688; eight steps of Table 17-7, column 3)",
         "effect": {
-          "outflow_m3s": 0.52
+          "outflow_m3_per_s": 0.52
         }
       },
       {
         "step": "the outflow is printed to whole ft3/s and the printed value enters the next state (1,875 + 625 - 290 = 2,210, Table 17-6)",
         "effect": {
-          "outflow_m3s": 0.26
+          "outflow_m3_per_s": 0.26
         }
       },
       {
         "step": "the working curve of Table 17-5, column 5, printed to 0.1 ft3/s and read by interpolation; first-order worst case of its rows on their own",
         "effect": {
-          "outflow_m3s": 0.043
+          "outflow_m3_per_s": 0.043
         }
       },
       {
         "step": "the storage of Table 17-4, column 10, printed to 0.1 ft3/s-h (its working curve 348.9 for 2 x 136.9 + 75 = 348.8 shows unrounded storages); first-order worst case of its rows on their own (row 0, the empty reach, is exact); a datum common to all rows changes no outflow",
         "effect": {
-          "outflow_m3s": 0.085
+          "outflow_m3_per_s": 0.085
         }
       }
     ],
@@ -134,7 +134,7 @@
       "locator": "example 17-2, tables 17-8, 17-11 and 17-12, text pp. 17-22 and 17-25"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         0,
         70,
         79,
@@ -162,7 +162,7 @@
         74606400.0,
         101476800.0
       ],
-      "table_outflow_m3s": [
+      "table_outflow_m3_per_s": [
         0.0,
         11.6,
         32.8,
@@ -178,10 +178,10 @@
         401.0
       ],
       "subreaches": 1,
-      "initial_outflow_m3s": 0.0
+      "initial_outflow_m3_per_s": 0.0
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         0.0,
         3.0,
         9.0,
@@ -195,38 +195,38 @@
       ]
     },
     "printed_precision": {
-      "outflow_m3s": 1.0,
-      "inflow_m3s": 1.0
+      "outflow_m3_per_s": 1.0,
+      "inflow_m3_per_s": 1.0
     },
     "intermediate_rounding": [
       {
         "step": "the average inflows printed to whole ft3/s, half to even (200.5 as 200, 93.5 as 94), and used (Table 17-12, column 3)",
         "effect": {
-          "outflow_m3s": 0.12
+          "outflow_m3_per_s": 0.12
         }
       },
       {
         "step": "the outflow printed to whole ft3/s and the printed value entering the next state (Table 17-12, column 6: 74 + 35 - 3 = 106)",
         "effect": {
-          "outflow_m3s": 0.059
+          "outflow_m3_per_s": 0.059
         }
       },
       {
         "step": "the working curve for a step of 0.5 d, Table 17-11 column 6, O2/2 and S2/dt rounded to whole ft3/s (step 3); the printed curve against the exact one",
         "effect": {
-          "outflow_m3s": 0.073
+          "outflow_m3_per_s": 0.073
         }
       },
       {
         "step": "the storage of Table 17-11, column 3, printed to 0.1 ft3/s-d; first-order worst case of its rows on their own (row 0, the crest, is exact)",
         "effect": {
-          "outflow_m3s": 0.039
+          "outflow_m3_per_s": 0.039
         }
       },
       {
         "step": "the discharge of Table 17-11, column 2, printed to 0.1 ft3/s; first-order worst case of its rows on their own (row 0, the crest, is exact)",
         "effect": {
-          "outflow_m3s": 0.072
+          "outflow_m3_per_s": 0.072
         }
       }
     ],
@@ -253,7 +253,7 @@
       "locator": "example 17-2, tables 17-8, 17-11 and 17-12, text pp. 17-22 and 17-25"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         245,
         269,
         308,
@@ -287,7 +287,7 @@
         74606400.0,
         101476800.0
       ],
-      "table_outflow_m3s": [
+      "table_outflow_m3_per_s": [
         0.0,
         11.6,
         32.8,
@@ -303,10 +303,10 @@
         401.0
       ],
       "subreaches": 1,
-      "initial_outflow_m3s": 115.43473818646231
+      "initial_outflow_m3_per_s": 115.43473818646231
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         115.0,
         119.0,
         122.0,
@@ -327,44 +327,44 @@
       "storage_peak_m3": 55848960.0
     },
     "printed_precision": {
-      "outflow_m3s": 1.0,
-      "inflow_m3s": 1.0,
-      "initial_outflow_m3s": 0.021967,
+      "outflow_m3_per_s": 1.0,
+      "inflow_m3_per_s": 1.0,
+      "initial_outflow_m3_per_s": 0.021967,
       "storage_peak_m3": 8640.0
     },
     "intermediate_rounding": [
       {
         "step": "the average inflows printed to whole ft3/s, half to even (200.5 as 200, 93.5 as 94), and used (Table 17-12, column 3)",
         "effect": {
-          "outflow_m3s": 0.093,
+          "outflow_m3_per_s": 0.093,
           "storage_peak_m3": 77808.0
         }
       },
       {
         "step": "the outflow printed to whole ft3/s and the printed value entering the next state (Table 17-12, column 6: 257 + 2,784 - 115 = 2,926)",
         "effect": {
-          "outflow_m3s": 0.14,
+          "outflow_m3_per_s": 0.14,
           "storage_peak_m3": 117130.0
         }
       },
       {
         "step": "the working curve for a step of 0.1 d, Table 17-11 column 8, O2/2 and S2/dt rounded to whole ft3/s (step 3); the printed curve against the exact one",
         "effect": {
-          "outflow_m3s": 0.11,
+          "outflow_m3_per_s": 0.11,
           "storage_peak_m3": 92031.0
         }
       },
       {
         "step": "the storage of Table 17-11, column 3, printed to 0.1 ft3/s-d; first-order worst case of its rows on their own (row 0, the crest, is exact)",
         "effect": {
-          "outflow_m3s": 0.2,
+          "outflow_m3_per_s": 0.2,
           "storage_peak_m3": 171648.0
         }
       },
       {
         "step": "the discharge of Table 17-11, column 2, printed to 0.1 ft3/s; first-order worst case of its rows on their own (row 0, the crest, is exact)",
         "effect": {
-          "outflow_m3s": 0.5,
+          "outflow_m3_per_s": 0.5,
           "storage_peak_m3": 418320.0
         }
       },
@@ -400,7 +400,7 @@
       "locator": "example 17-2, tables 17-8, 17-11 and 17-12, text pp. 17-22 and 17-25"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         164,
         138,
         118,
@@ -427,7 +427,7 @@
         74606400.0,
         101476800.0
       ],
-      "table_outflow_m3s": [
+      "table_outflow_m3_per_s": [
         0.0,
         11.6,
         32.8,
@@ -443,10 +443,10 @@
         401.0
       ],
       "subreaches": 1,
-      "initial_outflow_m3s": 354.9581589958159
+      "initial_outflow_m3_per_s": 354.9581589958159
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         355.0,
         249.0,
         174.0,
@@ -459,39 +459,39 @@
       ]
     },
     "printed_precision": {
-      "outflow_m3s": 1.0,
-      "inflow_m3s": 1.0,
-      "initial_outflow_m3s": 0.050209
+      "outflow_m3_per_s": 1.0,
+      "inflow_m3_per_s": 1.0,
+      "initial_outflow_m3_per_s": 0.050209
     },
     "intermediate_rounding": [
       {
         "step": "the average inflows printed to whole ft3/s, half to even (200.5 as 200, 93.5 as 94), and used (Table 17-12, column 3)",
         "effect": {
-          "outflow_m3s": 0.053
+          "outflow_m3_per_s": 0.053
         }
       },
       {
         "step": "the outflow printed to whole ft3/s and the printed value entering the next state (Table 17-12, column 6: 151 + 1,295 - 355 = 1,091)",
         "effect": {
-          "outflow_m3s": 0.2
+          "outflow_m3_per_s": 0.2
         }
       },
       {
         "step": "the working curve for a step of 0.5 d, Table 17-11 column 6, O2/2 and S2/dt rounded to whole ft3/s (step 3); the printed curve against the exact one",
         "effect": {
-          "outflow_m3s": 0.25
+          "outflow_m3_per_s": 0.25
         }
       },
       {
         "step": "the storage of Table 17-11, column 3, printed to 0.1 ft3/s-d; first-order worst case of its rows on their own (row 0, the crest, is exact)",
         "effect": {
-          "outflow_m3s": 0.15
+          "outflow_m3_per_s": 0.15
         }
       },
       {
         "step": "the discharge of Table 17-11, column 2, printed to 0.1 ft3/s; first-order worst case of its rows on their own (row 0, the crest, is exact)",
         "effect": {
-          "outflow_m3s": 0.73
+          "outflow_m3_per_s": 0.73
         }
       }
     ],

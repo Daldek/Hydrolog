@@ -1,7 +1,7 @@
-"""Documents in the old and in the present field names are read alike (DAT-1.1).
+"""Documents in the old field names are read for good, as those in the present ones.
 
-The readers take a field by its presence, the present name where both stand, and pass
-over a field they do not know (DAT-6.1). Hydrolog still writes the old names.
+The readers take a field by its presence, the present name where both stand (DAT-1.1,
+DAT-1.2), and pass over a field they do not know (DAT-6.1).
 """
 
 from __future__ import annotations
@@ -16,11 +16,11 @@ import pytest
 from jsonschema import Draft202012Validator
 from szkarpawa import UnknownField
 
-from hydrolog._field_names import PresentName, present_names
-from hydrolog.catalog.inputs import load_hydrograph, load_rating
+from hydrolog._field_names import present_names
+from hydrolog.catalog.inputs import load_hydrograph, load_rating, read_table
 from hydrolog.exceptions import InputDataError, InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.routing import Hydrograph, RoutingNetwork
+from hydrolog.routing import RoutingNetwork
 from hydrolog.tool import TOOL
 
 NAMES = present_names()
@@ -146,7 +146,7 @@ class TestTheNetwork:
 
         network = RoutingNetwork.from_document(document)
 
-        read = network.node("A").hydrograph.discharge_m3s
+        read = network.node("A").hydrograph.discharge_m3_per_s
         np.testing.assert_array_equal(read, np.asarray(flows, dtype=float))
 
     def test_two_names_with_different_values_are_refused(self, tmp_path):
@@ -189,44 +189,34 @@ class TestTheNetwork:
             RoutingNetwork.from_document(document)
         assert caught.value.details["reason"] == "wrong_type"
 
-    def test_the_document_is_still_written_in_the_old_names(self):
-        network = RoutingNetwork.from_document(renamed(NETWORK))
-
-        written = network.to_document()
-
-        assert written == RoutingNetwork.from_document(NETWORK).to_document()
-        assert "discharge_m3s" in written["nodes"][0]
-
-    @pytest.mark.parametrize("document", [NETWORK, renamed(NETWORK)])
-    def test_the_schema_takes_both_forms(self, document):
+    def test_the_schema_refuses_half_a_source_and_two_sources(self):
         validator = schema("hydrolog-network-1.schema.json")
+        document = renamed(NETWORK)
         validator.validate(document)
 
         broken = copy.deepcopy(document)
         del broken["nodes"][0]["times_min"]
         assert not validator.is_valid(broken)
 
-    def test_the_schema_still_refuses_two_sources_of_a_subcatchment(self):
-        document = copy.deepcopy(NETWORK)
         document["nodes"][1].update(times_min=[0, 10], discharge_m3_per_s=[1, 2])
 
-        assert not schema("hydrolog-network-1.schema.json").is_valid(document)
+        assert not validator.is_valid(document)
 
     @pytest.mark.parametrize(
         ("node", "field", "value"),
         [
-            (0, "discharge_m3_per_s", [1, -9, 4, 1]),
-            (2, "initial_outflow_m3_per_s", -1),
-            (2, "reference_discharge_m3_per_s", 0),
-            (3, "outflow_m3_per_s", [0, 5, 4]),
+            (0, "discharge_m3s", [1, -9, 4, 1]),
+            (2, "initial_outflow_m3s", -1),
+            (2, "reference_discharge_m3s", 0),
+            (3, "outflow_m3s", [0, 5, 4]),
         ],
     )
     def test_an_error_names_the_field_as_the_document_does(
         self, node, field, value, tmp_path
     ):
-        document = renamed(NETWORK)
+        document = copy.deepcopy(NETWORK)
         document["nodes"][node][field] = value
-        old = next(name for name, present in NAMES.items() if present == field)
+        present = NAMES[field]
 
         for refused in (
             lambda: RoutingNetwork.from_document(document),
@@ -236,7 +226,7 @@ class TestTheNetwork:
                 refused()
             details = caught.value.details
             assert field in (details.get("field"), details.get("option"))
-            assert field in str(caught.value) and old not in str(caught.value)
+            assert field in str(caught.value) and present not in str(caught.value)
 
     def test_unknown_fields_are_passed_over_and_named_once(self, tmp_path):
         document = copy.deepcopy(NETWORK)
@@ -264,7 +254,7 @@ class TestTheNetwork:
         assert [sorted(item.message.details["fields"]) for item in caught] == [
             sorted(fields)
         ]
-        schema("hydrolog-network-1.schema.json").validate(document)
+        schema("hydrolog-network-1.schema.json").validate(renamed(document))
 
 
 class TestTheTables:
@@ -278,7 +268,7 @@ class TestTheTables:
 
         envelope = TOOL.run_command("route lag", {"lag_min": 10, "input_file": path})
 
-        assert envelope.result.inflow_peak_m3s == 9.0
+        assert envelope.result.inflow_peak_m3_per_s == 9.0
         assert "unit_assumed" not in [notice.code for notice in envelope.notices]
 
     @pytest.mark.parametrize("unit", ["", " [m3/s]"])
@@ -292,7 +282,7 @@ class TestTheTables:
             "route level-pool", {"rating_file": str(path), **options}
         )
 
-        assert envelope.result.outflow_peak_m3s > 1.0
+        assert envelope.result.outflow_peak_m3_per_s > 1.0
 
     @pytest.mark.parametrize(
         ("header", "read"),
@@ -337,6 +327,44 @@ class TestTheTables:
 
         assert load_rating(rating_file=path)[1].tolist() == [0.0, 5.0]
 
+    @pytest.mark.parametrize("name", ["Q_m3s", "Q_m3_per_s"])
+    def test_either_suffix_of_a_column_states_its_unit(self, name, tmp_path):
+        path = tmp_path / "gauging.csv"
+        path.write_text(f"{name}\n1\n", "utf-8")
+
+        _, unit = read_table(path).numbers_in(name, "m3/s", option="discharge_column")
+
+        assert unit == "m3/s"
+
+    @pytest.mark.parametrize(
+        ("name", "unit", "read", "declared"),
+        [
+            ("Q_l_per_s", "m3/s", 0.5, "l/s"),
+            ("P_cm", "mm", 5000.0, "cm"),
+            ("time_h", "min", 30000.0, "h"),
+            ("time_min", "min", 500.0, "min"),
+            ("P_m", "mm", 500.0, None),  # may be a mean
+        ],
+    )
+    def test_the_end_of_a_name_states_another_unit(
+        self, name, unit, read, declared, tmp_path
+    ):
+        path = tmp_path / "a.csv"
+        path.write_text(f"{name}\n500\n", "utf-8")
+
+        values, found = read_table(path).numbers_in(name, unit, option="value_column")
+
+        assert (values.tolist(), found) == ([read], declared)
+
+    def test_a_rate_in_a_name_is_no_depth(self, tmp_path):
+        path = tmp_path / "a.csv"
+        path.write_text("P_mm_per_h\n500\n", "utf-8")
+
+        with pytest.raises(InvalidParameterError) as caught:
+            read_table(path).numbers_in("P_mm_per_h", "mm", option="value_column")
+
+        assert caught.value.details["reason"] == "unit_mismatch"
+
     def test_the_present_name_counts_where_both_stand(self, tmp_path):
         path = tmp_path / "inflow.csv"
         path.write_text(
@@ -352,7 +380,7 @@ class TestTheWatershed:
 
         assert new == WatershedParameters.from_dict(WATERSHED)
         assert (new.forest_percent, new.urban_percent) == (40.0, 5.0)
-        assert new.to_dict()["forest_pct"] == 40.0
+        assert new.to_dict()["forest_percent"] == 40.0
 
     def test_the_system_of_the_heights_is_kept(self):
         fields = {"area_km2": 3.0, "elevation_max_m": 330.0, "elevation_min_m": 210.0}
@@ -405,33 +433,3 @@ class TestTheSeries:
         # a program wrote a hand-off: its next version may add a field (DAT-6.1)
         assert unknown(handed_off) == []
         assert handed_off.to_dict()["result"] == alone.to_dict()["result"]
-
-
-class TestTheResults:
-    def test_the_schema_of_a_result_takes_both_forms(self):
-        validator = schema("hydrolog-route-lag-1.schema.json")
-        written = TOOL.run_command(
-            "route lag",
-            {
-                "lag_min": 10,
-                "times_min": [0, 10, 20],
-                "discharge_m3_per_s": [1, 9, 1],
-            },
-        ).to_dict()["result"]
-
-        assert "outflow_m3s" in written
-        validator.validate(written)
-        present = renamed(written)
-        validator.validate(present)
-        del present["outflow_peak_m3_per_s"]
-        assert not validator.is_valid(present)
-
-    def test_the_present_name_of_an_attribute_is_the_stored_one(self):
-        hydrograph = Hydrograph([0, 10, 20], [1, 9, 1])
-
-        with warnings.catch_warnings():
-            warnings.simplefilter("error")
-            assert hydrograph.discharge_m3_per_s is hydrograph.discharge_m3s
-            assert hydrograph.peak_discharge_m3_per_s == 9.0
-        assert isinstance(Hydrograph.discharge_m3_per_s, PresentName)
-        assert "discharge_m3_per_s" not in hydrograph.to_dict()

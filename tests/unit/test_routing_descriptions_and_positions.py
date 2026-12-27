@@ -33,7 +33,7 @@ from ._network_documents import FLOOD, TIMES, document, outlet, source
 
 POND = {
     "storage_m3": [0.0, 30000.0, 90000.0, 180000.0],
-    "outflow_m3s": [0.0, 10.0, 40.0, 100.0],
+    "outflow_m3_per_s": [0.0, 10.0, 40.0, 100.0],
 }
 PLACES = {
     "A": (0, 1),
@@ -57,7 +57,7 @@ def every_kind() -> dict:
     """A network of every kind of node: given and made subcatchments, a reach, a
     junction, a reservoir and the outlet."""
     return testing.network_document(
-        testing.subcatchment("A", times_min=TIMES, discharge_m3s=FLOOD),
+        testing.subcatchment("A", times_min=TIMES, discharge_m3_per_s=FLOOD),
         testing.subcatchment(
             "B",
             watershed=testing.watershed(),
@@ -181,7 +181,7 @@ class TestNothingThatIsComputedChanges:
             ).to_dict()
             tables = {
                 path.name: path.read_bytes()
-                for path in sorted((tmp_path / name).iterdir())
+                for path in sorted((tmp_path / name).glob("*.csv"))
             }
             outputs[name] = (text(envelope["result"]["nodes"]), tables)
 
@@ -269,7 +269,7 @@ class Half(Node):
 
     def evaluate(self, inflows, context):
         flow = inflows[0]
-        return NodeOutput(Hydrograph(flow.times_min, flow.discharge_m3s / 2))
+        return NodeOutput(Hydrograph(flow.times_min, flow.discharge_m3_per_s / 2))
 
     def describe(self, output=None):
         return []

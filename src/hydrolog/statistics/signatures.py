@@ -740,8 +740,9 @@ _FLOW_DAYS_ORACLE: Final = Oracle(
 
 _FLOW_DAYS_CONVENTIONS: Final = (
     "the frequency counts per day with a value, times 365.25 days: Addor et al.'s code "
-    "(sum(hf) / sum(avail_data) * 365.25); the codes of CAMELS-DE and CAMELS-PL divide "
-    "by every day of their frame, the days without a value too",
+    "(sum(hf) / sum(avail_data) * 365.25, with lf for the low flows); the codes of "
+    "CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a "
+    "value too",
     "an event is a run of consecutive days beyond the threshold, and a day without a "
     "value ends it, as in the code of CAMELS-DE; Addor et al.'s code drops such days "
     "and joins the runs around them",

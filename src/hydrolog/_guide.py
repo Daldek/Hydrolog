@@ -61,7 +61,7 @@ _COMPACT_GROUPS: Final[Mapping[str, str]] = {
         "watershed"
     ),
     "route": (
-        "route a hydrograph (`time_min`, `discharge_m3s`) through a reach, a "
+        "route a hydrograph (`time_min`, `discharge_m3_per_s`) through a reach, a "
         "reservoir or a river network, or lay a network out"
     ),
     "stats": (
@@ -126,7 +126,10 @@ _FLOWS: Final[tuple[Flow, ...]] = (
         "Design hydrograph of a watershed described by a JSON file",
         "The watershed file has the `WatershedParameters` format: only `area_km2` "
         "is required; the shape needs `perimeter_km`, `length_km`, Kirpich "
-        "`flow_path_length_km`, `flow_path_slope_m_per_m`, the runoff `cn`.",
+        "`flow_path_length_km`, `flow_path_slope_m_per_m`, the runoff `cn`. Without a "
+        "file: Hydrograf's `python -m scripts.delineate_dem` writes it and the outline "
+        "from a terrain raster (no server); `hydraulik model build` of the outline "
+        "with `--landcover-file` and `--hsg-file` gives the CN (`--cn`).",
         (
             Step(
                 "geometric, shape and relief indicators; a bad file is a "
@@ -142,7 +145,7 @@ _FLOWS: Final[tuple[Flow, ...]] = (
             ),
             Step(
                 "direct runoff (Beta hyetograph, SCS-CN with `cn` from the file, SCS "
-                "unit hydrograph): `peak_discharge_m3s`, `time_to_peak_min`, "
+                "unit hydrograph): `peak_discharge_m3_per_s`, `time_to_peak_min`, "
                 "`total_volume_m3`.",
                 "hydrograph generate",
                 _HYDROGRAPH,

@@ -14,7 +14,7 @@ The example of the University of Iowa (Lesson 27), ``K`` = 20 h, ``X`` = 0.25 an
 of 12 h, its flows in cfs (the scheme is linear in the discharge):
 
 >>> run = muskingum_route([100.0, 300.0, 680.0, 500.0], 720.0, 1200.0, 0.25, 1, 100.0)
->>> run.outflow_m3s.round(1).tolist()
+>>> run.outflow_m3_per_s.round(1).tolist()
 [100.0, 109.5, 236.5, 481.3]
 >>> [round(c, 4) for c in (run.c_current, run.c_previous, run.c_outflow)]
 [0.0476, 0.5238, 0.4286]
@@ -81,7 +81,7 @@ class MuskingumRoute:
 
     Attributes
     ----------
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow of the last sub-reach at every inflow ordinate [m3/s].
     c_current, c_previous, c_outflow : float
         Weights of ``I[t]``, ``I[t-1]`` and ``O[t-1]`` of one sub-reach.
@@ -91,7 +91,7 @@ class MuskingumRoute:
         What they would hold at rest under the last inflow ordinate, ``K I`` [m3].
     """
 
-    outflow_m3s: NDArray[np.float64]
+    outflow_m3_per_s: NDArray[np.float64]
     c_current: float
     c_previous: float
     c_outflow: float
@@ -125,7 +125,9 @@ def _representable(x: Values) -> bool:
     """
     k, step = x.real("k_min"), x.real("timestep_min")
     count = x.integer("subreaches")
-    peak = max(float(np.max(x.array("inflow_m3s"))), x.real("initial_outflow_m3s"))
+    peak = max(
+        float(np.max(x.array("inflow_m3_per_s"))), x.real("initial_outflow_m3_per_s")
+    )
     seconds = k * SECONDS_PER_MINUTE
     return (
         min(step, k / count, step * count / k) >= _SMALLEST_NORMAL
@@ -137,15 +139,15 @@ def _representable(x: Values) -> bool:
 def _route(x: Values) -> dict[str, object]:
     count = x.integer("subreaches")
     run = route_muskingum_cascade(
-        x.array("inflow_m3s"),
+        x.array("inflow_m3_per_s"),
         x.real("k_min") / count,
         x.real("x"),
         x.real("timestep_min"),
         count,
-        x.real("initial_outflow_m3s"),
+        x.real("initial_outflow_m3_per_s"),
     )
     return {
-        "outflow_m3s": run.outflow,
+        "outflow_m3_per_s": run.outflow,
         "c_current": run.weights[0],
         "c_previous": run.weights[1],
         "c_outflow": run.weights[2],
@@ -162,9 +164,9 @@ def _volume_kept(x: Values, out: Values) -> float:
     discharge: below it the volumes are subnormal and carry fewer digits.
     """
     step = x.real("timestep_min")
-    flows = x.array("inflow_m3s")
+    flows = x.array("inflow_m3_per_s")
     entered = volume_m3(flows, step)
-    left = volume_m3(out.array("outflow_m3s"), step)
+    left = volume_m3(out.array("outflow_m3_per_s"), step)
     start, end = out.real("storage_start_m3"), out.real("storage_end_m3")
     floor = _SMALLEST_NORMAL * step * SECONDS_PER_MINUTE * flows.size
     scale = max(entered, left, start, end, floor)
@@ -183,7 +185,7 @@ _EXACT_POINTS: Final = (
 
 
 def _exact_outflow(
-    inflow_m3s: Sequence[float],
+    inflow_m3_per_s: Sequence[float],
     step: float,
     k_min: float,
     weight: float,
@@ -196,7 +198,7 @@ def _exact_outflow(
     dt = Fraction(step)
     total = 2 * k * (1 - x) + dt
     c0, c1, c2 = (dt - 2 * k * x) / total, (dt + 2 * k * x) / total, 1 - 2 * dt / total
-    series = [Fraction(value) for value in inflow_m3s]
+    series = [Fraction(value) for value in inflow_m3_per_s]
     for _ in range(count):
         out = [Fraction(initial)]
         for t in range(1, len(series)):
@@ -208,16 +210,16 @@ def _exact_outflow(
 def _exact_recurrence(run: Callable[..., Values]) -> None:
     for values, step, k_min, weight, count, initial in _EXACT_POINTS:
         out = run(
-            inflow_m3s=list(values),
+            inflow_m3_per_s=list(values),
             timestep_min=step,
             k_min=k_min,
             x=weight,
             subreaches=count,
-            initial_outflow_m3s=initial,
+            initial_outflow_m3_per_s=initial,
         )
         exact = _exact_outflow(values, step, k_min, weight, count, initial)
         assert_within(
-            out.array("outflow_m3s"),
+            out.array("outflow_m3_per_s"),
             [float(value) for value in exact],
             rel=1e-13,
             abs=1e-12,
@@ -236,13 +238,13 @@ def _moments(run: Callable[..., Values]) -> None:
         impulse = np.zeros(600)
         impulse[1] = 1.0
         out = run(
-            inflow_m3s=impulse,
+            inflow_m3_per_s=impulse,
             timestep_min=step,
             k_min=k_min,
             x=weight,
             subreaches=count,
-            initial_outflow_m3s=0.0,
-        ).array("outflow_m3s")
+            initial_outflow_m3_per_s=0.0,
+        ).array("outflow_m3_per_s")
         times = step * np.arange(out.size, dtype=np.float64)
         mass = float(np.sum(out))
         mean = float(np.sum(times * out)) / mass
@@ -260,13 +262,13 @@ def _moments(run: Callable[..., Values]) -> None:
 def _bounded(run: Callable[..., Values]) -> None:
     for values, step, k_min, weight, count, initial in _EXACT_POINTS:
         out = run(
-            inflow_m3s=list(values),
+            inflow_m3_per_s=list(values),
             timestep_min=step,
             k_min=k_min,
             x=weight,
             subreaches=count,
-            initial_outflow_m3s=initial,
-        ).array("outflow_m3s")
+            initial_outflow_m3_per_s=initial,
+        ).array("outflow_m3_per_s")
         low = min(*values, initial)
         high = max(*values, initial)
         slack = 4 * np.spacing(high)
@@ -295,8 +297,8 @@ _MCCARTHY = Source(
     access="author-provided",
 )
 _POSITIVITY = Source(
-    citation="the signs of the numerators of the weights (Hydrolog ADR-0008); "
-    "Ponce's form |C - D| <= 1 <= C + D",
+    citation="the signs of the numerators of the weights (Hydrolog's conventions of "
+    "routing); Ponce's form |C - D| <= 1 <= C + D",
     locator="c_current >= 0 iff dt >= 2KX/N, c_previous >= 0 iff dt >= -2KX/N, "
     "c_outflow >= 0 iff dt <= 2K(1 - X)/N",
 )
@@ -464,13 +466,13 @@ MUSKINGUM: Final = FormulaSpec(
     ),
     properties=Properties(
         units="homogeneous",
-        monotonic={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+        monotonic={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
         scalings=(
             Scaling(
                 name="discharge",
-                inputs={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+                inputs={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
                 outputs={
-                    "outflow_m3s": 1,
+                    "outflow_m3_per_s": 1,
                     "storage_start_m3": 1,
                     "storage_end_m3": 1,
                     "storage_steady_m3": 1,
@@ -510,14 +512,14 @@ MUSKINGUM: Final = FormulaSpec(
                 "outflow is the inflow one step later (HEC-HMS: Muskingum with X = 0.5 "
                 "and K = dt is the lag of one step)",
                 inputs={
-                    "inflow_m3s": [0.0, 10.0, 40.0, 20.0, 5.0],
+                    "inflow_m3_per_s": [0.0, 10.0, 40.0, 20.0, 5.0],
                     "timestep_min": 30.0,
                     "k_min": 30.0,
                     "x": 0.5,
                     "subreaches": 1,
-                    "initial_outflow_m3s": 0.0,
+                    "initial_outflow_m3_per_s": 0.0,
                 },
-                expected={"outflow_m3s": [0.0, 0.0, 10.0, 40.0, 20.0]},
+                expected={"outflow_m3_per_s": [0.0, 0.0, 10.0, 40.0, 20.0]},
                 tolerance=Tolerance(
                     abs=0.0,
                     reason="c0 = 0, c1 = 1 and c2 = 0 exactly: the products and sums "
@@ -529,14 +531,14 @@ MUSKINGUM: Final = FormulaSpec(
                 text="an inflow equal to the initial outflow passes unchanged: the "
                 "weights sum to 1",
                 inputs={
-                    "inflow_m3s": [7.5] * 12,
+                    "inflow_m3_per_s": [7.5] * 12,
                     "timestep_min": 10.0,
                     "k_min": 45.0,
                     "x": 0.2,
                     "subreaches": 3,
-                    "initial_outflow_m3s": 7.5,
+                    "initial_outflow_m3_per_s": 7.5,
                 },
-                expected={"outflow_m3s": [7.5] * 12},
+                expected={"outflow_m3_per_s": [7.5] * 12},
                 tolerance=Tolerance(
                     rel=1e-15,
                     reason="the weights sum to 1 to rounding; each step rounds a "
@@ -595,7 +597,7 @@ MUSKINGUM: Final = FormulaSpec(
         (
             "only the given ordinates are routed: MuskingumReach chooses N (K / dt "
             "rounded) and the sub-steps of a step without a window, interpolates the "
-            "inflow linearly between them, and extends the time axis (Tier B, ADR-0008)"
+            "inflow linearly between them, and extends the time axis"
         ),
     ),
     assumptions=(
@@ -612,9 +614,9 @@ MUSKINGUM: Final = FormulaSpec(
         "stability_bound": "the window 2KX/N <= dt <= 2K(1 - X)/N: constraint "
         "nonnegative_weights with its satisfied, boundary and violated points, and "
         "test_a_border_of_the_window_rounds_to_zero_weights",
-        "gap_propagation": "type cases inflow_m3s-nan_element and "
-        "inflow_m3s-inf_element: a gap is refused, the recurrence would carry it to "
-        "every later ordinate",
+        "gap_propagation": "type cases inflow_m3_per_s-nan_element and "
+        "inflow_m3_per_s-inf_element: a gap is refused, the recurrence would carry it "
+        "to every later ordinate",
         "many_small_terms": "test_a_long_steady_inflow_stays_steady: 200,000 "
         "ordinates of a constant inflow stay constant to 1e-14",
     },
@@ -647,12 +649,12 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (MUSKINGUM,)
 
 
 def muskingum_route(
-    inflow_m3s: NDArray[np.float64] | Sequence[float],
+    inflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     timestep_min: float,
     k_min: float,
     x: float,
     subreaches: int,
-    initial_outflow_m3s: float,
+    initial_outflow_m3_per_s: float,
 ) -> MuskingumRoute:
     """Route a hydrograph through equal Muskingum sub-reaches, spec muskingum.
 
@@ -686,16 +688,16 @@ def muskingum_route(
     """
     values = checked_inputs(
         MUSKINGUM,
-        inflow_m3s=inflow_m3s,
+        inflow_m3_per_s=inflow_m3_per_s,
         timestep_min=timestep_min,
         k_min=k_min,
         x=x,
         subreaches=subreaches,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
     )
     out = checked_outputs(MUSKINGUM, _route(values))
     return MuskingumRoute(
-        outflow_m3s=out.array("outflow_m3s"),
+        outflow_m3_per_s=out.array("outflow_m3_per_s"),
         c_current=out.real("c_current"),
         c_previous=out.real("c_previous"),
         c_outflow=out.real("c_outflow"),

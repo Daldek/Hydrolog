@@ -11,7 +11,8 @@ writes it::
       "schema": "hydrolog-network/1",
       "name": "Upper catchment",
       "nodes": [
-        {"id": "A", "type": "subcatchment", "times_min": [...], "discharge_m3s": [...]},
+        {"id": "A", "type": "subcatchment",
+         "times_min": [...], "discharge_m3_per_s": [...]},
         {"id": "R1", "type": "reach", "from": ["A"], "method": "lag", "lag_min": 25},
         {"id": "OUT", "type": "outlet", "from": ["R1"]}
       ]
@@ -23,10 +24,10 @@ document has one, AGI-4.1). Every node has ``id``, ``type`` (a name of
 it; the other fields belong to the type, which reads them
 (:meth:`~hydrolog.routing.Node.read_document`), and a field that the type does not take
 is passed over, with the notice ``unknown_field`` (Nogat DAT-6.1). A field whose unit
-suffix changed is read by its present name (``discharge_m3_per_s``), which counts where
-both stand, and by the old one, which is written. Nothing here lists the types, the
-methods of a reach or any other kind of thing: each is found by its name in a registry
-(:class:`~hydrolog.routing._registry.Registry`).
+suffix changed is read by its present name (``discharge_m3_per_s``), which is written,
+and by the old one; two different values are an error (``names_disagree``). Nothing here
+lists the types, the methods of a reach or any other kind of thing: each is found by its
+name in a registry (:class:`~hydrolog.routing._registry.Registry`).
 
 Every node may also have a ``description``, plain text for people of at most 500
 characters, and a ``position``, its cell in the grid of the schematic
@@ -35,7 +36,7 @@ characters, and a ``position``, its cell in the grid of the schematic
 node, after the fields of the kind, and they change no calculation::
 
     {"id": "ZB1", "type": "reservoir", "from": ["R1"],
-     "storage_m3": [0, 50000, 120000], "outflow_m3s": [0, 2.5, 8.0],
+     "storage_m3": [0, 50000, 120000], "outflow_m3_per_s": [0, 2.5, 8.0],
      "description": "Suchy zbiornik powyżej Świerzawy", "position": {"x": 2, "y": 0}}
 
 A subcatchment makes its own hydrograph when it has a ``watershed`` (the object of

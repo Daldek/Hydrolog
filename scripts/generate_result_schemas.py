@@ -19,9 +19,8 @@ of the catalog) and the schematic of a network ``hydrolog-network-schematic/1``,
 returns as its result; ``hydrolog-commands/1`` is the Nogat ``commands-1`` schema (its
 copy is Szkarpawa's, ``szkarpawa.schemas``).
 
-A field that is being renamed (Nogat DAT-10) stands under its present name and, marked
-``deprecated``, under the old one it is still written with; a document has either. A
-document between tools is open (DAT-6.1): no schema closes its objects.
+A document between tools is open (Nogat DAT-6.1): no schema closes its objects. The
+schemas have the present names of the fields alone; the readers take the old ones too.
 
 Usage::
 
@@ -40,9 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from szkarpawa import Command, Option, plan_json_schema
-from szkarpawa.testing.schemas import with_both_names
 
-from hydrolog._field_names import present_names
 from hydrolog.catalog.groups.hydrograph import GENERATE_OPTIONS
 from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
 from hydrolog.catalog.groups.route import (
@@ -59,7 +56,6 @@ from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.routing import HYETOGRAPHS, RAINFALL_KINDS, RUNOFF_MODELS
 from hydrolog.routing._layout import LABEL_SIDES
 from hydrolog.routing.network import MAX_DESCRIPTION_CHARS, MAX_ID_CHARS, MAX_POSITION
-from hydrolog.routing.rainfall import _FORMER_TYPE
 from hydrolog.routing.schematic import SCHEMA as SCHEMATIC_SCHEMA
 from hydrolog.tool import TOOL
 
@@ -81,11 +77,12 @@ _TYPE_ORDER = ["null", "boolean", "integer", "number", "string", "array", "objec
 _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
     "hydrolog-hydrograph-generate/1": (
         "uh_times_min",
-        "uh_discharge_m3s_per_mm",
+        "uh_discharge_m3_per_s_per_mm",
         "nash_estimation",
         # hietogram_type before Hydrolog 0.11.1 (ADR-0077)
         "hyetograph_type",
     ),
+    "hydrolog-soil-hsg-stats/1": ("area_method",),
     "hydrolog-stats-low-flow/1": ("source", "unit", "years_with_missing_days"),
     "hydrolog-stats-characteristic/1": (
         "labels",
@@ -122,7 +119,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "last_year",
         "periods",
         "reference_level",
-        "reference_discharge_m3s",
+        "reference_discharge_m3_per_s",
         "plausible",
         "implausibility_reasons",
         "level_unit",
@@ -195,7 +192,7 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         else:
             properties[key] = {"type": _merge_types(found)}
     stem = schema_id.replace("/", "-")
-    written = {
+    return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{BASE}/{stem}.schema.json",
         "title": schema_id,
@@ -208,7 +205,6 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         "required": required,
         "properties": properties,
     }
-    return with_both_names(written, "Hydrolog")
 
 
 def _example_options(command: Command, number: int, scratch: Path) -> dict[str, Any]:
@@ -232,17 +228,6 @@ def _documents(command: Command, scratch: Path) -> list[dict[str, Any]]:
         document.pop("files", None)
         documents.append(document)
     return documents
-
-
-def _both_names(name: str) -> tuple[str, ...]:
-    """Return the present name and the old one of a field that is being renamed."""
-    present = present_names().get(name)
-    return (name,) if present is None else (present, name)
-
-
-def _either(name: str) -> dict[str, Any]:
-    """Return the schema of an object that has the field by one of its names."""
-    return {"anyOf": [{"required": [each]} for each in _both_names(name)]}
 
 
 def _node_fields(options: tuple[Option, ...]) -> dict[str, Any]:
@@ -302,7 +287,7 @@ def _watershed_schema() -> dict[str, Any]:
     for name in ("area_km2", "perimeter_km", "length_km"):
         properties[name]["exclusiveMinimum"] = 0
     properties["cn"].update(minimum=0, maximum=100)
-    written = {
+    return {
         "title": "watershed",
         "description": (
             "The area of a subcatchment: the fields of `WatershedParameters`, "
@@ -314,7 +299,6 @@ def _watershed_schema() -> dict[str, Any]:
         "required": required,
         "properties": properties,
     }
-    return with_both_names(written, "Hydrolog")
 
 
 def _runoff_schema() -> dict[str, Any]:
@@ -356,15 +340,6 @@ def _rainfall_schema() -> dict[str, Any]:
             "`peak_position` to triangular, `depth_duration_mm` to euler_ii."
         ),
     }
-    # the name before Hydrolog 0.11.1, still read, with the notice deprecated (ADR-0077)
-    former = {
-        **design_fields["hyetograph_type"],
-        "deprecated": True,
-        "description": (
-            "Deprecated name of `hyetograph_type` (Hydrolog 0.11.0 and older), read "
-            "with the notice `deprecated`; given beside it, both must be the same."
-        ),
-    }
     # a document always gives the total: for euler_ii it is h(duration_min)
     design_fields["total_mm"] = {
         **design_fields["total_mm"],
@@ -377,15 +352,10 @@ def _rainfall_schema() -> dict[str, Any]:
         "title": "design storm",
         "description": "A depth over a duration, in the shape of a hyetograph.",
         "type": "object",
-        "required": ["kind", "total_mm", "duration_min"],
-        "anyOf": [
-            {"required": ["hyetograph_type"]},
-            {"required": [_FORMER_TYPE]},
-        ],
+        "required": ["kind", "hyetograph_type", "total_mm", "duration_min"],
         "properties": {
             "kind": {"const": "design"},
             "hyetograph_type": design_fields.pop("hyetograph_type"),
-            _FORMER_TYPE: former,
             **design_fields,
         },
     }
@@ -425,7 +395,7 @@ def _network_document(schema_id: str) -> dict[str, Any]:
     sources = _node_fields((TIMES_MIN, discharge, VALUE_COLUMN))
     sources[TIMES_MIN.name]["description"] = (
         "Times of the ordinates [min], strictly increasing at a regular step, the same "
-        "step and first time for every subcatchment; with `discharge_m3s`."
+        "step and first time for every subcatchment; with `discharge_m3_per_s`."
     )
     sources[discharge.name]["description"] = (
         "Discharge at each time [m3/s], not negative; as many values as `times_min`."
@@ -451,7 +421,7 @@ def _network_document(schema_id: str) -> dict[str, Any]:
     def variant(
         title: str, kind: str, properties: dict[str, Any], required: list[str]
     ) -> dict[str, Any]:
-        written = {
+        return {
             "title": title,
             "type": "object",
             "required": ["id", "type", *required],
@@ -463,7 +433,6 @@ def _network_document(schema_id: str) -> dict[str, Any]:
                 "position": {"$ref": "#/$defs/position"},
             },
         }
-        return with_both_names(written, "Hydrolog")
 
     given = variant(
         "subcatchment with discharges",
@@ -472,9 +441,9 @@ def _network_document(schema_id: str) -> dict[str, Any]:
         [],
     )
     given["dependentRequired"] = {
-        name: [TIMES_MIN.name] for name in _both_names(discharge.name)
+        TIMES_MIN.name: [discharge.name],
+        discharge.name: [TIMES_MIN.name],
     }
-    given["dependentSchemas"] = {TIMES_MIN.name: _either(discharge.name)}
     # an open object takes the fields of the other source: a subcatchment has one
     given["not"] = {
         "anyOf": [
@@ -496,11 +465,7 @@ def _network_document(schema_id: str) -> dict[str, Any]:
     made["not"] = {
         "anyOf": [
             {"required": [name]}
-            for name in (
-                TIMES_MIN.name,
-                *_both_names(discharge.name),
-                VALUE_COLUMN.name,
-            )
+            for name in (TIMES_MIN.name, discharge.name, VALUE_COLUMN.name)
         ]
     }
     variants = [given, made]
@@ -667,8 +632,7 @@ def _schematic_document(schema_id: str) -> dict[str, Any]:
             "source": {"enum": ["given", "computed", "default"]},
         },
     }
-    peak = _both_names("peak_m3s")
-    rest = ["time_to_peak_min", "volume_m3", "notices"]
+    values = ["peak_m3_per_s", "time_to_peak_min", "volume_m3", "notices"]
     node = {
         "type": "object",
         "required": ["id", "type", "x", "y", "line", "label", "parameters"],
@@ -695,17 +659,15 @@ def _schematic_document(schema_id: str) -> dict[str, Any]:
                 ),
             },
             "parameters": {"type": "array", "items": parameter},
-            "peak_m3s": {"type": "number", "minimum": 0},
+            "peak_m3_per_s": {"type": "number", "minimum": 0},
             "time_to_peak_min": {"type": "number"},
             "volume_m3": {"type": "number", "minimum": 0},
             "notices": {"type": "array", "items": notice},
         },
         "dependentRequired": {
-            name: [o for o in rest if o != name] for name in (*peak, *rest)
+            name: [o for o in values if o != name] for name in values
         },
-        "dependentSchemas": {name: _either("peak_m3s") for name in rest},
     }
-    node = with_both_names(node, "Hydrolog")
     line = {
         "type": "object",
         "required": ["index", "role", "nodes"],
@@ -848,7 +810,7 @@ def _series_document(schema_id: str) -> dict[str, Any]:
             "description": "The id of who publishes the data: `IMGW` (DAT-2.3).",
             "type": "string",
         },
-        "station": {
+        "station_code": {
             "description": "The code of the station as its provider writes it.",
             "type": "string",
         },
@@ -944,7 +906,7 @@ def _series_document(schema_id: str) -> dict[str, Any]:
             "`station_code`, `dataset` and `interval`; a reader passes over a field it "
             "does not know (DAT-6.1)."
         ),
-        "oneOf": [with_both_names(variant, "Hydrolog") for variant in variants],
+        "oneOf": list(variants),
     }
 
 

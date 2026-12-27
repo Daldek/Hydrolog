@@ -44,7 +44,6 @@ _STATION_ERRORS = (
 _RETURN_PERIODS = Option(
     name="return_periods_years",
     type="number_list",
-    deprecated_names=("return_periods",),
     description_pl=(
         "Okresy powtarzalności T [lata], każdy większy od 1; domyślnie 2, 5, 10, 20, "
         "50, 100, 500, 1000."
@@ -405,13 +404,13 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="stats baseflow",
         operation_id="hydrolog_stats_baseflow",
         summary_pl=(
-            "Wydziel przepływ podziemny filtrem Lyne'a i Hollicka: wskaźnik BFI i "
+            "Wydziel przepływ podstawowy filtrem Lyne'a i Hollicka: wskaźnik BFI i "
             "stała recesji"
         ),
         summary=(
@@ -424,7 +423,7 @@ COMMANDS: tuple[Command, ...] = (
             "najmniej 60 dni przepływów dobowych: wskaźnik BFI = ΣQb/ΣQ okresu i lat z "
             "300 dniami, stała recesji k przepływu całkowitego (mediana Q(t+1)/Q(t) "
             "spadków od 5 dni, z odpływem po szczycie; nie krzywa recesji WMO) i "
-            "dobowy przepływ podziemny jednego roku."
+            "dobowy przepływ podstawowy (zasilanie podziemne) jednego roku."
         ),
         description=(
             "Lyne and Hollick's digital filter (3 passes, 30 days reflected at each "
@@ -495,7 +494,7 @@ COMMANDS: tuple[Command, ...] = (
                 name="series_year",
                 type="integer",
                 description_pl=(
-                    "Rok hydrologiczny dobowego przepływu podziemnego w wyniku; "
+                    "Rok hydrologiczny dobowego przepływu podstawowego w wyniku; "
                     "domyślnie ostatni pełny rok okresu."
                 ),
                 description=(
@@ -676,16 +675,16 @@ COMMANDS: tuple[Command, ...] = (
                 name="threshold",
                 type="number",
                 description_pl=(
-                    "Próg niżówkowy w jednostce szeregu (np. m³/s), dodatni; dni z "
-                    "wartością poniżej progu tworzą niżówkę. Tylko z "
-                    "`threshold_method` value."
+                    "Próg niżówkowy w jednostce szeregu (np. m³/s): dla przepływu "
+                    "dodatni, dla stanu wody dowolny; dni z wartością poniżej progu "
+                    "tworzą niżówkę. Tylko z `threshold_method` value."
                 ),
                 description=(
-                    "Low-flow threshold in the unit of the series (e.g. m³/s), "
-                    "positive; days with a value below it make up a low-flow event. "
-                    "Only with `threshold_method` value."
+                    "Low-flow threshold in the unit of the series (e.g. m³/s): "
+                    "positive for a discharge, any number for a stage; days with a "
+                    "value below it make up a low-flow event. Only with "
+                    "`threshold_method` value."
                 ),
-                exclusive_minimum=0,
             ),
             Option(
                 name="threshold_method",

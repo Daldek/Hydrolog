@@ -208,7 +208,7 @@ def test_a_station_table_with_a_unit_in_a_header_is_refused(tmp_path):
 
     with pytest.raises(Exception) as caught:
         TOOL.run_command(
-            "precip areal", {"method": "arithmetic", "stations_file": str(path)}
+            "precip areal", {"method": "arithmetic", "gauges_file": str(path)}
         )
 
     assert caught.value.details["reason"] == "missing_column"

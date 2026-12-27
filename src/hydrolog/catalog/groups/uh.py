@@ -93,9 +93,9 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Bezwymiarowy hydrogram jednostkowy SCS (NRCS, NEH 630 rozdz. 16) w m3/s "
-            "na mm. Stosuj, gdy znany jest czas koncentracji tc (z komendy `tc`). Nie "
-            "do hydrogramu odpływu (`hydrograph generate`). Kształt z tablicy; krok "
-            "jest zarazem czasem trwania opadu jednostkowego."
+            "na mm. Stosuj, gdy znany jest czas koncentracji tc (z polecenia `tc`). "
+            "Nie do hydrogramu odpływu (`hydrograph generate`). Kształt z tablicy; "
+            "krok jest zarazem czasem trwania opadu jednostkowego."
         ),
         description=(
             "Dimensionless SCS (NRCS, NEH 630 ch. 16) unit hydrograph in m3/s per mm. "
@@ -121,7 +121,7 @@ COMMANDS: tuple[Command, ...] = (
             "Check `notices` in the result.",
         ),
         rules_pl=(
-            "Podaj tc_min w minutach, z komendy `tc`.",
+            "Podaj tc_min w minutach, z polecenia `tc`.",
             "Rzędne odczytuj w m3/s na mm opadu efektywnego.",
             "Sprawdź `notices` w wyniku.",
         ),
@@ -130,14 +130,14 @@ COMMANDS: tuple[Command, ...] = (
         example_results=(
             {
                 "model": "scs",
-                "peak_discharge_m3s_per_mm": 10.0061,
+                "peak_discharge_m3_per_s_per_mm": 10.0061,
                 "time_to_peak_min": 56.5,
                 "lag_time_min": 54.0,
                 "time_base_min": 282.5,
             },
         ),
         examples=({"area_km2": 45.3, "tc_min": 90.0, "timestep_min": 5.0},),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="uh nash",
@@ -257,7 +257,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="lutz_urban_percent",
                 type="number",
-                deprecated_names=("lutz_urban_pct",),
                 description_pl=(
                     "Lutz: udział terenów zurbanizowanych U [%]; 0–100; domyślnie 0."
                 ),
@@ -269,7 +268,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="lutz_forest_percent",
                 type="number",
-                deprecated_names=("lutz_forest_pct",),
                 description_pl=(
                     "Lutz: udział terenów leśnych W [%]; 0–100; domyślnie 0."
                 ),
@@ -375,21 +373,21 @@ COMMANDS: tuple[Command, ...] = (
                 "estimation": "direct",
                 "lag_time_min": 90.0,
                 "time_to_peak_min": 65.0,
-                "peak_discharge_m3s_per_mm": 6.79676,
+                "peak_discharge_m3_per_s_per_mm": 6.79676,
                 "parameters": {"n": 3.0, "k_min": 30.0},
             },
             {
                 "estimation": "lutz",
                 "lag_time_min": 158.712,
                 "time_to_peak_min": 120.0,
-                "peak_discharge_m3s_per_mm": 4.13768,
+                "peak_discharge_m3_per_s_per_mm": 4.13768,
                 "parameters": {"n": 3.75659, "k_min": 42.2491},
             },
             {
                 "estimation": "urban_regression",
                 "lag_time_min": 38.3523,
                 "time_to_peak_min": 16.0,
-                "peak_discharge_m3s_per_mm": 0.408326,
+                "peak_discharge_m3_per_s_per_mm": 0.408326,
                 "parameters": {"n": 1.62133, "k_min": 23.6549},
             },
         ),
@@ -412,7 +410,7 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 2.0,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="uh clark",
@@ -427,7 +425,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Hydrogram jednostkowy Clarka (1945): translacja czas–powierzchnia i "
-            "zbiornik liniowy, w m3/s na mm. Stosuj z tc z komendy `tc` i R. Nie do "
+            "zbiornik liniowy, w m3/s na mm. Stosuj z tc z polecenia `tc` i R. Nie do "
             "kształtów Nasha ani Snydera. Opad D krótszy od kroku działa jak D = krok."
         ),
         description=(
@@ -494,7 +492,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         rules_pl=(
             "Podaj dokładnie jedną z opcji r_min i r_tc_ratio.",
-            "Podaj tc_min w minutach, z komendy `tc`.",
+            "Podaj tc_min w minutach, z polecenia `tc`.",
             "Krok timestep_min najwyżej 2 R, inaczej validation_error.",
             "Sprawdź `notices` w wyniku.",
         ),
@@ -508,14 +506,14 @@ COMMANDS: tuple[Command, ...] = (
                 "model": "clark",
                 "lag_time_min": 120.0,
                 "time_to_peak_min": 100.0,
-                "peak_discharge_m3s_per_mm": 5.83984,
+                "peak_discharge_m3_per_s_per_mm": 5.83984,
                 "parameters": {"tc_min": 120.0, "r_min": 60.0},
             },
             {
                 "model": "clark",
                 "lag_time_min": 120.0,
                 "time_to_peak_min": 100.0,
-                "peak_discharge_m3s_per_mm": 5.86008,
+                "peak_discharge_m3_per_s_per_mm": 5.86008,
                 "parameters": {"tc_min": 120.0, "r_min": 60.0, "r_tc_ratio": 0.5},
             },
         ),
@@ -523,7 +521,7 @@ COMMANDS: tuple[Command, ...] = (
             {"area_km2": 45.3, "tc_min": 120.0, "r_min": 60.0, "timestep_min": 10.0},
             {"area_km2": 45.3, "tc_min": 120.0, "r_tc_ratio": 0.5},
         ),
-        computation_version=3,
+        computation_version=4,
     ),
     Command(
         name="uh snyder",
@@ -637,21 +635,22 @@ COMMANDS: tuple[Command, ...] = (
         ),
         errors=("validation_error",),
         typical_ranges=formula_ranges(
-            "snyder", ("ct", "cp", "area_km2", "timestep_min")
+            "snyder",
+            ("ct", "cp", "area_km2", "timestep_min", "rainfall_duration_min"),
         ),
         example_results=(
             {
                 "model": "snyder",
                 "lag_time_min": 378.44,
                 "time_to_peak_min": 412.843,
-                "peak_discharge_m3s_per_mm": 2.61512,
+                "peak_discharge_m3_per_s_per_mm": 2.61512,
                 "time_base_min": 1275.23,
             },
             {
                 "model": "snyder",
                 "lag_time_min": 361.538,
                 "time_to_peak_min": 394.405,
-                "peak_discharge_m3s_per_mm": 1.16802,
+                "peak_discharge_m3_per_s_per_mm": 1.16802,
                 "time_base_min": 1293.74,
             },
         ),
@@ -666,6 +665,6 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 10.0,
             },
         ),
-        computation_version=4,
+        computation_version=6,
     ),
 )

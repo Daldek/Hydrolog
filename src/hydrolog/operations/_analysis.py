@@ -291,6 +291,17 @@ def require_values(series: Series) -> Series:
     return series
 
 
+def in_years(first_year: int | None, last_year: int | None) -> str:
+    """Return the hydrological years of a message, open at an end that is not given."""
+    if first_year is None and last_year is None:
+        return ""
+    if last_year is None:
+        return f" in the hydrological years from {first_year}"
+    if first_year is None:
+        return f" in the hydrological years to {last_year}"
+    return f" in the hydrological years {first_year} to {last_year}"
+
+
 def select_years(
     series: Series, first_year: int | None, last_year: int | None
 ) -> Series:
@@ -334,7 +345,7 @@ def select_years(
         present = years[known]
         available = [int(present.min()), int(present.max())] if present.size else None
         raise CalculationError(
-            f"No value in the hydrological years {first_year} to {last_year}",
+            f"No value{in_years(first_year, last_year)}",
             details={
                 "reason": "no_values_in_period",
                 "first_year": first_year,

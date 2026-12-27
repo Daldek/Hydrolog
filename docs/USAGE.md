@@ -104,12 +104,16 @@ $ hydrolog tc kirpich --length-km -1 --slope-m-per-m 0.023 --json
 
 The same code is the CLI exit status, `HydrologError.code` in Python and the error `code` over MCP.
 
-**Old names of options.** A renamed option takes its old name through one minor version, in the CLI,
-`run_command`, `hydrolog.operations`, MCP and REST, with the warning `deprecated` (`name`,
-`replacement`, `removed_in`) in `notices`, in `--help` and on stderr of a failed run; a function of
-`hydrolog.operations` warns with `szkarpawa.Deprecated`, a `DeprecationWarning`. `inputs` of a result
-has the new names. Names in files stay: the columns `time_min` and `discharge_m3s`, the fields of
-`hydrolog-network/1` and those of every result. The [CHANGELOG](CHANGELOG.md) lists the names.
+**Names of fields** ([ADR-0091](decisions/0091-the-present-field-names-are-written.md)). A field, a
+column and an option end in their unit (`discharge_m3_per_s`, `forest_percent`). Older documents and
+tables, with `discharge_m3s` or `forest_pct`, are read for good. A document with both names of a
+field holds one value, or it is refused; in a table with both columns the present name counts. In Python the old attributes and arguments (`hydrograph.discharge_m3s`) work until 0.23.0 and
+warn with `szkarpawa.Deprecated`. The [CHANGELOG](CHANGELOG.md) lists the names.
+
+**Where a result comes from.** A run that read files has `provenance.inputs` in its envelope: the
+option of each file, its SHA-256, the variable and unit read from it and, for a series of a hand-off,
+the `provider` and `station_code`. Beside every CSV it writes a command puts `PROVENANCE.json`, with
+the same facts, the version of the tool and that of the computation; `--check` lists it.
 
 ## 2. Tasks
 
@@ -258,8 +262,8 @@ ones you leave out.
 
 ### Unit hydrograph and runoff hydrograph
 
-`uh scs`, `uh nash`, `uh clark` and `uh snyder` return the ordinates (`ordinates_m3s_per_mm` at
-`times_min`) with `time_to_peak_min` and `peak_discharge_m3s_per_mm`. Nash takes `--n` and
+`uh scs`, `uh nash`, `uh clark` and `uh snyder` return the ordinates (`ordinates_m3_per_s_per_mm` at
+`times_min`) with `time_to_peak_min` and `peak_discharge_m3_per_s_per_mm`. Nash takes `--n` and
 `--k-min`, the Lutz method (`--lutz-...`) or the urban regression (`--urban-...`); Clark takes
 `--r-min` or `--r-tc-ratio`. Nash's result states the volume its ordinates hold and lose (`derived`:
 `volume_mm`, `lost_volume_mm`), with the notice `uh_volume_incomplete` above 0.1 %, which Clark and
@@ -272,7 +276,7 @@ hydrolog uh scs --area-km2 45.3 --tc-min 90 --timestep-min 5 --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-uh-scs/1", "model": "scs", "time_to_peak_min": 56.5, "peak_discharge_m3s_per_mm": 10.006088495575222}}
+{"result": {"schema": "hydrolog-uh-scs/1", "model": "scs", "time_to_peak_min": 56.5, "peak_discharge_m3_per_s_per_mm": 10.006088495575222}}
 ```
 
 `hydrograph generate` chains design rainfall, SCS-CN, a unit hydrograph and convolution. The
@@ -289,7 +293,7 @@ hydrolog hydrograph generate --watershed-file tests/fixtures/watershed_example.j
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-hydrograph-generate/1", "peak_discharge_m3s": 47.085556895452896, "time_to_peak_min": 110.0, "total_volume_m3": 321262.2510405811, "runoff_coefficient": 0.14179362345466384, "cn": 72.0, "tc_method": "kirpich", "uh_model": "scs"}}
+{"result": {"schema": "hydrolog-hydrograph-generate/1", "peak_discharge_m3_per_s": 47.085556895452896, "time_to_peak_min": 110.0, "total_volume_m3": 321262.2510405811, "runoff_coefficient": 0.14179362345466384, "cn": 72.0, "tc_method": "kirpich", "uh_model": "scs"}}
 ```
 
 ```python
@@ -303,7 +307,7 @@ result = hydrolog.run_command(
     total_mm=50,
     duration_min=60,
 ).result
-print(f"Qmax {result.peak_discharge_m3s:.1f} m3/s at {result.time_to_peak_min:.0f} min")
+print(f"Qmax {result.peak_discharge_m3_per_s:.1f} m3/s at {result.time_to_peak_min:.0f} min")
 ```
 
 Nash's n and K can come from the watershed instead (`--nash-estimation lutz`,
@@ -313,7 +317,7 @@ KZGW 2017) reads the main stream from the divide, that is the longest flow path:
 (`flow_path_equal_area_slope_m_per_m`, [ADR-0053](decisions/0053-lutz-jg-is-the-equal-area-slope.md);
 `hydrolog.morphometry.equal_area_slope` gives it from the profile), not the slope between its ends
 (`flow_path_slope_m_per_m`, which Kirpich takes and which is larger on a concave profile), with
-`Lc_km`, `manning_n`, `urban_pct` and `forest_pct` (0 when missing). One run gives what `uh nash`
+`Lc_km`, `manning_n`, `urban_percent` and `forest_percent` (0 when missing). One run gives what `uh nash`
 with those inputs followed by `hydrograph generate` with its n and K gives; the result says
 `nash_estimation` and `uh_parameters` holds the estimate, which is not checked against the ranges of
 given n and K (a watershed above Lutz's 236 km2 gives `outside_applicability`). A missing field is
@@ -327,7 +331,7 @@ hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --uh
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-hydrograph-generate/1", "peak_discharge_m3s": 30.904116781502665, "time_to_peak_min": 590.0, "uh_model": "nash", "nash_estimation": "lutz", "uh_parameters": {"n": 3.5874242939910337, "k_min": 104.30248837604633}}}
+{"result": {"schema": "hydrolog-hydrograph-generate/1", "peak_discharge_m3_per_s": 30.904116781502665, "time_to_peak_min": 590.0, "uh_model": "nash", "nash_estimation": "lutz", "uh_parameters": {"n": 3.5874242939910337, "k_min": 104.30248837604633}}}
 ```
 
 ### Flood routing
@@ -340,9 +344,9 @@ without attenuating it; a lag that is not a whole number of time steps is interp
 
 - **The hydrograph** is given inline (`--times-min`, `--discharge-m3-per-s`) or from a CSV or JSON file
   (`--input-file`, with `--time-column` and `--value-column`, by default `time_min` and
-  `discharge_m3s` or `discharge_m3_per_s`). Times are minutes, discharges m3/s and not negative,
-  and the time step is regular: an irregular table is an error (`details.reason`
-  `irregular_step`), nothing is resampled.
+  `discharge_m3_per_s`). Times are minutes, discharges m3/s and not negative, and the time step is
+  regular: an irregular table is an error (`details.reason` `irregular_step`), nothing is
+  resampled.
 - **The start** of the outflow is the first inflow ordinate (a steady state) unless
   `--initial-outflow-m3-per-s` is given.
 - **The tail**: the outflow outlasts the inflow, so the time axis is extended after the last inflow
@@ -350,8 +354,8 @@ without attenuating it; a lag that is not a whole number of time steps is interp
   `--extend-min` sets the extension instead, `0` adds nothing.
 - **The result** has the parameters used, the peaks, the volumes, the storage at both ends and
   `balance_error_m3` (inflow volume - outflow volume - change of storage, zero to rounding), and the
-  series `times_min` and `outflow_m3s`. With `--output` the series goes to a CSV file with the
-  columns `time_min` and `discharge_m3s` instead (`outflow_m3s` is then `null`), which is a valid
+  series `times_min` and `outflow_m3_per_s`. With `--output` the series goes to a CSV file with the
+  columns `time_min` and `discharge_m3_per_s` instead (`outflow_m3_per_s` is then `null`), which is a valid
   `--input-file` of every `route` command: the outflow of one reach is the inflow of the next, or
   of a hydraulic model. Without `--output` there is no file to plan, so `--check` computes as usual.
 
@@ -360,7 +364,7 @@ hydrolog route lag --lag-min 30 --input-file tests/fixtures/flood_inflow.csv --o
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-route-lag/1", "model": "lag", "parameters": {"lag_min": 30.0, "lag_steps": 3.0}, "extension_min": 10.0, "outflow_peak_m3s": 40.0, "outflow_time_to_peak_min": 90.0, "peak_delay_min": 30.0, "outflow_m3s": null, "files": [{"path": "...", "status": "written"}]}}
+{"result": {"schema": "hydrolog-route-lag/1", "model": "lag", "parameters": {"lag_min": 30.0, "lag_steps": 3.0}, "extension_min": 10.0, "outflow_peak_m3_per_s": 40.0, "outflow_time_to_peak_min": 90.0, "peak_delay_min": 30.0, "outflow_m3_per_s": null, "files": [{"path": "...", "status": "written"}]}}
 ```
 
 `route muskingum` is the Muskingum method (the University of Iowa example below: `K` = 20 h,
@@ -383,7 +387,7 @@ hydrolog route muskingum --k-min 1200 --muskingum-x 0.25 --subreaches 1 --extend
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-route-muskingum/1", "model": "muskingum", "parameters": {"k_min": 1200.0, "x": 0.25, "subreaches": 1, "substeps": 1, "c_current": 0.047619047619047616, "c_previous": 0.5238095238095238, "c_outflow": 0.42857142857142855}, "outflow_peak_m3s": 487.24142718311816, "outflow_time_to_peak_min": 3600.0, "peak_delay_min": 1440.0, "outflow_m3s": [100.0, 109.52380952380952, 236.46258503401359, 481.3411078717201, 487.24142718311816, 433.10346879276494, 358.9491056730898, 282.8829500503718, 220.28316906920696, 149.16897722013633]}}
+{"result": {"schema": "hydrolog-route-muskingum/1", "model": "muskingum", "parameters": {"k_min": 1200.0, "x": 0.25, "subreaches": 1, "substeps": 1, "c_current": 0.047619047619047616, "c_previous": 0.5238095238095238, "c_outflow": 0.42857142857142855}, "outflow_peak_m3_per_s": 487.24142718311816, "outflow_time_to_peak_min": 3600.0, "peak_delay_min": 1440.0, "outflow_m3_per_s": [100.0, 109.52380952380952, 236.46258503401359, 481.3411078717201, 487.24142718311816, 433.10346879276494, 358.9491056730898, 282.8829500503718, 220.28316906920696, 149.16897722013633]}}
 ```
 
 The published outflow of the example is 100.0, 109.5, 236.5, 481.3, 487.2, 433.1, 358.9, 282.9,
@@ -402,8 +406,7 @@ of two groups: a channel section (`--manning-n` with `--bottom-width-m` and `--s
 `dx_c = (c dt + Q / (T S0 c)) / 2`, changed so that every weight stays non-negative (notice
 `subreaches_adjusted`; `substeps_added` when the time step has to be divided). A flood that
 rises to its peak in fewer than 10 steps, counted from 5 % of the way up from the discharge
-before it, is interpolated to a shorter step (`timestep_refined`). Every step inside the
-non-negative window meets the accuracy limit of
+before it, is interpolated to a shorter step (`timestep_refined`). Every step inside the non-negative window meets the accuracy limit of
 NEH-630, so `accuracy_limit` only reports that the NRCS step was beyond it and was replaced. A
 reach for which no division of the reach or of the step gives non-negative weights (typically
 its diffusion length `D = Q / (T S0 c)` is long against `c dt`: a flat, short or narrow reach)
@@ -424,7 +427,7 @@ hydrolog route muskingum-cunge --length-km 0.79248 --slope-m-per-m 0.00091 \
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-route-muskingum-cunge/1", "model": "muskingum-cunge", "parameters": {"k_min": 10.084555115972385, "x": -0.25444124673728363, "subreaches": 1, "substeps": 1, "c_current": 0.3556393224656159, "c_previous": 0.027735454184956914, "c_outflow": 0.6166252233494272}, "outflow_peak_m3s": 18.286546121803077, "outflow_time_to_peak_min": 786.0, "peak_delay_min": 12.0, "outflow_m3s": [0.0, 0.007452066362944516, 0.01655604783271178, 0.02751124432336292, "..."]}}
+{"result": {"schema": "hydrolog-route-muskingum-cunge/1", "model": "muskingum-cunge", "parameters": {"k_min": 10.084555115972385, "x": -0.25444124673728363, "subreaches": 1, "substeps": 1, "c_current": 0.3556393224656159, "c_previous": 0.027735454184956914, "c_outflow": 0.6166252233494272}, "outflow_peak_m3_per_s": 18.286546121803077, "outflow_time_to_peak_min": 786.0, "peak_delay_min": 12.0, "outflow_m3_per_s": [0.0, 0.007452066362944516, 0.01655604783271178, 0.02751124432336292, "..."]}}
 ```
 
 The reach has one step (`K` = 605 s, `X` = -0.254, the weights 0.0277, 0.3556 and 0.6166 against
@@ -453,7 +456,7 @@ hydrolog route cascade --n 2.5 --length-km 18 --celerity-m-per-s 1.5 \
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-route-cascade/1", "model": "cascade", "parameters": {"n": 2.5, "k_min": 80.0, "lag_min": 200.0, "timestep_over_k": 0.75, "length_km": 18.0, "celerity_m_per_s": 1.5}, "extension_min": 660.0, "outflow_peak_m3s": 26.544046088994683, "outflow_time_to_peak_min": 300.0, "peak_delay_min": 180.0, "outflow_m3s": [5.0, 5.419435772176586, 8.94959612609301, 18.041114804691578, 25.403667771343876, 26.544046088994683, "..."]}}
+{"result": {"schema": "hydrolog-route-cascade/1", "model": "cascade", "parameters": {"n": 2.5, "k_min": 80.0, "lag_min": 200.0, "timestep_over_k": 0.75, "length_km": 18.0, "celerity_m_per_s": 1.5}, "extension_min": 660.0, "outflow_peak_m3_per_s": 26.544046088994683, "outflow_time_to_peak_min": 300.0, "peak_delay_min": 180.0, "outflow_m3_per_s": [5.0, 5.419435772176586, 8.94959612609301, 18.041114804691578, 25.403667771343876, 26.544046088994683, "..."]}}
 ```
 
 `route level-pool` sends the hydrograph through a reservoir, a pond or a reach that is given by a
@@ -461,8 +464,8 @@ storage-outflow table, by storage indication (the modified Puls method of NEH-63
 each row of the table is a state of the pool, the storage `S` [m3] it holds while it releases the
 outflow `O` [m3/s], both not decreasing from the lowest state (only differences of storage count). Give the table inline
 (`--storage-m3` with `--outflow-m3-per-s`, and `--stage-m` for the water level of each row) or as a CSV
-or JSON `--rating-file` with the columns `storage_m3`, `outflow_m3s` (or `outflow_m3_per_s`; a unit in the
-header, `outflow_m3s [l/s]` or `storage_m3 [dam3]`, is converted) and, if the table has one,
+or JSON `--rating-file` with the columns `storage_m3`, `outflow_m3_per_s` (or the former `outflow_m3s`; a unit
+in the header, `outflow_m3_per_s [l/s]` or `storage_m3 [dam3]`, is converted) and, if the table has one,
 `stage_m` (the file brings its own stage, so `--stage-m` next to it is an error); both sources
 (`details.reason` `one_of`) or neither (`missing_option`) is an error, and so is a table that decreases or repeats a row (a
 file names the row and the column). The table has to cover the flood: one that fills the reservoir
@@ -486,7 +489,7 @@ hydrolog route level-pool --rating-file tests/fixtures/neh17_1_rating.csv \
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-route-level-pool/1", "model": "level-pool", "parameters": {"subreaches": 1, "substeps": 1, "timestep_limit_min": 78.11998862867867, "storage_peak_m3": 364057.24683300115, "storage_peak_time_min": 180.0}, "outflow_peak_m3s": 108.34456539046381, "outflow_time_to_peak_min": 180.0, "peak_delay_min": 60.0, "outflow_m3s": [0.0, 8.224364051456476, 28.76328459115899, 53.43626436816038, 81.58471391462896, 102.50593786102928, "..."]}}
+{"result": {"schema": "hydrolog-route-level-pool/1", "model": "level-pool", "parameters": {"subreaches": 1, "substeps": 1, "timestep_limit_min": 78.11998862867867, "storage_peak_m3": 364057.24683300115, "storage_peak_time_min": 180.0}, "outflow_peak_m3_per_s": 108.34456539046381, "outflow_time_to_peak_min": 180.0, "peak_delay_min": 60.0, "outflow_m3_per_s": [0.0, 8.224364051456476, 28.76328459115899, 53.43626436816038, 81.58471391462896, 102.50593786102928, "..."]}}
 ```
 
 The outflow peaks at 3,826 ft3/s (108.34 m3/s) at 3 h, the published 3,827 ft3/s, and the largest
@@ -499,13 +502,13 @@ ends in the recession and `--extend-min 0` keeps its axis.
 `route network` routes the hydrographs of many subcatchments down a river network. The network is a
 JSON document `hydrolog-network/1`, inline (`--network`, JSON text) or in a file
 (`--network-file`): `nodes` of five types linked by `from`, the ids of the nodes that flow into a
-node. A `subcatchment` brings a hydrograph, inline (`times_min` with `discharge_m3s`) or as a column
+node. A `subcatchment` brings a hydrograph, inline (`times_min` with `discharge_m3_per_s`) or as a column
 of `--inflows-file` (a time column, `--time-column`, by default `time_min`, and a column per
 subcatchment named by its `value_column` or else by its `id`). A `reach` has a `method` (`lag`,
 `muskingum`, `muskingum-cunge`, `cascade` or `level-pool`) and the options of `route <method>` that
 describe the element (`lag_min`; `k_min`, `x`, `subreaches`; `length_km` and `slope_m_per_m` with a
-section or a celerity; `n` with `k_min`; a table), next to `initial_outflow_m3s` and `extend_min`, under the names of the
-document: `x` is `--muskingum-x`, and its discharges end in `_m3s`; a
+section or a celerity; `n` with `k_min`; a table), next to `initial_outflow_m3_per_s` and `extend_min`, under the names of the
+document: `x` is `--muskingum-x`, and its discharges end in `_m3_per_s`; a
 `reservoir` has the options of `route level-pool`, a table inline or a `rating_file` that lies beside
 the network file (a path that leads out of its directory is `path_outside`, and an inline network
 cannot name files); a `junction` adds the hydrographs that flow into it, a shorter one held at its
@@ -531,17 +534,14 @@ tables are the same with and without them. A node with both:
 
 ```json
 {"id": "ZB1", "type": "reservoir", "from": ["R1"],
- "storage_m3": [0, 50000, 120000], "outflow_m3s": [0, 2.5, 8.0],
+ "storage_m3": [0, 50000, 120000], "outflow_m3_per_s": [0, 2.5, 8.0],
  "description": "Suchy zbiornik powyżej Świerzawy", "position": {"x": 2, "y": 0}}
 ```
 
-**Names of fields** ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md)). A
-field that Hydrolog does not know is passed over, and the notice `unknown_field` names it with its
-node (`R1.lenght_km`): read it, since a misspelt field has no effect. The fields and columns that
-end in `_m3s` or `_pct` are also read as `_m3_per_s` and `_percent` (`discharge_m3_per_s`,
-`outflow_m3_per_s`, `forest_percent`); the new name counts where both stand. Hydrolog writes the old
-ones for now, and the schemas of the package name both. Objects of the library have both too:
-`hydrograph.discharge_m3_per_s` is `hydrograph.discharge_m3s`.
+**Fields it does not know** ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md)).
+A field that Hydrolog does not know is passed over, and the notice `unknown_field` names it with its
+node (`R1.lenght_km`): read it, since a misspelt field has no effect. `hietogram_type`, the name of
+`hyetograph_type` before Hydrolog 0.11.1, is an error (`former_name`).
 
 `--output-dir DIR` (`-o`) writes the hydrograph that leaves each node as
 `hydrolog_node-hydrograph_<id>.csv` (the id as it is, e.g. `hydrolog_node-hydrograph_OUT.csv`;
@@ -560,7 +560,7 @@ hydrolog route network --network-file tests/fixtures/network_flood.json \
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-route-network/1", "name": "Pond catchment", "timestep_min": 10.0, "outlet": "OUT", "order": ["A", "B", "R1", "J1", "D", "OUT"], "nodes": [{"id": "A", "type": "subcatchment", "from": [], "peak_m3s": 24.0, "time_to_peak_min": 60.0, "volume_m3": 143706.0}, {"id": "B", "type": "subcatchment", "from": [], "peak_m3s": 6.8, "time_to_peak_min": 40.0, "volume_m3": 53169.0}, {"id": "R1", "type": "reach", "from": ["A"], "peak_m3s": 22.23188918773083, "time_to_peak_min": 120.0, "model": "muskingum-cunge", "peak_attenuation_pct": 7.36712838445488, "peak_delay_min": 60.0}, {"id": "J1", "type": "junction", "from": ["R1", "B"], "peak_m3s": 25.47188918773083, "time_to_peak_min": 120.0}, {"id": "D", "type": "reservoir", "from": ["J1"], "peak_m3s": 13.863880195745784, "time_to_peak_min": 170.0, "model": "level-pool", "peak_attenuation_pct": 45.57184159538639, "peak_delay_min": 50.0}, {"id": "OUT", "type": "outlet", "from": ["D"], "peak_m3s": 13.863880195745784, "time_to_peak_min": 170.0, "times_min": [0.0, 10.0, 20.0, "..."], "discharge_m3s": [2.0, 2.101548946146755, 2.3546878578993646, "..."]}]}}
+{"result": {"schema": "hydrolog-route-network/1", "name": "Pond catchment", "timestep_min": 10.0, "outlet": "OUT", "order": ["A", "B", "R1", "J1", "D", "OUT"], "nodes": [{"id": "A", "type": "subcatchment", "from": [], "peak_m3_per_s": 24.0, "time_to_peak_min": 60.0, "volume_m3": 143706.0}, {"id": "B", "type": "subcatchment", "from": [], "peak_m3_per_s": 6.8, "time_to_peak_min": 40.0, "volume_m3": 53169.0}, {"id": "R1", "type": "reach", "from": ["A"], "peak_m3_per_s": 22.23188918773083, "time_to_peak_min": 120.0, "model": "muskingum-cunge", "peak_attenuation_percent": 7.36712838445488, "peak_delay_min": 60.0}, {"id": "J1", "type": "junction", "from": ["R1", "B"], "peak_m3_per_s": 25.47188918773083, "time_to_peak_min": 120.0}, {"id": "D", "type": "reservoir", "from": ["J1"], "peak_m3_per_s": 13.863880195745784, "time_to_peak_min": 170.0, "model": "level-pool", "peak_attenuation_percent": 45.57184159538639, "peak_delay_min": 50.0}, {"id": "OUT", "type": "outlet", "from": ["D"], "peak_m3_per_s": 13.863880195745784, "time_to_peak_min": 170.0, "times_min": [0.0, 10.0, 20.0, "..."], "discharge_m3_per_s": [2.0, 2.101548946146755, 2.3546878578993646, "..."]}]}}
 ```
 
 The outlet peaks at 13.86 m3/s at 170 min: the Muskingum-Cunge reach lowers the peak of `A` by 7.4 %
@@ -640,7 +640,7 @@ network = RoutingNetwork(
 
 result = network.route()
 print(network.order)       # ('A', 'B', 'C', 'R_A', 'J1', 'R_J1', 'J2', 'OUT')
-print({node: round(h.peak_discharge_m3s, 2) for node, h in result.hydrographs.items()})
+print({node: round(h.peak_discharge_m3_per_s, 2) for node, h in result.hydrographs.items()})
 # {'A': 15.78, 'B': 4.36, 'C': 1.19, 'R_A': 15.78, 'J1': 16.19, 'R_J1': 15.09, 'J2': 15.15, 'OUT': 15.15}
 print({node: rain.total_mm for node, rain in result.rainfall.items()})   # A 41.77, B 38, C 30 (the default)
 tc = next(p for p in result.nodes["A"].parameters if p.name == "tc_min")
@@ -648,7 +648,7 @@ print(tc.name, round(tc.value, 1), tc.unit, tc.source)                   # tc_mi
 
 document = network.to_document()           # hydrolog-network/1, JSON-native
 again = RoutingNetwork.from_document(document).route()
-print(again.hydrographs["OUT"].peak_discharge_m3s == result.hydrographs["OUT"].peak_discharge_m3s)   # True
+print(again.hydrographs["OUT"].peak_discharge_m3_per_s == result.hydrographs["OUT"].peak_discharge_m3_per_s)   # True
 
 schematic = network.schematic(result)      # hydrolog-network-schematic/1: the picture, JSON-native
 print([(node["id"], node["x"], node["y"]) for node in schematic["nodes"]])
@@ -672,14 +672,14 @@ from hydrolog.precipitation import BetaHyetograph
 from hydrolog.routing import CurveNumberRunoff
 
 kamiennik = WatershedParameters(
-    area_km2=37.22, cn=65, Lc_km=6.76, manning_n=0.035, urban_pct=1.0, forest_pct=57.4,
+    area_km2=37.22, cn=65, Lc_km=6.76, manning_n=0.035, urban_percent=1.0, forest_percent=57.4,
     flow_path_length_km=15.88, flow_path_equal_area_slope_m_per_m=0.00848,   # Lutz's L and Jg
 )
 model = CurveNumberRunoff(uh_model="nash", nash_estimation="lutz")
 print(model.to_document())   # {'model': 'curve-number', 'uh_model': 'nash', 'nash_estimation': 'lutz'}
 rain = BetaHyetograph().generate(total_mm=100.0, duration_min=720.0, timestep_min=10.0)
 flood = model.hydrograph(rain, kamiennik, timestep_min=10.0)
-print(round(flood.peak_discharge_m3s, 2))   # 30.9 m3/s, as hydrograph generate --nash-estimation lutz
+print(round(flood.peak_discharge_m3_per_s, 2))   # 30.9 m3/s, as hydrograph generate --nash-estimation lutz
 estimate = {p.name: p.value for p in model.describe(kamiennik) if p.source == "computed"}
 print(round(estimate["nash_n"], 3), round(estimate["nash_k_min"], 2))   # 3.587 104.3: Lutz's n and K [min]
 ```
@@ -846,7 +846,7 @@ def residual(node_id, area_km2, rain):
 
 def show(step, points):
     result = points.route()
-    peaks = {p: round(result.hydrographs[p].peak_discharge_m3s, 2) for p in points.ids}
+    peaks = {p: round(result.hydrographs[p].peak_discharge_m3_per_s, 2) for p in points.ids}
     print(step, peaks)
 
 
@@ -956,8 +956,8 @@ that converts is converted by Nogat's units table (`l/s` to m³/s, `cm` or `m` t
 does not is refused with `validation_error`, `details.reason` `unit_mismatch` (`unit`, the
 declared one, and `expected`); a column without a unit, and the inline `values` of these stats
 commands, are taken in the command's unit with the warning `unit_assumed` (`details.unit`,
-`details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s` or
-`discharge_m3_per_s`, `precipitation_mm`), inline values whose option has a unit (`scs effective
+`details.column`, null inline). A column named with the suffix of the unit (`discharge_m3_per_s`,
+`precipitation_mm`), inline values whose option has a unit (`scs effective
 --depths-mm`, `--discharges-m3-per-s`) and the hydrograph columns of the `route` commands, which they declare in
 m³/s, need no warning. Beside a stage, a time or a duration the brackets may hold a remark: the
 unit is their first word (`stage_m [cm a.s.l.]`) or the end of the name (`time_min [UTC]`), and a
@@ -1197,9 +1197,10 @@ hydrolog hydrometrics rating-curve --input-file tests/fixtures/rating_curve_pair
 USDA texture class and a hydrologic soil group; amounts whose sum is not within 5 % of 100 or of
 1000 are refused (`texture_sum`), and so are three zeros. `soil hsg`
 classifies three rasters (clay, sand, silt; GeoTIFF with the same coordinate system, grid and size)
-into one HSG raster, a `uint8` GeoTIFF where 0 is no data and 1-4 are A-D; `soil hsg-stats`
-reports the area and share of each group. The areas are true areas, on the ellipsoid, whatever the
-projection of the raster; a raster whose coordinate system does not place it on the Earth is
+into one HSG raster, a `uint8` GeoTIFF where 0 is no data and 1-4 are A-D, whose tag
+`hydrolog_schema` names this form, `hydrolog-hsg-raster/1`; `soil hsg-stats`
+reports the area and share of each group. The areas are true areas, on the ellipsoid
+(`"area_method": "ellipsoidal"`), whatever the projection of the raster; a raster whose coordinate system does not place it on the Earth is
 refused. Both raster commands need the `raster` extra. `soil hsg`
 writes a file, so it takes `--output`, `--check` and `--force` ([Writing files](#3-writing-files)).
 
@@ -1235,7 +1236,7 @@ hydrolog soil hsg-stats --hsg-file hsg.tif --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-soil-hsg-stats/1", "groups": {"A": {"area_ha": 75.10510986287}, "D": {"area_ha": 68.84634567145}}, "nodata": {"count": 1}}}
+{"result": {"schema": "hydrolog-soil-hsg-stats/1", "area_method": "ellipsoidal", "groups": {"A": {"area_ha": 75.10510986287}, "D": {"area_ha": 68.84634567145}}, "nodata": {"count": 1}}}
 ```
 
 The HSG is not the CN: the CN also needs the land cover. Intersecting the HSG raster with a land
@@ -1268,7 +1269,7 @@ hydrolog report generate --output report.md --watershed-file tests/fixtures/wate
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-report-generate/1", "peak_discharge_m3s": 47.085556895452896, "files": [{"path": "...", "status": "written"}]}}
+{"result": {"schema": "hydrolog-report-generate/1", "peak_discharge_m3_per_s": 47.085556895452896, "files": [{"path": "...", "status": "written"}]}}
 ```
 
 ## 3. Writing files
@@ -1450,16 +1451,16 @@ precip = BetaHyetograph(alpha=2.0, beta=5.0).generate(
 )
 generator = HydrographGenerator(area_km2=45.3, cn=72, tc_min=tc)
 result = generator.generate(precip)
-print(result.peak_discharge_m3s, result.time_to_peak_min, result.runoff_coefficient)
-print(generator.generate(precip, amc=AMC.III).peak_discharge_m3s)   # wetter soil, more runoff
+print(result.peak_discharge_m3_per_s, result.time_to_peak_min, result.runoff_coefficient)
+print(generator.generate(precip, amc=AMC.III).peak_discharge_m3_per_s)   # wetter soil, more runoff
 
 nash = HydrographGenerator(
     area_km2=45.0, cn=72, uh_model="nash", uh_params={"n": 3.0, "k": 0.5}  # k in hours
 )
-print(nash.generate(precip).peak_discharge_m3s)
+print(nash.generate(precip).peak_discharge_m3_per_s)
 lutz = NashIUH.from_lutz(
     L_km=15.0, Lc_km=8.0, slope=0.02, manning_n=0.035,
-    forest_pct=40.0, urban_pct=5.0, area_km2=50.0,
+    forest_percent=40.0, urban_percent=5.0, area_km2=50.0,
 )
 print(round(lutz.n, 2), round(lutz.k_min, 1))
 ```
@@ -1553,7 +1554,7 @@ functions include `plot_hyetograph`, `plot_hydrograph`, `plot_rainfall_runoff`,
 `plot_uh_comparison` and `plot_hypsometric_curve`.
 
 ```sh
-pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"
+pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0"
 ```
 
 ```python
@@ -1618,7 +1619,7 @@ returns it (`run_stdio` with the same arguments serves it).
 hydrolog mcp --allow-dir ~/hydrolog-data
 hydrolog mcp --allow-dir ~/hydrolog-data --allow-writes
 hydrolog mcp --tools tc,cn,core
-uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0" hydrolog-mcp --allow-dir ~/hydrolog-data
+uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0" hydrolog-mcp --allow-dir ~/hydrolog-data
 ```
 
 - **`--allow-dir DIR`** (repeatable) is the only place tools may read files from and, with
@@ -1689,7 +1690,7 @@ Client configuration for Claude Code, Cursor, Codex and VS Code (replace `/path/
 Claude Code:
 
 ```sh
-claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0" hydrolog-mcp --allow-dir /path/to/data
+claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 Cursor, `.cursor/mcp.json`:
@@ -1700,7 +1701,7 @@ Cursor, `.cursor/mcp.json`:
     "hydrolog": {
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1711,7 +1712,7 @@ Cursor, `.cursor/mcp.json`:
 Codex:
 
 ```sh
-codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0" hydrolog-mcp --allow-dir /path/to/data
+codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 VS Code, `.vscode/mcp.json` (key `servers`):
@@ -1723,7 +1724,7 @@ VS Code, `.vscode/mcp.json` (key `servers`):
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1860,7 +1861,7 @@ Latarnik, of Obserwator's analyses on request and of other programs; agents may 
 MCP or Python alike.
 
 ```sh
-uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"
+uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0"
 hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
 hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
 ```
@@ -2121,9 +2122,9 @@ hydrolog commands guide --format llms --output guide.txt --check --json
 
 ## Installation details
 
-Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.19.0"` installs the CLI, `uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"` the CLI with the REST server, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. MCP client setup: [5. The MCP server](#5-the-mcp-server).
+Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.20.0"` installs the CLI, `uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0"` the CLI with the REST server, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. MCP client setup: [5. The MCP server](#5-the-mcp-server).
 
-Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"`. Without extras, the library, the CLI and every command except the two raster commands and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
+Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.20.0"`. Without extras, the library, the CLI and every command except the two raster commands and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
 
 | Extra | Brings | Needed for |
 |---|---|---|

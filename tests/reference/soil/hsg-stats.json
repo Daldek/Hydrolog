@@ -1,6 +1,6 @@
 {
   "command": "soil hsg-stats",
-  "computation_version": 3,
+  "computation_version": 5,
   "cases": [
     {
       "name": "example-1",
@@ -44,11 +44,12 @@
             "percent": 2.083333243756679
           },
           "total_area_m2": 3004204.2837951905,
-          "valid_area_m2": 2941616.697240523
+          "valid_area_m2": 2941616.697240523,
+          "area_method": "ellipsoidal"
         },
         "notices": []
       },
-      "sha256": "b81394205bf2be63796652dd48df0ed40103863934c4b889775d397bb5e56a06"
+      "sha256": "b527acd3c643336d30715ca7a999210466f01fb7b302d4511fbc92ed44c6b543"
     },
     {
       "name": "example-2",
@@ -99,11 +100,12 @@
             "percent": 0.0
           },
           "total_area_m2": 1251751.8175918225,
-          "valid_area_m2": 1251751.8175918225
+          "valid_area_m2": 1251751.8175918225,
+          "area_method": "ellipsoidal"
         },
         "notices": []
       },
-      "sha256": "b290b6c0c7ff579db97e484cc459462ecbbe7fabf3c4afec8a550f0f4fd3a51c"
+      "sha256": "9169dea5e4e548b0b531172ea8b9f66518b1f0558d5d828d454ac246ca296c4d"
     },
     {
       "name": "bbox-outside-raster",
@@ -154,7 +156,8 @@
             "percent": 0.0
           },
           "total_area_m2": 0.0,
-          "valid_area_m2": 0.0
+          "valid_area_m2": 0.0,
+          "area_method": "ellipsoidal"
         },
         "notices": [
           {
@@ -163,7 +166,7 @@
           }
         ]
       },
-      "sha256": "13c9fb0f02f02278c0fae1ca16011de1c1feab89968f6dfaf1ec98947ccd6942"
+      "sha256": "b69f59c2835f735928b5c95ed4f6c68c78b96a27f28ddbd67788b67f1e4cc4c7"
     },
     {
       "name": "error-bbox-crs-without-bbox",

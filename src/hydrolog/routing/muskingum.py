@@ -74,9 +74,12 @@ def subreach_window(k_min: float, x: float, step_min: float) -> tuple[int, int]:
     return lowest, highest
 
 
-def _rule_of_thumb(k_min: float, step_min: float) -> int:
-    """Return the number of sub-reaches whose travel time is nearest to one step."""
-    return max(1, math.floor(k_min / step_min + 0.5))
+def _rule_of_thumb(k_min: float, step_min: float, lowest: int, highest: int) -> int:
+    """Return the number of sub-reaches whose travel time is nearest to one step.
+
+    It lies in the window, but for the rounding of the window's ends.
+    """
+    return min(max(math.floor(k_min / step_min + 0.5), lowest), highest)
 
 
 def _reaches(lowest: int, highest: int | None = None) -> str:
@@ -137,7 +140,7 @@ class MuskingumReach(Reach):
     >>> from hydrolog.routing import Hydrograph, MuskingumReach
     >>> inflow = Hydrograph.from_step([100.0, 300.0, 680.0, 500.0], 720.0)
     >>> reach = MuskingumReach(k_min=1200.0, x=0.25, subreaches=1)
-    >>> reach.route(inflow, extend_min=0.0).outflow.discharge_m3s.round(1).tolist()
+    >>> reach.route(inflow, extend_min=0.0).outflow.discharge_m3_per_s.round(1).tolist()
     [100.0, 109.5, 236.5, 481.3]
     """
 
@@ -209,7 +212,7 @@ class MuskingumReach(Reach):
             return self._explicit_plan(self.subreaches, step_min)
         lowest, highest = subreach_window(self.k_min, self.x, step_min)
         if lowest <= highest:
-            return _Plan(_rule_of_thumb(self.k_min, step_min), 1)
+            return _Plan(_rule_of_thumb(self.k_min, step_min, lowest, highest), 1)
         for substeps in range(2, MAX_SUBSTEPS + 1):
             lowest, highest = subreach_window(self.k_min, self.x, step_min / substeps)
             if lowest <= highest:
@@ -247,7 +250,7 @@ class MuskingumReach(Reach):
                 },
                 hint="Use a shorter hydrograph, a shorter time step or a longer K.",
             )
-        count = _rule_of_thumb(self.k_min, step_min / substeps)
+        count = _rule_of_thumb(self.k_min, step_min / substeps, lowest, highest)
         observation = SubstepsAdded(
             timestep_min=step_min,
             substeps=substeps,
@@ -258,21 +261,21 @@ class MuskingumReach(Reach):
         )
         return _Plan(count, substeps, (RoutingNotice.of(observation),))
 
-    def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
+    def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:
         plan = self._plan(inflow.timestep_min, len(inflow))
         fine = inflow.refined(plan.substeps)
         step = fine.timestep_min
         run = muskingum_route(
-            fine.discharge_m3s,
+            fine.discharge_m3_per_s,
             step,
             self.k_min,
             self.x,
             plan.subreaches,
-            initial_outflow_m3s,
+            initial_outflow_m3_per_s,
         )
         lowest, highest = subreach_window(self.k_min, self.x, step)
         return ReachRun(
-            outflow_m3s=run.outflow_m3s[:: plan.substeps],
+            outflow_m3_per_s=run.outflow_m3_per_s[:: plan.substeps],
             storage_start_m3=run.storage_start_m3,
             storage_end_m3=run.storage_end_m3,
             storage_steady_m3=run.storage_steady_m3,
@@ -306,7 +309,7 @@ TIER_B: Final = (
         "that have one, the inflow linear between the ordinates",
         convention="the travel time of a sub-reach is about one time step (HEC-HMS); "
         "a number of sub-reaches the caller gives is never changed: outside the window "
-        "it is refused (unstable_timestep, ADR-0008)",
+        "it is refused (unstable_timestep)",
         source=hec_hms(
             "Muskingum Model",
             "muskingum-model",

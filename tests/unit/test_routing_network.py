@@ -57,7 +57,7 @@ def outlet(upstream: Node, node_id: str = "OUT") -> Outlet:
 def pond() -> LevelPoolReach:
     return LevelPoolReach(
         storage_m3=[0.0, 30000.0, 90000.0, 180000.0, 400000.0],
-        outflow_m3s=[0.0, 10.0, 40.0, 100.0, 300.0],
+        outflow_m3_per_s=[0.0, 10.0, 40.0, 100.0, 300.0],
     )
 
 
@@ -78,12 +78,12 @@ ELEMENTS = {
         slope_m_per_m=0.001,
         celerity_m_per_s=1.2,
         top_width_m=25.0,
-        reference_discharge_m3s=10.0,
+        reference_discharge_m3_per_s=10.0,
     ),
     "cascade": CascadeReach(n=3.0, k_min=20.0),
     "level-pool": LevelPoolReach(
         storage_m3=[0.0, 30000.0, 90000.0, 180000.0],
-        outflow_m3s=[0.0, 10.0, 40.0, 100.0],
+        outflow_m3_per_s=[0.0, 10.0, 40.0, 100.0],
     ),
 }
 
@@ -98,7 +98,8 @@ class TestOneReachNetwork:
 
         single = element.route(FLOOD)
         np.testing.assert_array_equal(
-            result.hydrographs["OUT"].discharge_m3s, single.outflow.discharge_m3s
+            result.hydrographs["OUT"].discharge_m3_per_s,
+            single.outflow.discharge_m3_per_s,
         )
         np.testing.assert_array_equal(
             result.hydrographs["OUT"].times_min, single.outflow.times_min
@@ -112,13 +113,16 @@ class TestOneReachNetwork:
 
     def test_the_run_options_of_a_node_reach_its_element(self):
         element = MuskingumReach(k_min=40.0, x=0.2)
-        node = reach("R", source("A"), element, initial_outflow_m3s=5.0, extend_min=0.0)
+        node = reach(
+            "R", source("A"), element, initial_outflow_m3_per_s=5.0, extend_min=0.0
+        )
 
         result = RoutingNetwork(outlet(node)).route()
 
-        single = element.route(FLOOD, initial_outflow_m3s=5.0, extend_min=0.0)
+        single = element.route(FLOOD, initial_outflow_m3_per_s=5.0, extend_min=0.0)
         np.testing.assert_array_equal(
-            result.hydrographs["OUT"].discharge_m3s, single.outflow.discharge_m3s
+            result.hydrographs["OUT"].discharge_m3_per_s,
+            single.outflow.discharge_m3_per_s,
         )
         assert len(result.hydrographs["OUT"]) == len(FLOOD)
 
@@ -129,8 +133,8 @@ class TestOneReachNetwork:
         result = network.route()
 
         np.testing.assert_array_equal(
-            result.hydrographs["OUT"].discharge_m3s,
-            element.route(FLOOD).outflow.discharge_m3s,
+            result.hydrographs["OUT"].discharge_m3_per_s,
+            element.route(FLOOD).outflow.discharge_m3_per_s,
         )
         assert result.runs["D"].parameters["storage_peak_m3"] > 0.0
 
@@ -143,8 +147,8 @@ class TestJunction:
         result = network.route()
 
         np.testing.assert_allclose(
-            result.hydrographs["J"].discharge_m3s,
-            FLOOD.discharge_m3s + SMALL.discharge_m3s,
+            result.hydrographs["J"].discharge_m3_per_s,
+            FLOOD.discharge_m3_per_s + SMALL.discharge_m3_per_s,
             rtol=0,
             atol=1e-12,
         )
@@ -159,7 +163,7 @@ class TestJunction:
         ).route()
 
         np.testing.assert_array_equal(
-            result.hydrographs["J"].discharge_m3s, [1.0, 5.0, 6.0, 8.0, 6.0]
+            result.hydrographs["J"].discharge_m3_per_s, [1.0, 5.0, 6.0, 8.0, 6.0]
         )
         np.testing.assert_array_equal(result.hydrographs["J"].times_min, long.times_min)
         # 2 m³/s held over 2 steps of 10 min
@@ -168,7 +172,7 @@ class TestJunction:
         assert notice.details == {
             "inflows": ["A"],
             "added_volume_m3": pytest.approx(2400.0),
-            "added_pct": pytest.approx(
+            "added_percent": pytest.approx(
                 100.0 * 2400.0 / (short.volume_m3 + long.volume_m3)
             ),
         }
@@ -198,12 +202,12 @@ class TestJunction:
         ).route()
 
         parts = [
-            element.route(hydrograph, extend_min=300.0).outflow.discharge_m3s
+            element.route(hydrograph, extend_min=300.0).outflow.discharge_m3_per_s
             for hydrograph in (FLOOD, SMALL)
         ]
 
         np.testing.assert_allclose(
-            joined.hydrographs["OUT"].discharge_m3s,
+            joined.hydrographs["OUT"].discharge_m3_per_s,
             parts[0] + parts[1],
             rtol=0,
             atol=1e-10,
@@ -251,8 +255,8 @@ class TestOrder:
             assert result.order == reference.order
             for node_id, hydrograph in reference.hydrographs.items():
                 np.testing.assert_array_equal(
-                    result.hydrographs[node_id].discharge_m3s,
-                    hydrograph.discharge_m3s,
+                    result.hydrographs[node_id].discharge_m3_per_s,
+                    hydrograph.discharge_m3_per_s,
                 )
 
     def test_the_outlet_alone_is_the_network(self):
@@ -294,8 +298,8 @@ class TestLinks:
 
         assert first.outlet == "ONE" and second.outlet == "TWO"
         np.testing.assert_array_equal(
-            first.route().hydrographs["R"].discharge_m3s,
-            second.route().hydrographs["R"].discharge_m3s,
+            first.route().hydrographs["R"].discharge_m3_per_s,
+            second.route().hydrographs["R"].discharge_m3_per_s,
         )
 
 
@@ -540,10 +544,18 @@ class TestNode:
     @pytest.mark.parametrize(
         ("options", "option", "reason"),
         [
-            ({"initial_outflow_m3s": -1.0}, "initial_outflow_m3s", "out_of_range"),
+            (
+                {"initial_outflow_m3_per_s": -1.0},
+                "initial_outflow_m3_per_s",
+                "out_of_range",
+            ),
             ({"extend_min": -5.0}, "extend_min", "out_of_range"),
             ({"extend_min": float("inf")}, "extend_min", "not_finite"),
-            ({"initial_outflow_m3s": "5"}, "initial_outflow_m3s", "wrong_type"),
+            (
+                {"initial_outflow_m3_per_s": "5"},
+                "initial_outflow_m3_per_s",
+                "wrong_type",
+            ),
         ],
     )
     def test_an_invalid_run_option_names_its_node(self, options, option, reason):
@@ -596,7 +608,9 @@ class TestTimeAxes:
 
 class TestRoutingErrors:
     def test_a_reach_that_fails_names_its_node(self):
-        small_pond = LevelPoolReach(storage_m3=[0.0, 36000.0], outflow_m3s=[0.0, 10.0])
+        small_pond = LevelPoolReach(
+            storage_m3=[0.0, 36000.0], outflow_m3_per_s=[0.0, 10.0]
+        )
         flood = Hydrograph.from_step([0.0, 20.0, 20.0, 20.0, 20.0, 0.0], 60.0)
 
         with pytest.raises(CalculationError) as caught:
@@ -611,10 +625,10 @@ class TestRoutingErrors:
 
     def test_a_run_that_the_hydrograph_does_not_allow_names_its_node(self):
         # an initial outflow above the table of the pond is known only to the run
-        node = Reservoir("D", ELEMENTS["level-pool"], initial_outflow_m3s=500.0)
+        node = Reservoir("D", ELEMENTS["level-pool"], initial_outflow_m3_per_s=500.0)
 
         with pytest.raises(InvalidParameterError) as caught:
             RoutingNetwork(outlet(node.with_inflows(source("A")))).route()
 
-        assert caught.value.details["option"] == "initial_outflow_m3s"
+        assert caught.value.details["option"] == "initial_outflow_m3_per_s"
         assert caught.value.details["node_id"] == "D"

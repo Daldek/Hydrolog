@@ -1,7 +1,7 @@
 # 0090. Documents are open, and their fields are read by the old and the new names
 
 - Status: accepted
-- Date: 2026-12-25
+- Date: 2026-12-24
 - Amends: [ADR-0010](0010-route-network-document-and-output-directory.md),
   [ADR-0020](0020-a-stations-series-through-the-handoff.md) and
   [ADR-0023](0023-positions-and-descriptions-in-the-network.md): an unknown field of

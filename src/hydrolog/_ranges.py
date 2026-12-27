@@ -319,6 +319,25 @@ TYPICAL_RANGES: Final[tuple[TypicalRange, ...]] = (
     ),
     *_specified("snyder"),
     TypicalRange(
+        "snyder",
+        "rainfall_duration_min",
+        0.0,
+        1.0,
+        "min",
+        "Hydrolog: Snyder's correction of the lag, (D - tD) / 4, is of durations near "
+        "tD = tL / 5.5, and no source gives the longest, to be verified. For a longer "
+        "rainfall add the hydrographs of short ones; at Cp 0.8 the time base ends "
+        "before the peak from D of about 12 lags on",
+        "Hydrolog: poprawka czasu opóźnienia Snydera, (D - tD) / 4, dotyczy czasów "
+        "trwania bliskich tD = tL / 5,5, a żadne źródło nie podaje najdłuższego, do "
+        "weryfikacji. Dla dłuższego opadu należy sumować hydrogramy opadów krótkich; "
+        "przy Cp 0,8 podstawa kończy się przed kulminacją, gdy D przekracza około 12 "
+        "czasów opóźnienia",
+        relative_to="lag_time_min",
+        notice="outside_unverified_range",
+        verified=False,
+    ),
+    TypicalRange(
         "scs",
         "timestep_min",
         0.0,
@@ -408,8 +427,8 @@ NASH_INPUTS: Final[Mapping[str, Mapping[str, tuple[str, ...]]]] = {
         "Lc_km": ("Lc_km",),
         "slope": ("flow_path_equal_area_slope_m_per_m",),
         "manning_n": ("manning_n",),
-        "urban_pct": ("urban_pct",),
-        "forest_pct": ("forest_pct",),
+        "urban_percent": ("urban_percent",),
+        "forest_percent": ("forest_percent",),
         "area_km2": ("area_km2",),
     },
 }

@@ -93,7 +93,7 @@ class TestHydrografIntegration:
         result = generator.generate(hyetograph)
 
         # 6. Verify result
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert result.time_to_peak_min > 0
         assert result.total_volume_m3 > 0
         assert result.runoff_coefficient > 0
@@ -289,7 +289,7 @@ class TestHydrografIntegration:
             results.append(
                 {
                     "name": params.name,
-                    "qmax": result.peak_discharge_m3s,
+                    "qmax": result.peak_discharge_m3_per_s,
                     "tc": tc,
                 }
             )

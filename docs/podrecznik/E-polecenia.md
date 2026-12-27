@@ -52,7 +52,7 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog route schematic` | Rozmieść sieć rzeczną na schemacie w stylu mapy metra, bez obliczania przepływów. | – |
 | `hydrolog morphometry watershed` | Oblicz wskaźniki geometryczne, kształtu i rzeźby zlewni. | [1](01-zlewnia.md) |
 | `hydrolog network stats` | Oblicz statystyki rzędów sieci rzecznej (Strahler lub Shreve). | [1](01-zlewnia.md) |
-| `hydrolog stats baseflow` | Wydziel przepływ podziemny filtrem Lyne'a i Hollicka: wskaźnik BFI i stała recesji | [8](08-przeplywy-charakterystyczne-nizowki.md) |
+| `hydrolog stats baseflow` | Wydziel przepływ podstawowy filtrem Lyne'a i Hollicka: wskaźnik BFI i stała recesji | [8](08-przeplywy-charakterystyczne-nizowki.md) |
 | `hydrolog stats characteristic` | Oblicz wartości charakterystyczne I i II stopnia (WQ…NQ, WWQ…NNQ, WWW…NNW) | [8](08-przeplywy-charakterystyczne-nizowki.md) |
 | `hydrolog stats low-flow` | Oblicz kwantyle niżówek dla okresów powtarzalności z minimów rocznych | [8](08-przeplywy-charakterystyczne-nizowki.md) |
 | `hydrolog stats low-flow-sequences` | Wykryj ciągi niżówkowe (susze) poniżej progu | [8](08-przeplywy-charakterystyczne-nizowki.md) |
@@ -68,8 +68,8 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
 | `hydrolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | [12](12-studia-przypadkow.md) |
 | `hydrolog commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
-| `hydrolog commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |
-| `hydrolog commands schema` | Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu. | – |
+| `hydrolog commands list` | Wymień polecenia katalogu: nazwa, operation_id i opis. | – |
+| `hydrolog commands schema` | Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu. | – |
 | `statystyk series duration-curve` | Oblicz krzywą czasu trwania szeregu dobowego z liczebnościami klas i klasą modalną | [8](08-przeplywy-charakterystyczne-nizowki.md), [12](12-studia-przypadkow.md) |
 | `statystyk series frequency` | Oblicz kwantyle wezbrań dla okresów powtarzalności z maksimów rocznych | [7](07-przeplywy-maksymalne.md), [11](11-wskazniki-meteorologiczne.md), [12](12-studia-przypadkow.md) |
 | `statystyk series harmonics` | Dopasuj harmoniki cyklu rocznego szeregu dobowego (średnia, amplituda, termin maksimum) | [9](09-rezim-i-zmiennosc.md) |
@@ -85,21 +85,21 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `statystyk config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
 | `statystyk commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | – |
 | `statystyk commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
-| `statystyk commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |
-| `statystyk commands schema` | Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu. | – |
+| `statystyk commands list` | Wymień polecenia katalogu: nazwa, operation_id i opis. | – |
+| `statystyk commands schema` | Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu. | – |
 | `meteorolog climate hydrothermal` | Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni IV–IX z Tśr > 10 °C | [11](11-wskazniki-meteorologiczne.md) |
-| `meteorolog climate precipitation` | Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, natężenie, opady duże, reżim | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog climate precipitation` | Oblicz statystyki opadu: sumy i normy, maksima, dni z opadem, natężenie, opady duże, reżim | [11](11-wskazniki-meteorologiczne.md) |
 | `meteorolog climate snow` | Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i ostatni dzień, śnieg świeży | [11](11-wskazniki-meteorologiczne.md) |
 | `meteorolog climate spells` | Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i liczebnościami lat | [11](11-wskazniki-meteorologiczne.md) |
 | `meteorolog climate spi` | Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach i latach | [11](11-wskazniki-meteorologiczne.md) |
-| `meteorolog climate temperature` | Oblicz statystyki temperatury powietrza: średnie i normalne, dni charakterystyczne, stopniodni | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog climate temperature` | Oblicz statystyki temperatury powietrza: średnie i normy, dni charakterystyczne, stopniodni | [11](11-wskazniki-meteorologiczne.md) |
 | `meteorolog wind direction` | Oblicz statystyki kierunku wiatru: przeważający kierunek, wiatr wypadkowy, stałość | – |
 | `meteorolog wind rose` | Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach prędkości; rysunek SVG | – |
 | `meteorolog wind speed` | Oblicz statystyki prędkości wiatru: percentyle, gęstość mocy, rozkład Weibulla, porywy | – |
 | `meteorolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
 | `meteorolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | – |
 | `meteorolog commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
-| `meteorolog commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |
-| `meteorolog commands schema` | Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu. | – |
+| `meteorolog commands list` | Wymień polecenia katalogu: nazwa, operation_id i opis. | – |
+| `meteorolog commands schema` | Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu. | – |
 
 <!-- /generated:commands -->

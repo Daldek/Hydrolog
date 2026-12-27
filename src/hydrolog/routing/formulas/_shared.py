@@ -146,9 +146,9 @@ STORAGE: Final = Range(low=0.0)
 
 
 def inflow() -> Variable:
-    """Return the input ``inflow_m3s``: the inflow ordinates at a regular step."""
+    """Return the input ``inflow_m3_per_s``: the inflow ordinates at a regular step."""
     return Variable(
-        name="inflow_m3s",
+        name="inflow_m3_per_s",
         symbol="I_t",
         unit="m3/s",
         kind="real_array",
@@ -176,9 +176,9 @@ def timestep() -> Variable:
 
 
 def initial_outflow() -> Variable:
-    """Return the input ``initial_outflow_m3s``: the outflow at the first ordinate."""
+    """Return the input ``initial_outflow_m3_per_s``: that at the first ordinate."""
     return Variable(
-        name="initial_outflow_m3s",
+        name="initial_outflow_m3_per_s",
         symbol="O_0",
         unit="m3/s",
         description="Outflow at the first ordinate; the reach starts at rest with it.",
@@ -189,9 +189,9 @@ def initial_outflow() -> Variable:
 
 
 def outflow() -> Output:
-    """Return the output ``outflow_m3s``: the outflow at every inflow ordinate."""
+    """Return the output ``outflow_m3_per_s``: the outflow at every inflow ordinate."""
     return Output(
-        name="outflow_m3s",
+        name="outflow_m3_per_s",
         unit="m3/s",
         kind="real_array",
         symbol="O_t",

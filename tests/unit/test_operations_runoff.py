@@ -667,7 +667,10 @@ class TestWeightedCurveNumber:
         ("parts", "said"),
         [
             ('[{"area": 3}]', "brakuje pola cn"),
-            ('[{"cn": 60}]', "potrzeba dokładnie jednego z pól area i fraction"),
+            (
+                '[{"cn": 60}]',
+                "potrzeba dokładnie jednego z pól area (powierzchnia) i fraction",
+            ),
         ],
     )
     def test_an_incomplete_part_is_named_in_polish(self, capsys, parts, said):
@@ -1489,7 +1492,7 @@ class TestArealPrecipitation:
 def volume_in_mm(result):
     """Depth under the unit hydrograph: should be 1 mm over the catchment."""
     seconds = result.timestep_min * 60.0
-    return result.ordinates_m3s_per_mm.sum() * seconds / (result.area_km2 * 1000.0)
+    return result.ordinates_m3_per_s_per_mm.sum() * seconds / (result.area_km2 * 1000.0)
 
 
 class TestUnitHydrographs:
@@ -1506,12 +1509,12 @@ class TestUnitHydrographs:
         )
         assert (result.model, result.estimation) == ("scs", "direct")
         assert_arrays(result.times_min, expected.times_min)
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
         assert (
             result.time_to_peak_min == expected.time_to_peak_min == pytest.approx(56.5)
         )
-        assert result.peak_discharge_m3s_per_mm == pytest.approx(
-            expected.peak_discharge_m3s
+        assert result.peak_discharge_m3_per_s_per_mm == pytest.approx(
+            expected.peak_discharge_m3_per_s
         )
         assert result.lag_time_min == pytest.approx(54.0)  # 0.6 * tc
         assert result.time_base_min == pytest.approx(expected.time_base_min)
@@ -1528,10 +1531,10 @@ class TestUnitHydrographs:
         expected = NashIUH(n=3.0, k_min=30.0, area_km2=45.3).generate(timestep_min=5.0)
         assert (result.model, result.estimation) == ("nash", "direct")
         assert_arrays(result.times_min, expected.times_min)
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
         assert result.time_to_peak_min == expected.time_to_peak_min
-        assert result.peak_discharge_m3s_per_mm == pytest.approx(
-            expected.peak_discharge_m3s
+        assert result.peak_discharge_m3_per_s_per_mm == pytest.approx(
+            expected.peak_discharge_m3_per_s
         )
         assert result.lag_time_min == pytest.approx(90.0)  # n * K
         assert result.parameters == {"n": 3.0, "k_min": 30.0}
@@ -1553,7 +1556,7 @@ class TestUnitHydrographs:
         expected = NashIUH(n=3.0, k_min=30.0).to_unit_hydrograph(
             area_km2=45.3, duration_min=20.0, timestep_min=5.0, total_duration_min=300.0
         )
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
         assert result.duration_min == 20.0
         assert result.times_min[-1] == 300.0
 
@@ -1575,16 +1578,16 @@ class TestUnitHydrographs:
             Lc_km=4.5,
             slope=0.023,
             manning_n=0.035,
-            urban_pct=5.0,
-            forest_pct=30.0,
+            urban_percent=5.0,
+            forest_percent=30.0,
             area_km2=45.0,
         )
         expected = cascade.generate(timestep_min=5.0)
         assert result.estimation == "lutz"
         assert result.parameters == {"n": cascade.n, "k_min": cascade.k_min}
         assert result.lutz == cascade.lutz_params
-        assert result.lutz.tp_hours == pytest.approx(cascade.lutz_params.tp_hours)
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert result.lutz.tp_h == pytest.approx(cascade.lutz_params.tp_h)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
 
     def test_nash_lutz_defaults_urban_and_forest_to_zero(self):
         """Optional shares default to the library's 0 %."""
@@ -1599,7 +1602,7 @@ class TestUnitHydrographs:
         )
         cascade = NashIUH.from_lutz(L_km=15.0, Lc_km=8.0, slope=0.02, manning_n=0.035)
         assert result.parameters["n"] == pytest.approx(cascade.n)
-        assert (result.lutz.urban_pct, result.lutz.forest_pct) == (0.0, 0.0)
+        assert (result.lutz.urban_percent, result.lutz.forest_percent) == (0.0, 0.0)
 
     def test_nash_urban_regression_matches_the_class(self):
         """Regression estimation gives the library's N and K (docstring: N=1.621)."""
@@ -1622,7 +1625,7 @@ class TestUnitHydrographs:
         assert result.estimation == "urban_regression"
         assert result.parameters["n"] == pytest.approx(1.621, abs=1e-3)
         assert result.parameters == {"n": cascade.n, "k_min": cascade.k_min}
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
 
     @pytest.mark.parametrize(
         "arguments, option, reason",
@@ -1734,7 +1737,7 @@ class TestUnitHydrographs:
         assert result.model == "clark"
         assert result.estimation == ("direct" if "r_min" in given else "r_tc_ratio")
         assert_arrays(result.times_min, expected.times_min)
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
         assert result.time_to_peak_min == expected.time_to_peak_min
         assert result.lag_time_min == pytest.approx(120.0 / 2 + 60.0)
         assert result.parameters["r_min"] == pytest.approx(60.0)
@@ -1760,7 +1763,7 @@ class TestUnitHydrographs:
             timestep_min=5.0,
             total_duration_min=1200.0,
         )
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
         # a rainfall shorter than the step gives the hydrograph of the step, and says so
         assert result.duration_min == max(duration, 5.0)
         assert [n.details for n in notices if n.code == "uh_duration_raised"] == (
@@ -1828,8 +1831,8 @@ class TestUnitHydrographs:
         )
         assert cut.times_min[-1] == length_min
         np.testing.assert_allclose(
-            cut.ordinates_m3s_per_mm,
-            whole.ordinates_m3s_per_mm[: len(cut.times_min)],
+            cut.ordinates_m3_per_s_per_mm,
+            whole.ordinates_m3_per_s_per_mm[: len(cut.times_min)],
             rtol=5e-4,  # Clark's volume is counted to tc + 5 R, by default D further
         )
         (lost,) = [n.details for n in notices if n.code == "uh_volume_incomplete"]
@@ -1856,7 +1859,7 @@ class TestUnitHydrographs:
         result, _ = unwrap(
             ops.uh_clark(area_km2=45.3, tc_min=120.0, r_min=2.0, timestep_min=4.0)
         )
-        assert min(result.ordinates_m3s_per_mm) >= 0.0
+        assert min(result.ordinates_m3_per_s_per_mm) >= 0.0
 
     @pytest.mark.parametrize(
         "given, field",
@@ -1882,7 +1885,7 @@ class TestUnitHydrographs:
         expected = model.generate(timestep_min=30.0)
         assert (result.model, result.estimation) == ("snyder", "direct")
         assert_arrays(result.times_min, expected.times_min)
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
         assert result.time_to_peak_min == pytest.approx(expected.time_to_peak_min)
         assert result.time_base_min == pytest.approx(expected.time_base_min)
         assert result.lag_time_min == pytest.approx(model.lag_time_min)
@@ -1915,7 +1918,7 @@ class TestUnitHydrographs:
         expected = SnyderUH(
             area_km2=45.3, L_km=12.5, Lc_km=6.0, ct=1.65, cp=0.565
         ).generate(timestep_min=10.0, duration_min=60.0, total_duration_min=900.0)
-        assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
+        assert_arrays(result.ordinates_m3_per_s_per_mm, expected.ordinates_m3_per_s)
         assert result.duration_min == 60.0
         assert result.times_min[-1] == 900.0
 
@@ -1935,6 +1938,31 @@ class TestUnitHydrographs:
             "centroid_length_km",
             "centroid_within_length",
         )
+
+    @pytest.mark.parametrize(
+        ("duration_min", "noticed"), [(390.0, False), (410.0, True)]
+    )
+    def test_a_unit_rainfall_longer_than_the_lag_is_noticed(
+        self, duration_min, noticed
+    ):
+        """KZGW (2017), example 6.1: a lag of 6.65 h, 399 min."""
+        _, notices = unwrap(
+            ops.uh_snyder(
+                area_km2=45.3,
+                length_km=14.9,
+                centroid_length_km=7.0,
+                ct=1.65,
+                cp=0.565,
+                rainfall_duration_min=duration_min,
+            )
+        )
+        told = [
+            notice
+            for notice in notices
+            if notice.code == "outside_unverified_range"
+            and notice.details["parameter"] == "rainfall_duration_min"
+        ]
+        assert bool(told) is noticed
 
     def test_snyder_coefficients_outside_their_ranges_are_noticed(self):
         """Ct outside 1.35-1.65 and Cp outside 0.4-0.8 (SI)."""
@@ -1971,7 +1999,7 @@ class TestUnitHydrographs:
         result = document["result"]
         assert result["estimation"] == "lutz"
         assert result["lutz"]["P1"] == pytest.approx(3.989 * 0.035 + 0.028)
-        assert len(result["times_min"]) == len(result["ordinates_m3s_per_mm"])
+        assert len(result["times_min"]) == len(result["ordinates_m3_per_s_per_mm"])
         assert document["inputs"]["timestep_min"] == 5.0
 
 
@@ -2071,12 +2099,14 @@ class TestHydrographGenerate:
         )
         expected = library_run(tc=tc, model=model, params=params or None)
         assert result.uh_model == model
-        assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
+        assert result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
+        )
         assert result.time_to_peak_min == expected.time_to_peak_min
         assert result.total_volume_m3 == pytest.approx(expected.total_volume_m3)
         assert result.runoff_coefficient == pytest.approx(expected.runoff_coefficient)
         assert result.total_effective_mm == pytest.approx(expected.total_effective_mm)
-        assert_arrays(result.discharge_m3s, expected.hydrograph.discharge_m3s)
+        assert_arrays(result.discharge_m3_per_s, expected.hydrograph.discharge_m3_per_s)
         assert_arrays(result.times_min, expected.hydrograph.times_min)
         assert_arrays(result.effective_precipitation_mm, expected.effective_precip_mm)
         assert result.duration_min == expected.hydrograph.duration_min
@@ -2099,8 +2129,8 @@ class TestHydrographGenerate:
             model="nash",
             params={"n": 3.0, "k": 0.8, "k_unit": "hours"},
         )
-        assert by_minutes.peak_discharge_m3s == pytest.approx(
-            by_hours.peak_discharge_m3s
+        assert by_minutes.peak_discharge_m3_per_s == pytest.approx(
+            by_hours.peak_discharge_m3_per_s
         )
 
     def test_clark_ratio_matches_r_computed_from_tc(self):
@@ -2125,7 +2155,7 @@ class TestHydrographGenerate:
                 **STORM,
             )
         )
-        assert_arrays(by_ratio.discharge_m3s, by_value.discharge_m3s)
+        assert_arrays(by_ratio.discharge_m3_per_s, by_value.discharge_m3_per_s)
         assert by_ratio.uh_parameters == {"tc_min": 120.0, "r_min": 60.0}
 
     @pytest.mark.parametrize(
@@ -2157,7 +2187,9 @@ class TestHydrographGenerate:
         )
         expected = library_run(rain=generated)
         assert_arrays(result.precipitation_mm, generated.intensities_mm)
-        assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
+        assert result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
+        )
         assert result.hyetograph_type == kind
         assert result.total_precipitation_mm == pytest.approx(generated.total_mm)
 
@@ -2208,8 +2240,10 @@ class TestHydrographGenerate:
         assert result.hyetograph_type is None
         assert result.total_precipitation_mm == pytest.approx(sum(SERIES))
         assert_arrays(result.precipitation_mm, SERIES)
-        assert_arrays(result.discharge_m3s, expected.hydrograph.discharge_m3s)
-        assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
+        assert_arrays(result.discharge_m3_per_s, expected.hydrograph.discharge_m3_per_s)
+        assert result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
+        )
 
     def test_precipitation_series_from_a_file(self, tmp_path):
         """``input_file`` + ``value_column`` give the same hydrograph as ``values``."""
@@ -2221,7 +2255,7 @@ class TestHydrographGenerate:
             ops.hydrograph_generate(**common, input_file=str(path), value_column="opad")
         )
         inline, _ = unwrap(ops.hydrograph_generate(**common, depths_mm=SERIES))
-        assert_arrays(from_file.discharge_m3s, inline.discharge_m3s)
+        assert_arrays(from_file.discharge_m3_per_s, inline.discharge_m3_per_s)
 
     def test_water_balance_of_the_volume_conserving_clark_model(self):
         """Runoff volume = effective depth x area (Clark conserves volume)."""
@@ -2238,9 +2272,11 @@ class TestHydrographGenerate:
         assert result.total_volume_m3 == pytest.approx(
             result.total_effective_mm * result.area_km2 * 1000.0, rel=1e-3
         )
-        assert result.discharge_m3s.max() == pytest.approx(result.peak_discharge_m3s)
+        assert result.discharge_m3_per_s.max() == pytest.approx(
+            result.peak_discharge_m3_per_s
+        )
         assert (
-            result.times_min[int(np.argmax(result.discharge_m3s))]
+            result.times_min[int(np.argmax(result.discharge_m3_per_s))]
             == result.time_to_peak_min
         )
         assert result.runoff_coefficient == pytest.approx(
@@ -2258,7 +2294,9 @@ class TestHydrographGenerate:
         expected = library_run(amc=AMC[amc], ia=0.1)
         assert result.cn == 72.0 and result.amc == amc
         assert result.cn_adjusted == expected.cn_used
-        assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
+        assert result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
+        )
         assert [n.code for n in notices] == ["ia_coefficient_nonstandard"]
 
     def test_watershed_supplies_area_cn_and_kirpich_tc(self):
@@ -2270,7 +2308,9 @@ class TestHydrographGenerate:
         assert result.tc_method == "kirpich"
         assert result.area_km2 == 45.3 and result.cn == 72.0
         assert result.watershed_name == "Potok Młynówka"
-        assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
+        assert result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
+        )
 
     @pytest.mark.parametrize("method", ["nrcs", "giandotti"])
     def test_tc_method_is_applied_to_the_watershed(self, method):
@@ -2289,7 +2329,9 @@ class TestHydrographGenerate:
         )
         expected = library_run(area=45.3, cn=85, tc=90.0)
         assert result.cn == 85.0
-        assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
+        assert result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
+        )
 
     def test_cn_override_reaches_the_nrcs_time_of_concentration(self):
         """The CN next to a watershed is the CN of the whole computation.
@@ -2325,7 +2367,7 @@ class TestHydrographGenerate:
             rel=1e-15,
         )
         assert before.time_to_peak_min == 440.0
-        assert result.peak_discharge_m3s > 2.0 * before.peak_discharge_m3s
+        assert result.peak_discharge_m3_per_s > 2.0 * before.peak_discharge_m3_per_s
 
         # the override acts as if the CN were written into the watershed
         written, _ = unwrap(
@@ -2334,7 +2376,7 @@ class TestHydrographGenerate:
             )
         )
         assert result.tc_min == pytest.approx(written.tc_min, rel=1e-12)
-        assert_arrays(result.discharge_m3s, written.discharge_m3s)
+        assert_arrays(result.discharge_m3_per_s, written.discharge_m3_per_s)
 
     def test_cn_override_is_what_the_run_and_its_tc_inputs_report(self):
         """``tc_parameters`` and the watershed of the run carry the CN used."""
@@ -2397,8 +2439,10 @@ class TestHydrographGenerate:
             )
         )
         assert result.uh_time_to_peak_min == pytest.approx(313.66, abs=0.01)
-        assert result.uh_peak_discharge_m3s_per_mm == pytest.approx(1.4317, abs=2e-4)
-        assert result.peak_discharge_m3s == pytest.approx(10.1242, abs=1e-4)
+        assert result.uh_peak_discharge_m3_per_s_per_mm == pytest.approx(
+            1.4317, abs=2e-4
+        )
+        assert result.peak_discharge_m3_per_s == pytest.approx(10.1242, abs=1e-4)
         assert result.time_to_peak_min == 365.0
 
     def test_watershed_file(self, tmp_path):
@@ -2411,7 +2455,7 @@ class TestHydrographGenerate:
             ops.hydrograph_generate(watershed_file=str(path), **STORM)
         )
         inline, _ = unwrap(ops.hydrograph_generate(watershed=WATERSHED, **STORM))
-        assert_arrays(from_file.discharge_m3s, inline.discharge_m3s)
+        assert_arrays(from_file.discharge_m3_per_s, inline.discharge_m3_per_s)
         with pytest.raises(NotFoundError):
             ops.hydrograph_generate(watershed_file=str(tmp_path / "brak.json"), **STORM)
 
@@ -2463,7 +2507,7 @@ class TestHydrographGenerate:
         direct, _ = unwrap(
             ops.hydrograph_generate(area_km2=45.3, cn=72, tc_min=90.0, **STORM)
         )
-        assert partial.peak_discharge_m3s == direct.peak_discharge_m3s
+        assert partial.peak_discharge_m3_per_s == direct.peak_discharge_m3_per_s
         assert notices == []
 
     @pytest.mark.parametrize(
@@ -2587,7 +2631,9 @@ class TestHydrographGenerate:
             model="nash",
             params={"n": 3.0, "k": 40.0, "k_unit": "min"},
         )
-        assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
+        assert result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
+        )
 
     @pytest.mark.parametrize(
         "arguments, option, reason",
@@ -2849,8 +2895,8 @@ class TestHydrographGenerate:
         assert isinstance(run.hyetograph, HyetographResult)
         assert run.hyetograph.total_mm == 50.0
         expected = library_run(area=45.3, cn=72, tc=tc, amc=AMC.III)
-        assert run.result.peak_discharge_m3s == pytest.approx(
-            expected.peak_discharge_m3s
+        assert run.result.peak_discharge_m3_per_s == pytest.approx(
+            expected.peak_discharge_m3_per_s
         )
         # 45.3 km2 is above the 24 watersheds of the NRCS lag equation
         assert [
@@ -2891,9 +2937,9 @@ class TestHydrographGenerate:
         assert document["inputs"]["amc"] == "II"
         assert document["inputs"]["uh_model"] == "scs"
         assert result["tc_method"] == "kirpich"
-        assert len(result["times_min"]) == len(result["discharge_m3s"])
-        assert max(result["discharge_m3s"]) == pytest.approx(
-            result["peak_discharge_m3s"]
+        assert len(result["times_min"]) == len(result["discharge_m3_per_s"])
+        assert max(result["discharge_m3_per_s"]) == pytest.approx(
+            result["peak_discharge_m3_per_s"]
         )
         # Kirpich on the 45.3 km2 of the example: its area and the length of its
         # flow path are outside the data of the formula, its slope of 0.025 is on

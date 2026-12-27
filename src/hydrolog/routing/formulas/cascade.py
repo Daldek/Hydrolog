@@ -44,7 +44,7 @@ Two reservoirs of 30 min, a step of 30 min and an inflow of 1 m3/s from the firs
 ordinate into a dry cascade: the outflow is the step response ``P(2, t / K)``:
 
 >>> run = cascade_route([1.0] * 4, 30.0, 2.0, 30.0, 0.0)
->>> run.outflow_m3s.round(6).tolist()
+>>> run.outflow_m3_per_s.round(6).tolist()
 [0.0, 0.264241, 0.593994, 0.800852]
 """
 
@@ -111,7 +111,7 @@ class CascadeRoute:
 
     Attributes
     ----------
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow of the last reservoir at every inflow ordinate [m3/s].
     storage_start_m3, storage_end_m3 : float
         Water held by all reservoirs at the first and at the last ordinate [m3].
@@ -119,7 +119,7 @@ class CascadeRoute:
         What they would hold at rest under the last inflow ordinate, ``n K I`` [m3].
     """
 
-    outflow_m3s: NDArray[np.float64]
+    outflow_m3_per_s: NDArray[np.float64]
     storage_start_m3: float
     storage_end_m3: float
     storage_steady_m3: float
@@ -193,9 +193,9 @@ def _convolve(
 
 def _representable(x: Values) -> bool:
     """Whether ``n``, the grid ``m dt / K`` and the storages are normal float64."""
-    values = x.array("inflow_m3s")
+    values = x.array("inflow_m3_per_s")
     ratio = x.real("timestep_min") / x.real("k_min")
-    largest = max(float(values.max()), x.real("initial_outflow_m3s"))
+    largest = max(float(values.max()), x.real("initial_outflow_m3_per_s"))
     held = x.real("n") * x.real("k_min") * largest * SECONDS_PER_MINUTE
     return (
         x.real("n") >= _SMALLEST_NORMAL
@@ -207,11 +207,11 @@ def _representable(x: Values) -> bool:
 
 
 def _route(x: Values) -> dict[str, object]:
-    values = x.array("inflow_m3s")
+    values = x.array("inflow_m3_per_s")
     count = len(values)
     n, k = x.real("n"), x.real("k_min")
     ratio = x.real("timestep_min") / k
-    start = x.real("initial_outflow_m3s")
+    start = x.real("initial_outflow_m3_per_s")
 
     # V at 0, a, .., N a; the weights and the average of the share that has left
     integral = _survival_integral(n, ratio * np.arange(count + 1, dtype=np.float64))
@@ -260,7 +260,7 @@ def _route(x: Values) -> dict[str, object]:
     return {
         # every term is a discharge times a non-negative share: what lies below zero
         # is rounding of the share P - average, which cancels, or of the FFT
-        "outflow_m3s": np.maximum(out, 0.0),
+        "outflow_m3_per_s": np.maximum(out, 0.0),
         "storage_start_m3": lag * start * SECONDS_PER_MINUTE,
         "storage_end_m3": storage_end * SECONDS_PER_MINUTE,
         "storage_steady_m3": lag * float(values[-1]) * SECONDS_PER_MINUTE,
@@ -278,12 +278,12 @@ def _quadrature_kept(x: Values, out: Values) -> float:
     of slope across the window (the kinks' errors telescope), at most ``dt / 4`` times
     the largest change of the inflow over a step.
     """
-    values = x.array("inflow_m3s")
+    values = x.array("inflow_m3_per_s")
     step = x.real("timestep_min")
     entered = volume_m3(values, step)
-    left = volume_m3(out.array("outflow_m3s"), step)
+    left = volume_m3(out.array("outflow_m3_per_s"), step)
     start, end = out.real("storage_start_m3"), out.real("storage_end_m3")
-    jump = abs(float(values[0]) - x.real("initial_outflow_m3s"))
+    jump = abs(float(values[0]) - x.real("initial_outflow_m3_per_s"))
     change = float(np.max(np.abs(np.diff(values))))
     bound = (0.5 * jump + 0.25 * change) * step * SECONDS_PER_MINUTE
     # the smallest normal number keeps subnormal volumes, which round to fewer digits,
@@ -308,12 +308,12 @@ _STEP_POINTS: Final = (
 def _step_response(run: Callable[..., Values]) -> None:
     for n, k_min, step, start, level, size in _STEP_POINTS:
         out = run(
-            inflow_m3s=[level] * size,
+            inflow_m3_per_s=[level] * size,
             timestep_min=step,
             n=n,
             k_min=k_min,
-            initial_outflow_m3s=start,
-        ).array("outflow_m3s")
+            initial_outflow_m3_per_s=start,
+        ).array("outflow_m3_per_s")
         released = gammainc(n, step * np.arange(size) / k_min)
         assert_within(
             out,
@@ -362,15 +362,15 @@ def _matrix_exponential(run: Callable[..., Values]) -> None:
     for n, k_min, step, start, seed in _CHAIN_POINTS:
         values = np.abs(np.random.default_rng(seed).normal(10.0, 6.0, 40))
         got = run(
-            inflow_m3s=values,
+            inflow_m3_per_s=values,
             timestep_min=step,
             n=float(n),
             k_min=k_min,
-            initial_outflow_m3s=start,
+            initial_outflow_m3_per_s=start,
         )
         exact, held = _chain(n, k_min, step, values, start)
         assert_within(
-            [*got.array("outflow_m3s"), got.real("storage_end_m3")],
+            [*got.array("outflow_m3_per_s"), got.real("storage_end_m3")],
             [*exact, held],
             rel=1e-10,
             reason="dO_i/dt = (O_(i-1) - O_i) / K with the inflow linear over a step "
@@ -390,12 +390,12 @@ def _moments(run: Callable[..., Values]) -> None:
         hat = np.zeros(size)
         hat[1] = 1.0
         out = run(
-            inflow_m3s=hat,
+            inflow_m3_per_s=hat,
             timestep_min=step,
             n=n,
             k_min=k_min,
-            initial_outflow_m3s=0.0,
-        ).array("outflow_m3s")
+            initial_outflow_m3_per_s=0.0,
+        ).array("outflow_m3_per_s")
         delay = step * (np.arange(size, dtype=np.float64) - 1.0)
         mass = math.fsum(out.tolist())
         mean = math.fsum((delay * out).tolist()) / mass
@@ -426,12 +426,12 @@ def _bounded(run: Callable[..., Values]) -> None:
     for n, k_min, step, start, seed in _CHAIN_POINTS:
         values = np.abs(np.random.default_rng(seed).normal(10.0, 6.0, 40))
         out = run(
-            inflow_m3s=values,
+            inflow_m3_per_s=values,
             timestep_min=step,
             n=float(n) + 0.5,
             k_min=k_min,
-            initial_outflow_m3s=start,
-        ).array("outflow_m3s")
+            initial_outflow_m3_per_s=start,
+        ).array("outflow_m3_per_s")
         low = min(float(values.min()), start)
         high = max(float(values.max()), start)
         slack = 64 * np.spacing(high)
@@ -570,13 +570,13 @@ LINEAR_RESERVOIR_CASCADE: Final = FormulaSpec(
     ),
     properties=Properties(
         units="homogeneous",
-        monotonic={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+        monotonic={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
         scalings=(
             Scaling(
                 name="discharge",
-                inputs={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+                inputs={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
                 outputs={
-                    "outflow_m3s": 1,
+                    "outflow_m3_per_s": 1,
                     "storage_start_m3": 1,
                     "storage_end_m3": 1,
                     "storage_steady_m3": 1,
@@ -617,13 +617,13 @@ LINEAR_RESERVOIR_CASCADE: Final = FormulaSpec(
                 text="an inflow equal to the initial outflow passes unchanged: the "
                 "weights add up to one",
                 inputs={
-                    "inflow_m3s": [7.5] * 12,
+                    "inflow_m3_per_s": [7.5] * 12,
                     "timestep_min": 15.0,
                     "n": 3.5,
                     "k_min": 25.0,
-                    "initial_outflow_m3s": 7.5,
+                    "initial_outflow_m3_per_s": 7.5,
                 },
-                expected={"outflow_m3s": [7.5] * 12},
+                expected={"outflow_m3_per_s": [7.5] * 12},
                 tolerance=Tolerance(
                     rel=1e-14,
                     reason="the coefficients of an ordinate add up to one in exact "
@@ -685,7 +685,7 @@ LINEAR_RESERVOIR_CASCADE: Final = FormulaSpec(
         (
             "only the given ordinates are routed: CascadeReach takes K or K = L / "
             "(n c) from the length and the celerity of a reach, and extends the time "
-            "axis (Tier B, ADR-0008)"
+            "axis"
         ),
     ),
     assumptions=(
@@ -699,9 +699,9 @@ LINEAR_RESERVOIR_CASCADE: Final = FormulaSpec(
         "subnormal n, for which SciPy's P and Q fail "
         "(test_a_step_ratio_beyond_float64_is_refused, "
         "test_a_subnormal_number_of_reservoirs_is_refused)",
-        "gap_propagation": "type cases inflow_m3s-nan_element and "
-        "inflow_m3s-inf_element: a gap is refused, the convolution would carry it to "
-        "every later ordinate",
+        "gap_propagation": "type cases inflow_m3_per_s-nan_element and "
+        "inflow_m3_per_s-inf_element: a gap is refused, the convolution would carry "
+        "it to every later ordinate",
         "many_small_terms": "test_a_long_steady_inflow_stays_steady: 200,000 "
         "ordinates of a steady inflow, convolved by the FFT, stay steady to 1e-12",
     },
@@ -737,11 +737,11 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (LINEAR_RESERVOIR_CASCADE,)
 
 
 def cascade_route(
-    inflow_m3s: NDArray[np.float64] | Sequence[float],
+    inflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     timestep_min: float,
     n: float,
     k_min: float,
-    initial_outflow_m3s: float,
+    initial_outflow_m3_per_s: float,
 ) -> CascadeRoute:
     """Route a hydrograph through linear reservoirs, spec linear_reservoir_cascade.
 
@@ -772,15 +772,15 @@ def cascade_route(
     """
     values = checked_inputs(
         LINEAR_RESERVOIR_CASCADE,
-        inflow_m3s=inflow_m3s,
+        inflow_m3_per_s=inflow_m3_per_s,
         timestep_min=timestep_min,
         n=n,
         k_min=k_min,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
     )
     out = checked_outputs(LINEAR_RESERVOIR_CASCADE, _route(values))
     return CascadeRoute(
-        outflow_m3s=out.array("outflow_m3s"),
+        outflow_m3_per_s=out.array("outflow_m3_per_s"),
         storage_start_m3=out.real("storage_start_m3"),
         storage_end_m3=out.real("storage_end_m3"),
         storage_steady_m3=out.real("storage_steady_m3"),

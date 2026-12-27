@@ -19,6 +19,6 @@
   "overland_slope_m_per_m": 0.082,
   "Lc_km": 6.76,
   "manning_n": 0.035,
-  "urban_pct": 1.0,
-  "forest_pct": 57.4
+  "urban_percent": 1.0,
+  "forest_percent": 57.4
 }

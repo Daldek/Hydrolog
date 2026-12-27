@@ -40,8 +40,8 @@ def program(*arguments: str) -> subprocess.CompletedProcess[str]:
 
 
 def tables(directory: Path) -> dict[str, bytes]:
-    """Name to bytes of every file of ``directory``."""
-    return {p.name: p.read_bytes() for p in sorted(directory.iterdir())}
+    """Name to bytes of every table of ``directory``."""
+    return {p.name: p.read_bytes() for p in sorted(directory.glob("*.csv"))}
 
 
 def lag_network() -> dict[str, Any]:
@@ -49,9 +49,11 @@ def lag_network() -> dict[str, Any]:
     times = [0, 10, 20, 30, 40, 50]
     return testing.network_document(
         testing.subcatchment(
-            "A", times_min=times, discharge_m3s=[0, 10, 40, 90, 60, 30]
+            "A", times_min=times, discharge_m3_per_s=[0, 10, 40, 90, 60, 30]
         ),
-        testing.subcatchment("B", times_min=times, discharge_m3s=[0, 4, 12, 8, 3, 0]),
+        testing.subcatchment(
+            "B", times_min=times, discharge_m3_per_s=[0, 4, 12, 8, 3, 0]
+        ),
         testing.reach("R", "A", method="lag", lag_min=25),
         testing.junction("J", "R", "B"),
         testing.outlet("J"),
@@ -124,9 +126,9 @@ def test_a_hydrograph_table_is_the_file_that_route_lag_writes(tmp_path: Path) ->
     written = (tmp_path / "out.csv").read_bytes()
     header, *rows = written.decode("utf-8").splitlines()
     times, flows = zip(*(map(float, row.split(",")) for row in rows), strict=True)
-    assert header == "time_min,discharge_m3s"
+    assert header == "time_min,discharge_m3_per_s"
     assert testing.hydrograph_table(times, flows).encode("utf-8") == written
-    assert b"\r" not in written
+    assert written.count(b"\r\n") == written.count(b"\n") == len(rows) + 1
     assert written.endswith(b"\n")
 
 
@@ -301,8 +303,8 @@ def test_the_example_network_is_read_by_the_command_and_routes_as_it_does_in_mem
     assert result["timestep_min"] == 5.0
     outlet = result["nodes"][-1]
     assert outlet["id"] == "OUT"
-    assert outlet["discharge_m3s"] == pytest.approx(
-        list(routed.hydrographs["OUT"].discharge_m3s), rel=1e-12
+    assert outlet["discharge_m3_per_s"] == pytest.approx(
+        list(routed.hydrographs["OUT"].discharge_m3_per_s), rel=1e-12
     )
     # what the builder writes and what the library writes both pass the schema
     Draft202012Validator(schema).validate(document)

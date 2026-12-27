@@ -326,7 +326,7 @@ _STEPS_OF_CHOW = Source(
     url=_CHOW_URL,
 )
 _HYDROLOG_BOUND = Source(
-    citation="Hydrolog, ADR-0067: the precipitation formulas by specs",
+    citation="Hydrolog (2026): the precipitation formulas by specs",
     locator="docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3",
 )
 _ATLAS = (
@@ -621,7 +621,7 @@ BLOCK: Final = FormulaSpec(
     conventions=(
         "depths in mm per step; t_j the end of step j, step j covers ((j - 1) dt, "
         "j dt]",
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     traps={
         "many_small_terms": "conservation steps_add_up and "
@@ -874,10 +874,10 @@ TRIANGULAR: Final = FormulaSpec(
         "table",
         (
             "each step holds the depth the continuous triangle gives it, the "
-            "difference of the cumulative share at its ends (ADR-0046); the triangle "
+            "difference of the cumulative share at its ends; the triangle "
             "is not sampled"
         ),
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     traps={
         "difference_denominator": "range cases peak_position-physical_low_inside and "
@@ -1147,11 +1147,11 @@ BETA: Final = FormulaSpec(
     conventions=(
         "depths in mm per step; t_j the end of step j",
         (
-            "each step holds the integral of the density over it (ADR-0046); KZGW "
+            "each step holds the integral of the density over it; KZGW "
             "(2017, eq. 2.20) evaluates the density at the ends of the steps, which "
             "shifts the storm by half a step and is not followed"
         ),
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     assumptions=(
         (
@@ -1290,6 +1290,17 @@ def _curve_covers(x: Values) -> bool:
         durations[0] * (1.0 - _SAME_DURATION) <= x.real("timestep_min")
         and durations[-1] * (1.0 + _SAME_DURATION) >= x.real("duration_min")
     )
+
+
+def _peak_is_first(x: Values) -> bool:
+    step = x.real("timestep_min")
+    cumulative = _interpolated_depths(
+        x.array("durations_min"),
+        x.array("depths_mm"),
+        _step_ends(_step_count(x.real("duration_min"), step), step),
+    )
+    largest = np.max(np.diff(cumulative), initial=0.0)
+    return bool(largest <= cumulative[0] * (1.0 + _SAME_DURATION))
 
 
 def _ln_depth(durations: list[float], depths: list[float], at: Fraction) -> Decimal:
@@ -1526,6 +1537,16 @@ EULER_II: Final = FormulaSpec(
             satisfied={"duration_min": 60.0},
             violated={"duration_min": 90.0},
         ),
+        Constraint(
+            name="peak_is_first",
+            cls="precondition",
+            check=_peak_is_first,
+            text="dh_j <= dh_1: no later step of the curve holds more than its first, "
+            "which is the interval of the highest intensity",
+            source=_A118,
+            satisfied={"depths_mm": [20.0, 25.0, 28.0, 33.0, 36.0, 38.0]},
+            violated={"depths_mm": [5.0, 12.0, 15.0, 33.0, 36.0, 38.0]},
+        ),
     ),
     properties=Properties(
         units="homogeneous",
@@ -1599,7 +1620,7 @@ EULER_II: Final = FormulaSpec(
         (
             "the increments keep the order of their durations and are not sorted, so "
             "the m steps that end with the peak hold h(m dt) also where interpolation "
-            "makes an increment grow (ADR-0042, as the itwh software); for a curve "
+            "makes an increment grow (as the itwh software does); for a curve "
             "whose increments decrease this is the sorted arrangement of A 118 and DWD"
         ),
         (
@@ -1610,7 +1631,7 @@ EULER_II: Final = FormulaSpec(
             "15 min in the second step"
         ),
         "the total is h(Td) of the curve; the curve is of one probability",
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     assumptions=(
         (
@@ -1703,7 +1724,7 @@ TIER_B: Final = (
         "its points D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / "
         "ln(D_(i+1) / D_i); a duration within 1e-9 of a point takes its depth; none "
         "outside the curve",
-        convention="linear in ln D (ADR-0042): it reproduces the itwh KOSTRA-DWD 2010R "
+        convention="linear in ln D: it reproduces the itwh KOSTRA-DWD 2010R "
         "printouts of Göllheim to 0.07 mm from their depths printed to 0.1 mm, where "
         "linear in D misses by 0.16 mm; the DWA MDMS tool interpolates linearly in D "
         "and HEC-HMS in log-log; nothing is extrapolated",
@@ -2271,8 +2292,10 @@ class EulerIIHyetograph(Hyetograph):
             If a value is not a finite number above zero (``details.option`` names
             it), the step exceeds the duration, the duration is not a whole number of
             steps (``reason`` ``not_multiple``), the curve does not reach from the
-            step to the duration (``reason`` ``not_covered``) or ``total_mm`` is not
-            h(D) (``reason`` ``total_mismatch``, ``details.depth_mm`` h(D)).
+            step to the duration (``reason`` ``not_covered``), a later step of the
+            curve holds more than its first (``reason`` ``peak_not_first``) or
+            ``total_mm`` is not h(D) (``reason`` ``total_mismatch``,
+            ``details.depth_mm`` h(D)).
 
         Examples
         --------
@@ -2283,7 +2306,19 @@ class EulerIIHyetograph(Hyetograph):
         """
         duration, step, _ = _storm_steps(duration_min, timestep_min)
         self._check_covers(step, duration)
-        storm = euler_ii_hyetograph(self._durations, self._depths, duration, step)
+        try:
+            storm = euler_ii_hyetograph(self._durations, self._depths, duration, step)
+        except InvalidParameterError as exc:
+            if exc.details.get("constraint") != "peak_is_first":
+                raise
+            raise _curve_error(
+                f"a later step of {step:g} min holds more rain than the first, "
+                f"{self.depth_mm(step):g} mm; the shortest duration of a curve has its "
+                "highest intensity",
+                "peak_not_first",
+                timestep_min=step,
+                depth_mm=self.depth_mm(step),
+            ) from exc
         depth = storm.total_mm
         total = _finite_positive("total_mm", total_mm)
         if not abs(total - depth) <= self.TOTAL_TOLERANCE_MM:

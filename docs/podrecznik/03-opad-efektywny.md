@@ -312,7 +312,7 @@ nieprzepuszczalne połączone z kanalizacją i reszta działki jako teren otwart
 (TR-55, tab. 2-2a, przypisy).
 
 Hydrolog trzyma tablicę TR-55 jako plik danych ze źródłem każdego wiersza, przepisany dwa razy
-niezależnie i porównany (standard Nogat CMP-2.5; [ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md)); w kodzie nie ma ani jednej wartości
+niezależnie i porównany; w kodzie nie ma ani jednej wartości
 CN.
 
 <!-- spec:tr55_cn -->
@@ -329,7 +329,7 @@ CN.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $\text{HSG}$ | `hsg` (wybór) | Hydrologiczna grupa gleby | – | jedna z: `A`, `B`, `C`, `D` | – | – |
+> | $\text{HSG}$ | `hsg` (wybór) | Grupa hydrologiczna gleby (HSG) | – | jedna z: `A`, `B`, `C`, `D` | – | – |
 > | $\text{pokrycie terenu}$ | `land_cover` (wybór) | Klasa pokrycia terenu w Hydrologu | – | jedna z: `fallow`, `row_crops`, `small_grain`, `pasture`, `meadow`, `brush`, `forest`, `herbaceous`, `woods_grass`, `farmstead`, `residential_low`, `residential_medium`, `residential_quarter_acre`, `residential_high`, `commercial`, `industrial`, `open_space`, `paved`, `paved_road_open_ditches`, `gravel`, `dirt`, `water` | – | – |
 > | $\text{stan hydrologiczny}$ | `condition` (wybór) | Stan hydrologiczny; brak dla pokrycia o jednym wierszu | – | jedna z: `poor`, `fair`, `good`, `none` | – | – |
 >
@@ -348,7 +348,7 @@ CN.
 > **Konwencje**
 >
 > - ARC (AMC) II i Ia = 0,2 S (TR-55, tab. 2-2a do 2-2c, przypis 1)
-> - `herbaceous` to wiersz „pastwisko, łąka lub wypas ekstensywny” (pasture, grassland or range) z tab. 2-2c, jak każe przypis 1 tab. 2-2d dla wypasu ekstensywnego w regionach wilgotnych; samej tab. 2-2d (pastwiska ekstensywne obszarów suchych i półsuchych) się nie używa
+> - pokrycie `herbaceous` (roślinność zielna) to wiersz „pastwisko, łąka lub wypas ekstensywny” (pasture, grassland or range) z tab. 2-2c, jak każe przypis 1 tab. 2-2d dla wypasu ekstensywnego w regionach wilgotnych; samej tab. 2-2d (pastwiska ekstensywne obszarów suchych i półsuchych) się nie używa
 > - uprawy rzędowe i zboża to wiersze „rzędy proste” (straight row) z tab. 2-2b, tylko w stanie złym i dobrym: TR-55 nie ma dla nich stanu średniego
 > - woda ma CN 98 (NEH 630-9 s. 9-1), a nie 100 jak w niektórych opracowaniach
 >
@@ -412,12 +412,12 @@ CN.
 
 <!-- /spec-table:tr55_cn -->
 
-Kilka zasad tablicy Hydrologu:
+Kilka zasad tablicy Hydrologa:
 
 - **Uprawy rzędowe i zboża** (`row_crops`, `small_grain`) mają w TR-55 tylko stan zły i dobry, w
   rzędach prostych. Hydrolog do wersji 0.8.1 miał dla nich także stan średni, bez źródła (średnia
   z dwóch wierszy), i przyjmował go, gdy stanu nie podano; wersja 0.9.0 wymaga podania
-  stanu dla tych pokryć i odrzuca stan średni ([ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md)).
+  stanu dla tych pokryć i odrzuca stan średni.
 - Dla pozostałych pokryć zależnych od stanu Hydrolog bez podanego stanu przyjmuje stan średni i
   informuje o tym uwagą `condition_defaulted`. Podawaj stan zawsze.
 - **Roślinność zielna** (`herbaceous`) ma wartości pastwiska z tablicy 2-2c, jak każe przypis 1
@@ -497,11 +497,11 @@ ułamkowy i tak przekazuje się go dalej, bez zaokrąglania.
 
 <a id="spec-weighted_cn"></a>
 
-> **Liczba CN ważona powierzchnią** · Hydrolog, wzór grupy B [`weighted_cn`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba CN ważona powierzchnią** · Hydrolog, wzór grupy B [`weighted_cn`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** CN_w = sum(A_j CN_j) / sum(A_j), średnia ważona powierzchnią liczb CN części zlewni (źr. 1)
 >
-> **Konwencja:** powierzchnie lub udziały w dowolnej, ale jednej jednostce; część o zerowej powierzchni nie wnosi nic
+> **Konwencja:** powierzchnie lub udziały w dowolnej, ale jednej jednostce; część o zerowej powierzchni nie wnosi nic; gdy CN części bardzo się różnią, odpływ ze średniego CN jest mniejszy albo większy od średniej ich odpływów, zależnie od wielkości opadu (NEH 630-10, s. 10-11 i przykład 10-5), a poprawna jest ta średnia: takie części należy liczyć osobno
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -525,7 +525,7 @@ cala). Hydrolog liczy odpływ z CN ważonego.
 <!-- TODO spec: the weighted runoff of NEH 630 ch. 10 (p. 10-11), the area-weighted mean of the runoff of each soil-cover complex; not computed by Hydrolog -->
 
 **Przykład: jak bardzo CN zależy od gleby (dane umowne).** W zlewni Kamiennika lasy zajmują
-57,4 %, a zabudowa 1 % powierzchni (pola `forest_pct` i `urban_pct` pliku przykładu). Przyjmijmy
+57,4 %, a zabudowa 1 % powierzchni (pola `forest_percent` i `urban_percent` pliku przykładu). Przyjmijmy
 dla ilustracji, że pozostałe 41,6 % to zboża w dobrym stanie, a zabudowa to działki ¼ akra, i
 policzmy CN zlewni dla dwóch wariantów gleb: wszystkie w grupie B albo wszystkie w grupie C (CN
 części z tabeli w podrozdziale 3.5).
@@ -604,7 +604,7 @@ do retencji w warunkach II, i zaokrągla wynik do liczby całkowitej, jak tabela
 > **Konwencje**
 >
 > - dopasowanie Hawkinsa i in. (1985) do krzywych NRCS, a nie sama tab. 10-1 NEH 630-10 (NEH 630-10 s. 10-6; podaje tę tablicę) ani wzory 5.5.7-5.5.8 Chowa i in. (1988), będące innym dopasowaniem
-> - zaokrąglana do najbliższej liczby całkowitej, tak jak drukuje je tab. 10-1, połowa do liczby parzystej; co najmniej 1
+> - zaokrąglana do najbliższej liczby całkowitej, tak jak drukuje ją tab. 10-1, połowa do liczby parzystej; co najmniej 1
 > - dla ARC II CN pozostaje taka, jak podano: bez wzoru
 >
 > **Założenia**
@@ -618,7 +618,7 @@ do retencji w warunkach II, i zaokrągla wynik do liczby całkowitej, jak tabela
 > 1. Ponce, V.M. and Hawkins, R.H. (1996). Runoff curve number: has it reached maturity? Journal of Hydrologic Engineering 1(1), 11-19, reporting Hawkins, R.H., Hjelmfelt, A.T. and Zevenbergen, A.W. (1985), Journal of Irrigation and Drainage Engineering 111(4), 330-340, eqs. 13-16, p. 15 (S_I = 2.281 S_II, S_III = 0.427 S_II) <https://www.uvm.edu/~bwemple/HydroModel/ponce1996.pdf>
 > 2. Banasik, K., Rutkowska, A. and Kohnová, S. (2014). Retention and curve number variability in a small agricultural catchment: the probabilistic approach. Water 6(5), 1118-1133, doi:10.3390/w6051118, eqs. 12-13, p. 1124 (eq. 12 misprints 0.01381 for 0.01281) <https://mdpi-res.com/d_attachment/water/water-06-01118/article_deploy/water-06-01118.pdf>
 > 3. Ponce, V.M. and Hawkins, R.H. (1996). Runoff curve number: has it reached maturity? Journal of Hydrologic Engineering 1(1), 11-19, reporting Hawkins, R.H., Hjelmfelt, A.T. and Zevenbergen, A.W. (1985), Journal of Irrigation and Drainage Engineering 111(4), 330-340, p. 15: eqs. 15-16 applicable in the range 55 <= CN <= 95 <https://www.uvm.edu/~bwemple/HydroModel/ponce1996.pdf>
-> 4. Hydrograf ADR-0075 (2026-11-08), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 <https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/0075-cn-of-soil-cover-complexes.md>
+> 4. Hydrograf (2026), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 <https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/0075-cn-of-soil-cover-complexes.md>
 > 5. Ponce, V.M. and Hawkins, R.H. (1996). Runoff curve number: has it reached maturity? Journal of Hydrologic Engineering 1(1), 11-19, reporting Hawkins, R.H., Hjelmfelt, A.T. and Zevenbergen, A.W. (1985), Journal of Irrigation and Drainage Engineering 111(4), 330-340, eq. 13, p. 15 (r2 = 0.999); Banasik et al. (2014) eq. 12 <https://www.uvm.edu/~bwemple/HydroModel/ponce1996.pdf>
 > 6. Ponce, V.M. and Hawkins, R.H. (1996). Runoff curve number: has it reached maturity? Journal of Hydrologic Engineering 1(1), 11-19, reporting Hawkins, R.H., Hjelmfelt, A.T. and Zevenbergen, A.W. (1985), Journal of Irrigation and Drainage Engineering 111(4), 330-340, eq. 14, p. 15 (r2 = 0.994); Banasik et al. (2014) eq. 13 <https://www.uvm.edu/~bwemple/HydroModel/ponce1996.pdf>
 > 7. USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 10: Estimation of Direct Runoff from Storm Rainfall (210-VI-NEH, July 2004), eq. 10-11, p. 10-4: CN = 1000/(10 + S), 100 at S = 0 <https://www.hydrocad.net/neh/630ch10.pdf>
@@ -629,7 +629,7 @@ do retencji w warunkach II, i zaokrągla wynik do liczby całkowitej, jak tabela
 
 Konwencji przeliczania jest kilka: tabela NRCS, dopasowanie Hawkinsa i in. (1985), inne
 dopasowanie Chow i in. (1988, wzory 5.5.7–5.5.8) i czeskie (Janeček i Kovář 2010, za Stehlík i
-in. 2016). Różnią się o pojedyncze jednostki CN (różnice wzorów Hydrologu względem tabeli NRCS
+in. 2016). Różnią się o pojedyncze jednostki CN (różnice wzorów Hydrologa względem tabeli NRCS
 podaje ramka), a przy warunkach suchych zmienia to odpływ nawet o kilkanaście procent. Zawsze
 podawaj, której użyłeś.
 
@@ -711,7 +711,7 @@ gleby. Klasyfikacja Polskiego Towarzystwa Gleboznawczego z 2008 r. (PTG 2009) pr
 frakcji amerykańskiego Departamentu Rolnictwa (USDA, ramka niżej) i dzieli część klas USDA na
 podgrupy:
 
-| Klasa USDA (kod Hydrologu) | Grupa granulometryczna PTG 2008 |
+| Klasa USDA (kod Hydrologa) | Grupa granulometryczna PTG 2008 |
 |---|---|
 | sand (`sand`) | piasek luźny (pl), piasek słabogliniasty (ps) |
 | loamy sand (`loamy_sand`) | piasek gliniasty (pg) |
@@ -729,7 +729,7 @@ podgrupy:
 Dwanaście klas USDA dzieli trójkąt uziarnienia bez luk i bez nakładania się. Ich definicje
 (Soil Survey Manual, Soil Science Division Staff 2017, rozdz. 3, s. 122–124) Hydrolog trzyma jako
 plik danych: każdy warunek klasy to nierówność liniowa względem udziałów trzech frakcji, z
-granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)).
+granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika.
 
 <!-- spec:usda_texture -->
 
@@ -759,7 +759,7 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | clay + sand + silt > 0 | `positive_total` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | suma iłu, piasku i pyłu większa od zera (`clay + sand + silt > 0`) | `positive_total` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Konwencje**
 >
@@ -768,8 +768,8 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 > - „od X do mniej niż Y procent” to X <= udział < Y, „więcej niż X” to > X, „X lub więcej” to >= X, „X lub mniej” to <= X, „więcej niż 20 do 45 procent piasku” (glina ilasta) to 20 < sand <= 45, zgodnie z brzmieniem opisu każdej klasy w Soil Survey Manual
 > - zakresy piasku, które Soil Survey Manual podaje także słownie — piaski „więcej niż 85 procent piasku” i piaski gliniaste „od 70 do 90 procent piasku” — wynikają z pozostałych nierówności tych klas (silt + 1,5 clay < 15 daje sand > 85; silt + 1,5 clay >= 15 oraz silt + 2 clay < 30 dają 70 < sand <= 90) i nie są wierszami tabeli
 > - obliczenia w całości we float64, po wcześniejszym przeskalowaniu zawartości przez jedną potęgę dwójki; udział odległy od granicy klasy o nie więcej niż 2**-48, a gdy któraś zawartość jest typu float32, o 2**-22, leży na granicy, więc liczba dziesiętna, np. 5,4 %, jest klasyfikowana tak, jak ją zapisano, a nie według zaokrąglenia jej wartości dwójkowej; wynik dokładny dla zawartości całkowitych (suma poniżej 10**11, we float32 10**4); gdy w narożu spełnione są dwie klasy, przyjmowana jest pierwsza w kolejności tabeli
-> - wersja 1 nie uznawała za równy granicy udziału, który mijał ją przez zaokrąglenie: wśród składów w dziesiątych częściach procentu 36 z 501 501 miało klasę z drugiej strony granicy
-> - zerowa suma nie ma uziarnienia i jest odrzucana (warunek wstępny `positive_total`); wariant tablicowy przypisuje jej glinę jako brak danych (wzór Tier B `usda_texture_codes`)
+> - wersja 1 nie uznawała udziału za równy granicy, gdy różnił się od niej tylko błędem zaokrąglenia: wśród składów w dziesiątych częściach procentu 36 z 501 501 miało klasę z drugiej strony granicy
+> - zerowa suma nie ma uziarnienia i jest odrzucana (warunek wstępny `positive_total`); wariant tablicowy przypisuje jej glinę jako brak danych (`usda_texture_codes`)
 >
 > **Założenia**
 >
@@ -883,7 +883,7 @@ wersji 0.8.1 włącznie dawał dla nich glinę piaszczystą i glinę.
 ## 3.10. Od uziarnienia do grupy HSG
 
 Hydrolog przypisuje grupę klasie uziarnienia tablicą, również trzymaną jako plik danych ze
-źródłem każdego wiersza ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Grupa wynika z typowej dla klasy przewodności
+źródłem każdego wiersza. Grupa wynika z typowej dla klasy przewodności
 hydraulicznej nasyconej (Rawls i in. 1982, cytowani za źródłami wtórnymi) i granic z tabeli 7-1
 NEH 630 (rozdz. 7) dla gleby głębszej niż 1 m do skały i do wody.
 
@@ -915,7 +915,7 @@ NEH 630 (rozdz. 7) dla gleby głębszej niż 1 m do skały i do wody.
 > - pył, który nie ma Ksat u Rawlsa i in. (1982) ani grupy w TR-55, otrzymuje grupę pyłu gliniastego
 > - załącznik A TR-55, dla profili przekształconych, ma tę samą grupę dla sześciu klas; inną dla gliny piaszczystej (A, tu B) oraz gliny i pyłu gliniastego (B, tu C), tu surowszą, a także dla gliny ilastej i gliny pylasto-ilastej (D, tu C), tu łagodniejszą
 > - piasek gliniasty ma grupę A, jak w TR-55: NEH 630 rozdz. 7 s. 7-2 wymienia go jako typowy dla grupy B, ale według tab. 7-1 jego Ksat daje A w glebie głębszej niż 100 cm do skały i wody, a B tylko przy warstwie nieprzepuszczalnej lub zwierciadle wody powyżej tej głębokości
-> - wersja 1 (Hydrolog do 0.16.0) miała glinę i pył gliniasty w grupie B, jak TR-55, a z nimi pył (ADR-0088)
+> - wersja 1 (Hydrolog do 0.16.0) miała glinę i pył gliniasty w grupie B, jak TR-55, a z nimi pył
 >
 > **Założenia**
 >
@@ -956,8 +956,8 @@ Tablica TR-55 (aneks A, s. A-1), sporządzona dla gleb przekształconych, np. pr
 samą grupę dla sześciu klas. Hydrolog jest od niej surowszy dla gliny piaszczystej, gliny i pyłu
 gliniastego, a łagodniejszy dla glin ilastych i pylasto-ilastych (ramka).
 
-**Glina, pył gliniasty i pył należą do grupy C od wersji 2 tablicy; do Hydrologu 0.16.0 włącznie
-miały grupę B** ([ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)). To gleby
+**Glina, pył gliniasty i pył należą do grupy C od wersji 2 tablicy; do Hydrologa 0.16.0 włącznie
+miały grupę B**. To gleby
 Karpat, lessów i części glin zwałowych, według SoilGrids ok. 22 % powierzchni Polski. CN rośnie tam
 o 7–15 na polach, łąkach i w lasach; ile to znaczy dla odpływu, pokazuje przykład z podrozdziału 3.6.
 Rastry grup i liczby CN policzone wcześniej trzeba policzyć od nowa.
@@ -969,7 +969,7 @@ lessy do grupy A, a płytkie do B. Kto zna glebę z badań terenowych, podaje gr
 
 Piasek gliniasty ma grupę A także w opisach `cn lookup`. NEH 630 wymienia go jako typowy dla grupy B,
 ale jego typowa przewodność daje w glebie głębszej niż 1 m grupę A, a B dopiero przy warstwie
-nieprzepuszczalnej lub wodzie gruntowej płycej ([ADR-0086](../decisions/0086-the-cover-table-of-bdot10k-as-shared-data.md));
+nieprzepuszczalnej lub wodzie gruntowej płycej;
 w takiej glebie grupę trzeba podać samemu.
 
 **Rastry.** Dla całej zlewni grupy wyznacza się z rastrów zawartości iłu, piasku i pyłu, np. z
@@ -982,7 +982,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 
 <a id="spec-hsg_of_amounts"></a>
 
-> **Grupa hydrologiczna gleby z zawartości iłu, piasku i pyłu** · Hydrolog, wzór grupy B [`hsg_of_amounts`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Grupa hydrologiczna gleby z zawartości iłu, piasku i pyłu** · Hydrolog, wzór grupy B [`hsg_of_amounts`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** grupa ze specyfikacji `texture_hsg` dla klasy ze specyfikacji `usda_texture`, komórka po komórce, w postaci kodu rastra 1-4 dla A-D (źr. 1)
 >
@@ -990,7 +990,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Kartograf ADR-025 (HSG from SoilGrids clay, sand and silt), ported to Hydrolog 0.8.0, raster codes uint8, 0 no data, 1-4 the groups A-D
+> 1. Kartograf (HSG from SoilGrids clay, sand and silt), ported to Hydrolog 0.8.0, raster codes uint8, 0 no data, 1-4 the groups A-D
 >
 > Funkcja `hydrolog.soil.hsg.classify_hsg`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1000,7 +1000,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 
 <a id="spec-usda_texture_codes"></a>
 
-> **Kody klas uziarnienia USDA w rastrze** · Hydrolog, wzór grupy B [`usda_texture_codes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Kody klas uziarnienia USDA w rastrze** · Hydrolog, wzór grupy B [`usda_texture_codes`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** klasa ze specyfikacji `usda_texture`, komórka po komórce, w postaci jej kodu 1-12 (`TEXTURE_CLASSES`) (źr. 1)
 >
@@ -1018,7 +1018,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 
 <a id="spec-texture_hsg_codes"></a>
 
-> **Kody grup hydrologicznych gleby z kodów klas uziarnienia** · Hydrolog, wzór grupy B [`texture_hsg_codes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Kody grup hydrologicznych gleby z kodów klas uziarnienia** · Hydrolog, wzór grupy B [`texture_hsg_codes`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** grupa ze specyfikacji `texture_hsg` dla każdego kodu uziarnienia, w postaci kodu rastra 1-4 dla A-D (źr. 1)
 >
@@ -1098,9 +1098,8 @@ równanie.
   Resources Congress*, ASCE. http://ruby.fgcu.edu/courses/twimberley/EnviroPol/CurveNumber.pdf
 - ISRIC — World Soil Information. SoilGrids, dokumentacja (FAQ).
   https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html
-- Hydrolog: [ADR-0050](../decisions/0050-formulas-declared-by-specs.md) (wzory deklarowane specyfikacjami), [ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md) (tablica TR-55 jako dane),
-  [ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (tablice uziarnienia i HSG jako dane), [ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)
-  (glina, pył gliniasty i pył w grupie C), `docs/decisions/` w repozytorium.
+- Hydrolog: [wzory deklarowane specyfikacjami](../decisions/0050-formulas-declared-by-specs.md), [tablica TR-55 jako dane](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md),
+  [tablice uziarnienia i HSG jako dane](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), [glina, pył gliniasty i pył w grupie C](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md), `docs/decisions/` w repozytorium.
 
 Cytowane za źródłami wtórnymi (niedostępne w otwartym dostępie albo nieotwierane): Hawkins R.H.,
 Hjelmfelt A.T., Zevenbergen A.W. (1985), *Journal of Irrigation and Drainage Engineering* 111(4),

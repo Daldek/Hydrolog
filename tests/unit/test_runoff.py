@@ -30,7 +30,7 @@ class TestHydrographGenerator:
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
         result = generator.generate(precip)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert result.time_to_peak_min > 0
         assert result.total_volume_m3 > 0
 
@@ -41,7 +41,7 @@ class TestHydrographGenerator:
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
         result = generator.generate(precip, timestep_min=10.0)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert result.total_precip_mm == 48.0
 
     def test_generator_runoff_coefficient(self):
@@ -71,8 +71,12 @@ class TestHydrographGenerator:
         result_wet = generator.generate(precip, amc=AMC.III)
 
         # Wet conditions should produce more runoff
-        assert result_wet.peak_discharge_m3s > result_normal.peak_discharge_m3s
-        assert result_normal.peak_discharge_m3s > result_dry.peak_discharge_m3s
+        assert (
+            result_wet.peak_discharge_m3_per_s > result_normal.peak_discharge_m3_per_s
+        )
+        assert (
+            result_normal.peak_discharge_m3_per_s > result_dry.peak_discharge_m3_per_s
+        )
 
     def test_generator_effective_precipitation_length(self):
         """Test that effective precipitation has correct length."""
@@ -131,10 +135,10 @@ class TestHydrographGenerator:
         result = generator.generate(precip)
 
         assert result.unit_hydrograph_result is not None
-        # SCS model returns UnitHydrographResult with ordinates_m3s
-        assert hasattr(result.unit_hydrograph_result, "ordinates_m3s")
+        # SCS model returns UnitHydrographResult with ordinates_m3_per_s
+        assert hasattr(result.unit_hydrograph_result, "ordinates_m3_per_s")
         assert hasattr(result.unit_hydrograph_result, "times_min")
-        assert len(result.unit_hydrograph_result.ordinates_m3s) > 0
+        assert len(result.unit_hydrograph_result.ordinates_m3_per_s) > 0
 
     def test_generator_unit_hydrograph_result_default_none(self):
         """Test that unit_hydrograph_result defaults to None."""
@@ -143,8 +147,8 @@ class TestHydrographGenerator:
         # Create a minimal HydrographGeneratorResult without the new field
         hydrograph = HydrographResult(
             times_min=np.array([0.0, 5.0]),
-            discharge_m3s=np.array([0.0, 1.0]),
-            peak_discharge_m3s=1.0,
+            discharge_m3_per_s=np.array([0.0, 1.0]),
+            peak_discharge_m3_per_s=1.0,
             time_to_peak_min=5.0,
             total_volume_m3=300.0,
             timestep_min=5.0,
@@ -177,7 +181,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=10.0)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert result.hydrograph is not None
 
     def test_nash_model(self):
@@ -190,7 +194,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=10.0)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert result.hydrograph is not None
 
     def test_nash_model_k_in_minutes(self):
@@ -203,7 +207,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=10.0)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
 
     def test_clark_model(self):
         """Test Clark model."""
@@ -216,7 +220,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=10.0)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert result.hydrograph is not None
 
     def test_snyder_model(self):
@@ -229,7 +233,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=30.0)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert result.hydrograph is not None
 
     def test_snyder_model_with_coefficients(self):
@@ -242,7 +246,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=30.0)
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
 
     def test_invalid_uh_model_raises(self):
         """Test that invalid model name raises error."""
@@ -325,7 +329,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=10.0)
         assert result.unit_hydrograph_result is not None
-        assert hasattr(result.unit_hydrograph_result, "ordinates_m3s")
+        assert hasattr(result.unit_hydrograph_result, "ordinates_m3_per_s")
 
     def test_uh_result_populated_nash(self):
         """Test unit_hydrograph_result is populated for Nash model."""
@@ -337,7 +341,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=10.0)
         assert result.unit_hydrograph_result is not None
-        assert hasattr(result.unit_hydrograph_result, "ordinates_m3s")
+        assert hasattr(result.unit_hydrograph_result, "ordinates_m3_per_s")
 
     def test_uh_result_populated_clark(self):
         """Test unit_hydrograph_result is populated for Clark model."""
@@ -350,7 +354,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=10.0)
         assert result.unit_hydrograph_result is not None
-        assert hasattr(result.unit_hydrograph_result, "ordinates_m3s")
+        assert hasattr(result.unit_hydrograph_result, "ordinates_m3_per_s")
 
     def test_uh_result_populated_snyder(self):
         """Test unit_hydrograph_result is populated for Snyder model."""
@@ -362,7 +366,7 @@ class TestHydrographGeneratorModels:
         )
         result = generator.generate([5.0, 10.0, 15.0, 10.0, 5.0], timestep_min=30.0)
         assert result.unit_hydrograph_result is not None
-        assert hasattr(result.unit_hydrograph_result, "ordinates_m3s")
+        assert hasattr(result.unit_hydrograph_result, "ordinates_m3_per_s")
 
 
 class TestHydrographGeneratorSnyderDuration:
@@ -406,24 +410,25 @@ class TestHydrographGeneratorSnyderDuration:
         assert unit.standard_duration_min == pytest.approx(59.03, abs=0.01)
         assert unit.adjusted_lag_time_min == pytest.approx(311.16, abs=0.01)
         assert unit.time_to_peak_min == pytest.approx(313.66, abs=0.01)
-        assert unit.peak_discharge_m3s == pytest.approx(1.4317, abs=2e-4)
+        assert unit.peak_discharge_m3_per_s == pytest.approx(1.4317, abs=2e-4)
 
     def test_the_peak_of_the_hydrograph_rises_and_comes_earlier(self, generator, storm):
         """Qmax 9.71 m3/s at 405 min -> 10.12 m3/s at 365 min (+4.3 %)."""
         result = generator.generate(storm)
         standard = SnyderUH(self.AREA, self.L_KM, self.LC_KM).generate(timestep_min=5.0)
         before = convolve_discrete(
-            result.effective_precip_mm, standard.ordinates_m3s, 5.0
+            result.effective_precip_mm, standard.ordinates_m3_per_s, 5.0
         )
 
         assert standard.time_to_peak_min == pytest.approx(354.19, abs=0.01)
-        assert standard.peak_discharge_m3s == pytest.approx(1.3723, abs=1e-4)
-        assert before.peak_discharge_m3s == pytest.approx(9.7053, abs=1e-4)
+        assert standard.peak_discharge_m3_per_s == pytest.approx(1.3723, abs=1e-4)
+        assert before.peak_discharge_m3_per_s == pytest.approx(9.7053, abs=1e-4)
         assert before.time_to_peak_min == 405.0
-        assert result.peak_discharge_m3s == pytest.approx(10.1242, abs=1e-4)
+        assert result.peak_discharge_m3_per_s == pytest.approx(10.1242, abs=1e-4)
         assert result.time_to_peak_min == 365.0
-        assert result.peak_discharge_m3s / before.peak_discharge_m3s == pytest.approx(
-            1.0432, abs=1e-4
+        assert (
+            result.peak_discharge_m3_per_s / before.peak_discharge_m3_per_s
+            == pytest.approx(1.0432, abs=1e-4)
         )
 
     def test_the_volume_is_the_effective_depth_over_the_area(self, generator, storm):
@@ -446,7 +451,7 @@ class TestHydrographGeneratorSnyderDuration:
         standard = snyder.generate(timestep_min=step)
         assert unit.duration_min == pytest.approx(step)
         assert unit.adjusted_lag_time_min == pytest.approx(unit.lag_time_min)
-        np.testing.assert_allclose(unit.ordinates_m3s, standard.ordinates_m3s)
+        np.testing.assert_allclose(unit.ordinates_m3_per_s, standard.ordinates_m3_per_s)
 
     @pytest.mark.parametrize("step", [5.0, 15.0, 60.0, 120.0])
     def test_the_unit_hydrograph_follows_the_time_step(self, generator, step):
@@ -459,7 +464,7 @@ class TestHydrographGeneratorSnyderDuration:
         )
 
         assert unit.duration_min == step
-        np.testing.assert_allclose(unit.ordinates_m3s, expected.ordinates_m3s)
+        np.testing.assert_allclose(unit.ordinates_m3_per_s, expected.ordinates_m3_per_s)
         # the longer the rainfall of the unit hydrograph, the lower and later its peak
         assert unit.time_to_peak_min == pytest.approx(expected.time_to_peak_min)
 
@@ -470,7 +475,8 @@ class TestHydrographGeneratorSnyderDuration:
 
         expected = SCSUnitHydrograph(area_km2=45.0, tc_min=90.0).generate(10.0)
         np.testing.assert_allclose(
-            result.unit_hydrograph_result.ordinates_m3s, expected.ordinates_m3s
+            result.unit_hydrograph_result.ordinates_m3_per_s,
+            expected.ordinates_m3_per_s,
         )
 
 

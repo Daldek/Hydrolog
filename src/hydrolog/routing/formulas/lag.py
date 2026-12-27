@@ -17,7 +17,7 @@ Examples
 A lag of 25 min on a step of 10 min, two and a half steps:
 
 >>> run = lag_route([0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0], 10.0, 25.0, 0.0)
->>> run.outflow_m3s.tolist()
+>>> run.outflow_m3_per_s.tolist()
 [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0]
 >>> run.lag_steps, run.lag_fraction
 (2.5, 0.5)
@@ -78,7 +78,7 @@ class LagRoute:
 
     Attributes
     ----------
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow at every inflow ordinate [m3/s].
     storage_start_m3, storage_end_m3 : float
         Water in transit at the first and at the last ordinate [m3].
@@ -91,7 +91,7 @@ class LagRoute:
         of the earlier ordinate; zero for a whole number.
     """
 
-    outflow_m3s: NDArray[np.float64]
+    outflow_m3_per_s: NDArray[np.float64]
     storage_start_m3: float
     storage_end_m3: float
     storage_steady_m3: float
@@ -105,7 +105,9 @@ class LagRoute:
 def _representable(x: Values) -> bool:
     """Whether the lag in steps and the water in transit are finite float64."""
     lag = x.real("lag_min")
-    largest = max(float(x.array("inflow_m3s").max()), x.real("initial_outflow_m3s"))
+    largest = max(
+        float(x.array("inflow_m3_per_s").max()), x.real("initial_outflow_m3_per_s")
+    )
     return (
         lag / x.real("timestep_min") < math.inf
         and lag * largest * SECONDS_PER_MINUTE < math.inf
@@ -135,10 +137,10 @@ def _transit_volume(
 
 
 def _route(x: Values) -> dict[str, object]:
-    values = x.array("inflow_m3s")
+    values = x.array("inflow_m3_per_s")
     count = len(values)
     step, lag = x.real("timestep_min"), x.real("lag_min")
-    start = x.real("initial_outflow_m3s")
+    start = x.real("initial_outflow_m3_per_s")
     steps = lag / step
     whole = math.floor(steps + LAG_ROUNDING)
     fraction = steps - whole
@@ -152,7 +154,7 @@ def _route(x: Values) -> dict[str, object]:
     padded = np.concatenate([np.full(head, start), values])[: count + 1]
     times = step * np.arange(count, dtype=np.float64)
     return {
-        "outflow_m3s": (1.0 - fraction) * padded[1:] + fraction * padded[:-1],
+        "outflow_m3_per_s": (1.0 - fraction) * padded[1:] + fraction * padded[:-1],
         "storage_start_m3": start * lag * SECONDS_PER_MINUTE,
         "storage_end_m3": _transit_volume(times, values, start, lag),
         "storage_steady_m3": float(values[-1]) * lag * SECONDS_PER_MINUTE,
@@ -174,9 +176,9 @@ def _transit_kept(x: Values, out: Values) -> float:
     falls between two outflow ordinates; these telescope to the change of slope across
     the window.
     """
-    values = x.array("inflow_m3s")
+    values = x.array("inflow_m3_per_s")
     step, lag = x.real("timestep_min"), x.real("lag_min")
-    start = x.real("initial_outflow_m3s")
+    start = x.real("initial_outflow_m3_per_s")
     count = values.size
     fraction = out.real("lag_fraction")
     whole = round(out.real("lag_steps") - fraction)
@@ -198,7 +200,7 @@ def _transit_kept(x: Values, out: Values) -> float:
         kinks = 0.5 * fraction * (1.0 - fraction) * step * change
     known = (tail - ramp(min(lag, step)) - kinks) * SECONDS_PER_MINUTE
     entered = volume_m3(values, step)
-    left = volume_m3(out.array("outflow_m3s"), step)
+    left = volume_m3(out.array("outflow_m3_per_s"), step)
     begin, end = out.real("storage_start_m3"), out.real("storage_end_m3")
     scale = max(entered, left, begin, end, abs(known), _SMALLEST_NORMAL)
     return (entered - left - (end - begin) - known) / scale
@@ -218,15 +220,15 @@ _FLOODS: Final = (
 def _muskingum_one_step(run: Callable[..., Values]) -> None:
     for values, step, start in _FLOODS:
         out = run(
-            inflow_m3s=list(values),
+            inflow_m3_per_s=list(values),
             timestep_min=step,
             lag_min=step,
-            initial_outflow_m3s=start,
-        ).array("outflow_m3s")
+            initial_outflow_m3_per_s=start,
+        ).array("outflow_m3_per_s")
         scheme = muskingum_route(list(values), step, step, 0.5, 1, start)
         assert_within(
             out,
-            scheme.outflow_m3s,
+            scheme.outflow_m3_per_s,
             abs=0.0,
             reason="Muskingum with X = 0.5 and K = dt has c_current = c_outflow = 0 "
             "and c_previous = 1 exactly, the lag of one step (HEC-HMS): both copy "
@@ -241,11 +243,11 @@ def _shifted(
 ) -> NDArray[np.float64]:
     values, step, start = flood
     return run(
-        inflow_m3s=list(values),
+        inflow_m3_per_s=list(values),
         timestep_min=step,
         lag_min=steps * step,
-        initial_outflow_m3s=start,
-    ).array("outflow_m3s")
+        initial_outflow_m3_per_s=start,
+    ).array("outflow_m3_per_s")
 
 
 def _convex_shifts(run: Callable[..., Values]) -> None:
@@ -372,13 +374,13 @@ LAG: Final = FormulaSpec(
     ),
     properties=Properties(
         units="homogeneous",
-        monotonic={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+        monotonic={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
         scalings=(
             Scaling(
                 name="discharge",
-                inputs={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+                inputs={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
                 outputs={
-                    "outflow_m3s": 1,
+                    "outflow_m3_per_s": 1,
                     "storage_start_m3": 1,
                     "storage_end_m3": 1,
                     "storage_steady_m3": 1,
@@ -420,13 +422,13 @@ LAG: Final = FormulaSpec(
                 text="a lag of two steps copies each inflow ordinate two ordinates "
                 "later, the initial outflow before",
                 inputs={
-                    "inflow_m3s": [0.0, 10.0, 40.0, 20.0, 0.0, 0.0],
+                    "inflow_m3_per_s": [0.0, 10.0, 40.0, 20.0, 0.0, 0.0],
                     "timestep_min": 30.0,
                     "lag_min": 60.0,
-                    "initial_outflow_m3s": 2.0,
+                    "initial_outflow_m3_per_s": 2.0,
                 },
                 expected={
-                    "outflow_m3s": [2.0, 2.0, 0.0, 10.0, 40.0, 20.0],
+                    "outflow_m3_per_s": [2.0, 2.0, 0.0, 10.0, 40.0, 20.0],
                     "storage_start_m3": 2.0 * 60.0 * SECONDS_PER_MINUTE,
                     "storage_end_m3": (20.0 / 2.0) * 30.0 * SECONDS_PER_MINUTE,
                 },
@@ -441,13 +443,13 @@ LAG: Final = FormulaSpec(
                 text="a lag of two and a half steps averages the inflow two and three "
                 "steps earlier (Hydrolog's catalog example of route lag)",
                 inputs={
-                    "inflow_m3s": [0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0],
+                    "inflow_m3_per_s": [0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0],
                     "timestep_min": 10.0,
                     "lag_min": 25.0,
-                    "initial_outflow_m3s": 0.0,
+                    "initial_outflow_m3_per_s": 0.0,
                 },
                 expected={
-                    "outflow_m3s": [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0],
+                    "outflow_m3_per_s": [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0],
                     "lag_fraction": 0.5,
                 },
                 tolerance=Tolerance(
@@ -460,12 +462,12 @@ LAG: Final = FormulaSpec(
                 name="steady_state",
                 text="an inflow equal to the initial outflow passes unchanged",
                 inputs={
-                    "inflow_m3s": [7.5] * 12,
+                    "inflow_m3_per_s": [7.5] * 12,
                     "timestep_min": 10.0,
                     "lag_min": 37.0,
-                    "initial_outflow_m3s": 7.5,
+                    "initial_outflow_m3_per_s": 7.5,
                 },
-                expected={"outflow_m3s": [7.5] * 12},
+                expected={"outflow_m3_per_s": [7.5] * 12},
                 tolerance=Tolerance(
                     rel=1e-15,
                     reason="(1 - f) 7.5 + f 7.5 rounds once in each product and in "
@@ -498,7 +500,7 @@ LAG: Final = FormulaSpec(
         "discharge in m3/s times the 60 s of a minute of the units table)",
         (
             "before the first ordinate the inflow is the initial outflow (the reach at "
-            "rest, ADR-0008); HEC-HMS TRM Lag model eq. 1 writes O_t = I_t for "
+            "rest); HEC-HMS TRM Lag model eq. 1 writes O_t = I_t for "
             "t < lag instead"
         ),
         (
@@ -514,7 +516,7 @@ LAG: Final = FormulaSpec(
         ),
         (
             "only the given ordinates are routed: LagReach extends the time axis by "
-            "the lag (Tier B, ADR-0008) and adds the notice lag_interpolated for a "
+            "the lag and adds the notice lag_interpolated for a "
             "lag that is not a whole number of steps"
         ),
     ),
@@ -524,8 +526,8 @@ LAG: Final = FormulaSpec(
         "no backwater: the outflow does not depend on the water downstream",
     ),
     traps={
-        "gap_propagation": "type cases inflow_m3s-nan_element and "
-        "inflow_m3s-inf_element: a gap is refused, the shift would carry it lag "
+        "gap_propagation": "type cases inflow_m3_per_s-nan_element and "
+        "inflow_m3_per_s-inf_element: a gap is refused, the shift would carry it lag "
         "minutes later",
         "many_small_terms": "test_a_long_transit_volume_sums_exactly: the transit "
         "volume of a lag of 100,000 steps against math.fsum of the same trapezoids",
@@ -553,10 +555,10 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (LAG,)
 
 
 def lag_route(
-    inflow_m3s: NDArray[np.float64] | Sequence[float],
+    inflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     timestep_min: float,
     lag_min: float,
-    initial_outflow_m3s: float,
+    initial_outflow_m3_per_s: float,
 ) -> LagRoute:
     """Translate a hydrograph by a lag, spec lag.
 
@@ -585,14 +587,14 @@ def lag_route(
     """
     values = checked_inputs(
         LAG,
-        inflow_m3s=inflow_m3s,
+        inflow_m3_per_s=inflow_m3_per_s,
         timestep_min=timestep_min,
         lag_min=lag_min,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
     )
     out = checked_outputs(LAG, _route(values))
     return LagRoute(
-        outflow_m3s=out.array("outflow_m3s"),
+        outflow_m3_per_s=out.array("outflow_m3_per_s"),
         storage_start_m3=out.real("storage_start_m3"),
         storage_end_m3=out.real("storage_end_m3"),
         storage_steady_m3=out.real("storage_steady_m3"),

@@ -8,7 +8,7 @@ status = "referenced"
 equation = "Q = A R^(2/3) S^(1/2) / n, A = (b + z y) y, P = b + 2 y (1 + z^2)^(1/2), R = A / P; T = b + 2 z y; V = Q / A; c = dQ/dA = V (5/3 - 2/3 A P' / (T P)), P' = 2 (1 + z^2)^(1/2); the normal depth y is the root of the first equation"
 latex = "Q = \\frac{1}{n} A R^{2/3} S^{1/2},\\quad A = (b + z y) y,\\ P = b + 2 y \\sqrt{1 + z^2},\\ R = \\frac{A}{P};\\quad T = b + 2 z y,\\ V = \\frac{Q}{A},\\ c = \\frac{dQ}{dA} = V \\left(\\frac{5}{3} - \\frac{2}{3} \\frac{A P'}{T P}\\right)"
 validation = "none: the sources give Manning's equation as the practice of uniform open channel flow and report no agreement of their own with observations; n is chosen from tables or calibrated (USGS WSP 2339)"
-conventions = ["SI units: Q in m3/s, lengths in m, n in s/m^(1/3); the US customary form multiplies by 1.486, the cube root of the feet in a metre (1.4859) rounded, as HEC-RAS does (USGS WSP 2339 eq. 1)", "the bed slope is the friction slope: the flow is uniform", "the celerity is the local kinematic celerity dQ/dA at the depth (HEC-HMS eq. 4; NEH eq. 17-25 with m = d ln Q / d ln A); NEH's example 17-4 takes a discharge-weighted m of the rating from zero to Q (eqs. 17-29, 17-30a), 2 % above the local one (case mc_neh17_example17_4_from_section)", "one roughness for the whole wetted perimeter; a trapezoid with both banks at z:1, a rectangle at z = 0 and a triangle at b = 0; no floodplain", "the normal depth is found by Brent's method in ln y (scipy.optimize.brentq, delegated, CMP-1.2) in a bracket from the slope of ln K in ln y, between 1 and 10/3, to four units of 1e-16 of max(1, |ln y|)"]
+conventions = ["SI units: Q in m3/s, lengths in m, n in s/m^(1/3); the US customary form multiplies by 1.486, the cube root of the feet in a metre (1.4859) rounded, as HEC-RAS does (USGS WSP 2339 eq. 1)", "the bed slope is the friction slope: the flow is uniform", "the celerity is the local kinematic celerity dQ/dA at the depth (HEC-HMS eq. 4; NEH eq. 17-25 with m = d ln Q / d ln A); NEH's example 17-4 takes a discharge-weighted m of the rating from zero to Q (eqs. 17-29, 17-30a), 2 % above the local one (case mc_neh17_example17_4_from_section)", "one roughness for the whole wetted perimeter; a trapezoid with both banks at z:1, a rectangle at z = 0 and a triangle at b = 0; no floodplain", "the normal depth is found by Brent's method in ln y (scipy.optimize.brentq) in a bracket from the slope of ln K in ln y, between 1 and 10/3, to four units of 1e-16 of max(1, |ln y|)"]
 assumptions = ["steady uniform flow: the depth is the normal depth of the discharge", "a prismatic channel whose n does not change with the depth", "the flow stays within the section, which has no top"]
 notices = []
 reference_cases = ["tests/fixtures/formulas/muskingum-cunge-cases.json"]
@@ -20,7 +20,7 @@ conservation = []
 symmetries = []
 
 [properties.monotonic]
-discharge_m3s = 1
+discharge_m3_per_s = 1
 slope_m_per_m = -1
 manning_n = 1
 
@@ -28,7 +28,7 @@ manning_n = 1
 name = "length"
 
 [properties.scalings.inputs]
-discharge_m3s = 9.0
+discharge_m3_per_s = 9.0
 bottom_width_m = 3.0
 manning_n = -1.0
 
@@ -47,7 +47,7 @@ rel = 1e-12
 name = "time"
 
 [properties.scalings.inputs]
-discharge_m3s = -1.0
+discharge_m3_per_s = -1.0
 manning_n = 1.0
 
 [properties.scalings.outputs]
@@ -62,7 +62,7 @@ rel = 1e-12
 name = "slope"
 
 [properties.scalings.inputs]
-discharge_m3s = 1.0
+discharge_m3_per_s = 1.0
 slope_m_per_m = 2.0
 
 [properties.scalings.outputs]
@@ -118,7 +118,7 @@ citation = "Manning, R. (1891). On the flow of water in open channels and pipes,
 access = "author-provided"
 
 [[variables]]
-name = "discharge_m3s"
+name = "discharge_m3_per_s"
 symbol = "Q"
 unit = "m3/s"
 kind = "real"
@@ -347,7 +347,7 @@ low_inclusive = false
 [[traps]]
 name = "singular_at_bound"
 description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
-test = "ln b and ln z of a triangle (b = 0) and of a rectangle (z = 0) are minus infinity, which logaddexp takes: range cases bottom_width_m-physical_low and side_slope_m_per_m-physical_low give finite flows; ln Q and S^(1/2) at their open lower ends: range cases discharge_m3s-physical_low_inside and slope_m_per_m-physical_low_inside, a finite flow or the precondition representable_flow"
+test = "ln b and ln z of a triangle (b = 0) and of a rectangle (z = 0) are minus infinity, which logaddexp takes: range cases bottom_width_m-physical_low and side_slope_m_per_m-physical_low give finite flows; ln Q and S^(1/2) at their open lower ends: range cases discharge_m3_per_s-physical_low_inside and slope_m_per_m-physical_low_inside, a finite flow or the precondition representable_flow"
 
 [[traps]]
 name = "exp_overflow"

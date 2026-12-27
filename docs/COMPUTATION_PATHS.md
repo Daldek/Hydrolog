@@ -191,7 +191,7 @@ result = scs_uh.generate(timestep_min=5.0)
 
 print(f"tlag = {result.lag_time_min:.1f} min")
 print(f"tp = {result.time_to_peak_min:.1f} min")
-print(f"qp = {result.peak_discharge_m3s:.2f} m³/s/mm")
+print(f"qp = {result.peak_discharge_m3_per_s:.2f} m³/s/mm")
 
 # Step 3: Full rainfall → runoff transformation
 hyetograph = BetaHyetograph(alpha=2.0, beta=5.0)
@@ -200,7 +200,7 @@ precip = hyetograph.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
 generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=tc)
 hydrograph = generator.generate(precip)
 
-print(f"Qmax = {hydrograph.peak_discharge_m3s:.2f} m³/s")
+print(f"Qmax = {hydrograph.peak_discharge_m3_per_s:.2f} m³/s")
 ```
 
 ---
@@ -214,8 +214,8 @@ print(f"Qmax = {hydrograph.peak_discharge_m3s:.2f} m³/s")
     ┌──────────────────────────────────────────────────────────────────────┐
     │   LUTZ METHOD             │  URBAN REGRESSION   │  DIRECT           │
     │  L_km, Lc_km, slope,      │  area_km2,          │  n (no. of res.)  │
-    │  manning_n, urban_pct,    │  effective_precip_mm,│  K [min]          │
-    │  forest_pct              │  duration_h,         │                   │
+    │  manning_n, urban_percent,    │  effective_precip_mm,│  K [min]          │
+    │  forest_percent              │  duration_h,         │                   │
     │                          │  urban_fraction      │                   │
     └──────────┬───────────────┴──────────┬───────────┴────────┬──────────┘
                │                          │                    │
@@ -372,8 +372,8 @@ nash = NashIUH.from_lutz(
     Lc_km=8.0,          # Length to the catchment centroid
     slope=0.02,         # Stream slope
     manning_n=0.035,    # Manning coefficient
-    forest_pct=40.0,    # Forest share [%]
-    urban_pct=5.0,      # Urbanisation share [%]
+    forest_percent=40.0,    # Forest share [%]
+    urban_percent=5.0,      # Urbanisation share [%]
     area_km2=50.0       # Catchment area
 )
 print(f"n = {nash.n:.2f}")
@@ -404,7 +404,7 @@ generator = HydrographGenerator(
     uh_params={"n": nash.n, "k": nash.k_min / 60.0, "k_unit": "hours"}
 )
 result = generator.generate(precip)
-print(f"Qmax = {result.peak_discharge_m3s:.2f} m³/s")
+print(f"Qmax = {result.peak_discharge_m3_per_s:.2f} m³/s")
 ```
 
 #### 3.2.7 Lutz from a Watershed: `nash_estimation` (ADR-0024)
@@ -421,7 +421,7 @@ is the watershed field the method defines (`hydrolog._ranges.NASH_INPUTS`,
 | Lc | `Lc_km` | along the stream to the point nearest the centroid; not longer than L (`out_of_range` on `Lc_km`) |
 | Jg | `flow_path_equal_area_slope_m_per_m` | the equal-area slope of that stream's longitudinal profile (KZGW 2017, annex 2, p. 97; spec `equal_area_slope`, `hydrolog.morphometry.equal_area_slope`; [ADR-0053](decisions/0053-lutz-jg-is-the-equal-area-slope.md)), > 0; not `flow_path_slope_m_per_m`, the slope between its ends, which Kirpich takes |
 | n_M | `manning_n` | Manning's coefficient of the channel |
-| U, W | `urban_pct`, `forest_pct` | 0 when the watershed has none |
+| U, W | `urban_percent`, `forest_percent` | 0 when the watershed has none |
 | A | `area_km2` | scales the unit hydrograph; above 236 km2 the notice `outside_applicability` (method `lutz`, KZGW 2017) |
 
 The estimate is the one of `NashIUH.from_lutz`, so one run equals `uh nash` with the same L, Lc,
@@ -553,7 +553,7 @@ result = clark.generate(timestep_min=5.0)
 
 print(f"Tc = {tc:.1f} min")
 print(f"R = {r_min:.1f} min")
-print(f"Qmax UH = {result.peak_discharge_m3s:.2f} m³/s/mm")
+print(f"Qmax UH = {result.peak_discharge_m3_per_s:.2f} m³/s/mm")
 
 # Alternatively: the from_tc_r_ratio method
 clark_alt = ClarkIUH.from_tc_r_ratio(tc_min=tc, r_tc_ratio=0.5)
@@ -568,7 +568,7 @@ generator = HydrographGenerator(
     uh_params={"r": r_min}
 )
 result = generator.generate(precip)
-print(f"Qmax = {result.peak_discharge_m3s:.2f} m³/s")
+print(f"Qmax = {result.peak_discharge_m3_per_s:.2f} m³/s")
 ```
 
 #### 3.3.6 D-minute Hydrograph from the S-curve (`to_unit_hydrograph`)
@@ -597,7 +597,7 @@ iuh = ClarkIUH(tc_min=60.0, r_min=30.0)
 # D = 1.5 steps: UH volume = 1 mm (formerly 1.333 mm)
 uh = iuh.to_unit_hydrograph(area_km2=45.0, duration_min=7.5, timestep_min=5.0,
                             total_duration_min=1000.0)
-print(f"{uh.ordinates_m3s.sum() * 5.0 * 60.0 / 45000.0:.3f} mm")   # 1.000 mm
+print(f"{uh.ordinates_m3_per_s.sum() * 5.0 * 60.0 / 45000.0:.3f} mm")   # 1.000 mm
 ```
 
 ---
@@ -729,7 +729,7 @@ generator = HydrographGenerator(
     uh_params={"L_km": 15.0, "Lc_km": 8.0, "ct": 1.5, "cp": 0.6}
 )
 result = generator.generate(precip)
-print(f"Qmax = {result.peak_discharge_m3s:.2f} m³/s")
+print(f"Qmax = {result.peak_discharge_m3_per_s:.2f} m³/s")
 ```
 
 #### 3.4.6 Snyder in `HydrographGenerator`: Unit Hydrograph for D = Time Step (since v0.8.0)
@@ -992,7 +992,7 @@ Lumped hydrologic routing turns an inflow hydrograph into the outflow hydrograph
 
 | Item | Rule |
 |------|------|
-| Hydrograph table | `time_min` (minutes since any origin, strictly increasing at a regular step: every step within 1e-6 of the mean step) and `discharge_m3s` (not negative, finite), at least two ordinates. An irregular table is refused, nothing is resampled (`details.reason`: `irregular_step`, `not_increasing`, `negative`, `length_mismatch`, `too_short`, `not_finite`) |
+| Hydrograph table | `time_min` (minutes since any origin, strictly increasing at a regular step: every step within 1e-6 of the mean step) and `discharge_m3_per_s` (not negative, finite), at least two ordinates. An irregular table is refused, nothing is resampled (`details.reason`: `irregular_step`, `not_increasing`, `negative`, `length_mismatch`, `too_short`, `not_finite`) |
 | Initial condition | the outflow at the first ordinate equals the inflow there (steady state) unless `initial_outflow_m3_per_s` is given |
 | Tail | the outflow outlasts the inflow: the time axis is extended after the last inflow ordinate, where the inflow is held, until the last outflow differs from the final inflow by at most 0.1 % of the inflow peak and the water still stored above its steady amount is below 0.1 % of the inflow volume; at most ten times the inflow duration (at least 100 steps), otherwise the series ends with the warning `tail_truncated`. `extend_min` fixes the extension (`0` adds none). The notice `tail_extended` reports the added minutes |
 | Balance | volumes are trapezoid sums; `balance_error_m3` = inflow volume (on the extended axis) - outflow volume - change of storage: zero to rounding for the recurrences, unless the scheme ran on a refined time step; the quadrature error of the trapezoid rule where the outflow is not a recurrence of the ordinates (the exact cascade, 3.9.5) |
@@ -1048,7 +1048,7 @@ from hydrolog.routing import Hydrograph, MuskingumReach
 
 inflow = Hydrograph.from_step([100, 300, 680, 500, 400, 310, 230, 180, 100, 50], 720.0)
 result = MuskingumReach(k_min=1200.0, x=0.25, subreaches=1).route(inflow, extend_min=0.0)
-print(result.outflow.discharge_m3s.round(1).tolist())
+print(result.outflow.discharge_m3_per_s.round(1).tolist())
 # [100.0, 109.5, 236.5, 481.3, 487.2, 433.1, 358.9, 282.9, 220.3, 149.2]
 ```
 
@@ -1060,7 +1060,7 @@ K = dx / c        X = (1 - Q / (T S0 c dx)) / 2        dx_c = (c dt + Q / (T S0 
 
 Cunge (1969) set the numerical diffusion of the Muskingum scheme equal to the physical diffusion of the flood wave, `mu = Q / (2 T S0)`, which gives `K` and `X` of a routing distance step `dx` from the celerity `c`, the top width `T`, the slope `S0` and a reference discharge `Q` (NEH-630 chapter 17, eq. 17-20 to 17-22). `X` may be negative. The reach of length `L` is divided into `ceil(L / dx_c)` equal steps (eq. 17-21), each routed as a Muskingum sub-reach, so the volume is conserved; with `D = Q / (T S0 c)` the weights of a step are all non-negative exactly when `|c dt - D| <= dx <= c dt + D` (the window of 3.9.3 with `K = dx / c`).
 
-**Hydraulics and reference.** `c` and `T` are given, or follow from a prismatic section (`TrapezoidalSection`: rectangle, trapezoid, triangle) and Manning's equation at the reference discharge: `c = dQ/dA` (HEC-HMS), which is NRCS `c = m Q / A` with the local slope of the rating instead of the weighted log-log slope `m` of the whole table (2 % lower for example 17-4). The reference is the inflow peak, or `reference_discharge_m3s` (EM 1110-2-1417: base flow plus half of the rise). WinTR-20 takes the peak at the upstream end of each distance step; here every step has the one reference of the reach, which is the same for one step and keeps the scheme linear and independent of the extension of the series (HEC-HMS's Muskingum-Cunge is another method: it recomputes its coefficients at every time and distance step).
+**Hydraulics and reference.** `c` and `T` are given, or follow from a prismatic section (`TrapezoidalSection`: rectangle, trapezoid, triangle) and Manning's equation at the reference discharge: `c = dQ/dA` (HEC-HMS), which is NRCS `c = m Q / A` with the local slope of the rating instead of the weighted log-log slope `m` of the whole table (2 % lower for example 17-4). The reference is the inflow peak, or `reference_discharge_m3_per_s` (EM 1110-2-1417: base flow plus half of the rise). WinTR-20 takes the peak at the upstream end of each distance step; here every step has the one reference of the reach, which is the same for one step and keeps the scheme linear and independent of the extension of the series (HEC-HMS's Muskingum-Cunge is another method: it recomputes its coefficients at every time and distance step).
 
 **Rules of NEH-630.** (1) The hydrograph must rise from 5 % of its peak to the peak in at least 10 time steps (`rise_steps`); otherwise each step is divided into `ceil(10 / steps)` sub-steps, the inflow interpolated linearly and the outflow read at the original ordinates (notice `timestep_refined`; the balance has a sampling error). (2) Accuracy: with `Cg = c dt / dx` and `Dg = 1 - 2X` the routing is within the limits when `Dg <= exp(2.3 Cg)` (appendix B). Every grid inside the window above meets it: for `Dg <= 1` the limit is at least 1 and holds at once; for `Dg > 1` the window `|Cg - Dg| <= 1` gives `Cg >= Dg - 1`, and `exp(2.3 (Dg - 1)) >= 1 + 2.3 (Dg - 1) >= Dg` (checked on 73,804 random grids as well, the closest margin is 0.0017). A grid beyond the limit is therefore one that the planner replaced: it keeps the NRCS number of steps when the window allows it, otherwise takes the largest number of steps inside the window (`subreaches_adjusted`), or divides the time step further (`substeps_added`), and reports the grid of the NRCS rule when it was beyond the limit (`accuracy_limit`, [ADR-0008](decisions/0008-routing-conventions.md)). A grid that needs so many sub-steps that the series would have more than a million ordinates is refused (`validation_error`, `details.reason` `unstable_timestep`, `details.option` `times_min`).
 
@@ -1084,14 +1084,14 @@ h_0 = S2(a) / a        h_m = [S2((m + 1) a) - 2 S2(m a) + S2((m - 1) a)] / a
 
 (`cascade_weights`). The weights are integrals of the gamma density against a hat, so they are not negative; they add up to 1, and `Σ m h_m a = n`, so the mean delay is exact. The code evaluates them from `V(x) = x - S2(x) = x Q(n, x) + n P(n + 1, x)`, which tends to `n` and so loses no digits at large `x`; the weights lose accuracy as `a` falls, relative to the largest weight about 1e-14 at `a = 1`, 1e-12 at `a = 0.1`, 1e-10 at `a = 0.01` and 2e-8 at `a = 0.001`.
 
-**Start, storage and balance.** All `n` reservoirs start with the initial outflow `O_0` (the first inflow ordinate unless `initial_outflow_m3s` is given), and the inflow follows its ordinates from `I_0`, which may differ: `O_j = O_0 [1 - P(n, ja)] + I_0 [P(n, ja) - D_j] + Σ_{i>=1} I_i h_{j-i}`, where `D_j` is the mean of `P` over the step before ordinate `j`. The storage is the water of the inflow that has not yet left, `∫ I(t - τ) Q(n, τ/K) dτ`, in closed form from `V` and `∫ x Q`; at rest it is `n K I`. The outflow between the ordinates is not a straight line, so its trapezoid volume differs from its integral: `balance_error_m3` is that quadrature error, `(dt² / 12) [O'(end) - O'(start)]` to leading order, second order in `dt` and negligible when the series starts and ends at rest.
+**Start, storage and balance.** All `n` reservoirs start with the initial outflow `O_0` (the first inflow ordinate unless `initial_outflow_m3_per_s` is given), and the inflow follows its ordinates from `I_0`, which may differ: `O_j = O_0 [1 - P(n, ja)] + I_0 [P(n, ja) - D_j] + Σ_{i>=1} I_i h_{j-i}`, where `D_j` is the mean of `P` over the step before ordinate `j`. The storage is the water of the inflow that has not yet left, `∫ I(t - τ) Q(n, τ/K) dτ`, in closed form from `V` and `∫ x Q`; at rest it is `n K I`. The outflow between the ordinates is not a straight line, so its trapezoid volume differs from its integral: `balance_error_m3` is that quadrature error, `(dt² / 12) [O'(end) - O'(start)]` to leading order, second order in `dt` and negligible when the series starts and ends at rest.
 
 ```python
 from hydrolog.routing import CascadeReach, Hydrograph
 
 inflow = Hydrograph.from_step([0.0, 10.0, 40.0, 20.0, 0.0], timestep_min=30.0)
 result = CascadeReach(n=3, k_min=30.0).route(inflow)
-print(result.outflow.time_to_peak_min, round(result.outflow.peak_discharge_m3s, 2))   # 120.0 16.02
+print(result.outflow.time_to_peak_min, round(result.outflow.peak_discharge_m3_per_s, 2))   # 120.0 16.02
 ```
 
 **Reference values.** There is no published table for the cascade; the references are its definition and computations that share nothing with the code (`tests/unit/test_routing_cascade.py`). For whole `n`, the exact solution of the chain of reservoirs by the matrix exponential (outflow and storage to 1e-10, also with an initial outflow that differs from the first inflow). For any `n`, the convolution integral of the gamma density of `NashIUH` with the interpolated inflow (1e-8). The weights as the integral of `NashIUH.ordinate` against a hat (1e-11) and against 60-digit arithmetic. A unit-volume pulse of width `dt` reproduces the IUH with an error that falls with `dt²`. One reservoir by hand (`h_0 = 1/e` for `dt = K`). The trapezoid recurrence of the Clark scheme converges to the kernel with second order.
@@ -1113,14 +1113,14 @@ A reservoir, a pond or a reach holds one storage for each outflow, and the table
 ```python
 from hydrolog.routing import Hydrograph, LevelPoolReach
 
-pond = LevelPoolReach(storage_m3=[0, 360000], outflow_m3s=[0, 100])   # 3,600 m3 per m3/s
+pond = LevelPoolReach(storage_m3=[0, 360000], outflow_m3_per_s=[0, 100])   # 3,600 m3 per m3/s
 flood = Hydrograph.from_step([0.0, 5.0, 10.0, 5.0, 0.0], timestep_min=60.0)
-print(round(pond.route(flood).outflow.peak_discharge_m3s, 3))          # 6.852
+print(round(pond.route(flood).outflow.peak_discharge_m3_per_s, 3))          # 6.852
 ```
 
 **Reference values.** NEH-630 example 17-1 (the channel reach of Table 17-4, `dt` = 0.5 h, 19 ordinates) is reproduced to 0.85 ft3/s (0.02 % of the 3,827 ft3/s peak), inside the tolerance of 1 ft3/s but above the half unit of the print. Table 17-7 prints each average inflow rounded (4,687.5 as 4,688, and so on): those averages belong to ordinates 1 ft3/s higher at 2.5, 3.5, 4.5 and 5.5 h, and with them all 19 printed values are reproduced to 0.49 ft3/s. The storage at the peak follows from the printed 9,056 and 3,827 ft3/s. The shortest `K` of the table up to the 5,000 ft3/s peak is 0.651 h (50 to 150 ft3/s), so the limit is 78.12 min (60.83 min for the whole table) and the published step of 30 min is not divided. The other references share nothing with the code (`tests/unit/test_routing_level_pool.py`): a table of constant `K` is the linear reservoir, equal to Muskingum with `X = 0` and `N` sub-reaches to 1e-12; a tank draining through a weir has the exact solution `h = (h0^(-1/2) + C t / (2A))^(-2)`, and a tank filled by a flood is integrated with an ODE solver, both converging with second order in `dt` (the error falls by 4.0 when the step is halved); and random tables with a dead zone keep the outflow between the lowest and the highest flow of the run with the volume balance closed to 1e-9.
 
-**Command.** `route level-pool` takes the table inline (`storage_m3` with `outflow_m3_per_s`, and optionally `stage_m`) or as a `rating_file` with the columns `storage_m3`, `outflow_m3s` and `stage_m`, exactly one of the two (both are a `validation_error`, `details.reason` `one_of`, neither is `missing_option`; a `stage_m` next to a `rating_file` is a `conflict`, the file brings its own column), and `subreaches` (default 1), next to the hydrograph, run and output options of `route lag`. The file is read after the output has been planned; `output` must not be the `rating_file`. A bad inline table is a `validation_error` and a bad file a `data_error` with the row and the column. `parameters` hold the sub-reaches and sub-steps, the longest step of the table, the peak storage and its time and, with a stage, the peak stage and its time; the notice `timestep_refined` says that the step was divided, and a flood beyond the table is a `calculation_error`.
+**Command.** `route level-pool` takes the table inline (`storage_m3` with `outflow_m3_per_s`, and optionally `stage_m`) or as a `rating_file` with the columns `storage_m3`, `outflow_m3_per_s` and `stage_m`, exactly one of the two (both are a `validation_error`, `details.reason` `one_of`, neither is `missing_option`; a `stage_m` next to a `rating_file` is a `conflict`, the file brings its own column), and `subreaches` (default 1), next to the hydrograph, run and output options of `route lag`. The file is read after the output has been planned; `output` must not be the `rating_file`. A bad inline table is a `validation_error` and a bad file a `data_error` with the row and the column. `parameters` hold the sub-reaches and sub-steps, the longest step of the table, the peak storage and its time and, with a stage, the peak stage and its time; the notice `timestep_refined` says that the step was divided, and a flood beyond the table is a `calculation_error`.
 
 #### 3.9.7 Routing over a River Network (`RoutingNetwork`, `route network`)
 
@@ -1138,7 +1138,7 @@ large = Hydrograph.from_step([2.0, 8.0, 2.0], timestep_min=10.0)
 a, b = Subcatchment("A", small), Subcatchment("B", large)
 reach = Channel("R", LagReach(lag_min=10.0), inflow=Junction("J", inflows=[a, b]))
 network = RoutingNetwork(Outlet("OUT", inflow=reach))
-print(network.route().hydrographs["OUT"].peak_discharge_m3s)           # 12.0
+print(network.route().hydrographs["OUT"].peak_discharge_m3_per_s)           # 12.0
 ```
 
 **Reference values.** No published table exists for a network, so the tests check identities. A one-reach network equals the single command: the table it writes is the same file, byte for byte, for each of the five methods. A junction adds; the sum of the routed parts is the routed sum for a linear reach; the order of the nodes changes nothing. `N` reaches of `K / N` in series equal one `MuskingumReach` with `N` sub-reaches: exactly (1e-12) when `extend_min` fixes the extension, and to the size of the settling tolerance when the extension is automatic, because each reach cuts its tail at 0.1 % of its inflow peak (0.099 m3/s of a 90 m3/s peak over three reaches).
@@ -1217,7 +1217,7 @@ These commands reduce a station's daily series (Obserwator's export or inline va
 
 **Least squares without a minimum (0.9.0, [ADR-0071](decisions/0071-the-rating-curve-fit-by-trial-values-of-h0.md)).** The search profiles the least squares over WMO-No. 1044's trial values of H₀ (sect. 1.5.4: e is tried until the rating is a straight line on logarithmic paper): below the lowest stage the bound, `h0_initial` and the range of the stages times 2^j (j = −20 to 10), at each the best b with a in closed form, the best trial refined, then the trust region search from it. It searches b from 0 to 100 and H₀ down to 1024 ranges below the lowest stage; an end at either bound is no minimum (`least_squares_minimum`). Daily pairs that rise like an exponential of the stage, as those of two ratings in one period (a moved gauge zero, a changed channel) or of a compound control, have none: their least squares fall toward Q = C·e^(kH) as H₀ goes to −∞ and b to +∞. At Obserwator's stations of 2026-11-17 to 19 that is 21 of 58 fits (IMGW-PIB 149190350 in 2016–2025, all the pairs of 149190390, 151219999, 152190070, 152230060 and 153220170); before, the search ran out of its 10,000 evaluations or returned the point of the valley where it stopped (149190350: b 50.2, H₀ −765 cm).
 
-**Rating curves by period (`hydrometrics rating-curve`).** With the dates of the pairs (`dates`, `date_column`) the pairs are the days with both values; `years` limits them to those hydrological years, and the curve of the range is the fit of section 3.8. With `years_per_period` n the curve of each block of n years is fitted too, with the same `h0_initial`, `remove_outliers` and `outlier_std`: the blocks start at the years y with (y − 1) mod n = 0 (1951–1960, 1961–1970 for 10), the first and the last cut to the years of the pairs; a block with fewer than 30 pairs has no curve (`reason` `too_few_pairs`), one whose least squares have no minimum `no_least_squares_minimum` ([ADR-0071](decisions/0071-the-rating-curve-fit-by-trial-values-of-h0.md)) and one whose fit is refused otherwise `fit_failed`. Each period's curve is read at the medians of the level and of the discharge of all the pairs (`reference_level`, `reference_discharge_m3s`), so that the shift of the curve between periods is a number (`discharge_at_reference_m3s`, `level_at_reference_discharge`). A value the curve does not give is null: the discharge at a reference level at or below the period's H₀, and the level at the reference discharge when it is not a finite number, as for a flat curve (b near 0, the fit of a period whose discharge does not rise with the stage) whose plateau a lies below that discharge, where H₀ + (Q / a)^(1/b) is beyond any number. The periods without that level are named in the notice `reference_level_not_computed` (before 0.8.1 the overflow of the power ended the command with `internal_error`). Each period's curve is checked for plausibility against the stages of its own pairs (section 3.8: its `plausible` and `implausibility_reasons`, null for a period without a curve, and the notice `implausible_rating_curve`). Without dates nothing changes; `years` and `years_per_period` need dates.
+**Rating curves by period (`hydrometrics rating-curve`).** With the dates of the pairs (`dates`, `date_column`) the pairs are the days with both values; `years` limits them to those hydrological years, and the curve of the range is the fit of section 3.8. With `years_per_period` n the curve of each block of n years is fitted too, with the same `h0_initial`, `remove_outliers` and `outlier_std`: the blocks start at the years y with (y − 1) mod n = 0 (1951–1960, 1961–1970 for 10), the first and the last cut to the years of the pairs; a block with fewer than 30 pairs has no curve (`reason` `too_few_pairs`), one whose least squares have no minimum `no_least_squares_minimum` ([ADR-0071](decisions/0071-the-rating-curve-fit-by-trial-values-of-h0.md)) and one whose fit is refused otherwise `fit_failed`. Each period's curve is read at the medians of the level and of the discharge of all the pairs (`reference_level`, `reference_discharge_m3_per_s`), so that the shift of the curve between periods is a number (`discharge_at_reference_m3_per_s`, `level_at_reference_discharge`). A value the curve does not give is null: the discharge at a reference level at or below the period's H₀, and the level at the reference discharge when it is not a finite number, as for a flat curve (b near 0, the fit of a period whose discharge does not rise with the stage) whose plateau a lies below that discharge, where H₀ + (Q / a)^(1/b) is beyond any number. The periods without that level are named in the notice `reference_level_not_computed` (before 0.8.1 the overflow of the power ended the command with `internal_error`). Each period's curve is checked for plausibility against the stages of its own pairs (section 3.8: its `plausible` and `implausibility_reasons`, null for a period without a curve, and the notice `implausible_rating_curve`). Without dates nothing changes; `years` and `years_per_period` need dates.
 
 **IMGW-PIB's half-years in `stats low-flow` (`annual_extremes_from_half_years`).** With `half_year_file` and `parameter` Q or H (the columns of the file) the annual minimum is the smaller of the winter and the summer minimum of a year that has both (the winter one on a tie), the annual maximum the larger of the maxima: the annual values of the first degree of `stats characteristic`. A year with one half-year only is left out and named in `incomplete_years`, because its other half-year may hold the extreme; `years` chooses the years of the file, and `source` says where the values come from (`daily`, `values`, `half_years`). `stats low-flow` fits the minima directly (`fit_fisher_tippett_minima`), as it fits the annual minima of a daily series. Statystyk's `series frequency`, `series homogeneity` and `series seasonality` read the half-year file by the same rule (its Tier B `half_year_annual_extremes`).
 
@@ -1442,7 +1442,7 @@ print(round(fdc_slope(np.exp(-2.0 * np.arange(1, 100) / 100.0)), 12))   # 2.0
 │  - Lc_km (distance to the centroid)                                │
 │  - slope (slope)                                                    │
 │  - manning_n (Manning coefficient)                                 │
-│  - forest_pct, urban_pct (land cover)                              │
+│  - forest_percent, urban_percent (land cover)                              │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```

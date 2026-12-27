@@ -34,10 +34,10 @@ total_duration_min = 1.0
 [properties.scalings.outputs]
 times_min = 1.0
 iuh_ordinates_per_min = -1.0
-ordinates_m3s = -1.0
+ordinates_m3_per_s = -1.0
 lag_time_min = 1.0
 time_to_peak_min = 1.0
-peak_discharge_m3s = -1.0
+peak_discharge_m3_per_s = -1.0
 
 [properties.scalings.tolerance]
 reason = "doubling every time keeps t / K and D / dt and halves the ordinates exactly in binary, but for subnormal ordinates"
@@ -51,8 +51,8 @@ name = "area"
 area_km2 = 1.0
 
 [properties.scalings.outputs]
-ordinates_m3s = 1.0
-peak_discharge_m3s = 1.0
+ordinates_m3_per_s = 1.0
+peak_discharge_m3_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "doubling the area doubles every ordinate exactly in binary, but for subnormal ordinates"
@@ -286,7 +286,7 @@ low = 0.0
 low_inclusive = true
 
 [[outputs]]
-name = "ordinates_m3s"
+name = "ordinates_m3_per_s"
 unit = "m3/s per mm"
 kind = "real_array"
 symbol = "q_i"
@@ -320,7 +320,7 @@ low = 0.0
 low_inclusive = true
 
 [[outputs]]
-name = "peak_discharge_m3s"
+name = "peak_discharge_m3_per_s"
 unit = "m3/s per mm"
 kind = "real"
 symbol = "q_p"

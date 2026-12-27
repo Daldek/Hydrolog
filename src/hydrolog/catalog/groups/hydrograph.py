@@ -197,7 +197,6 @@ GENERATE_OPTIONS: tuple[Option, ...] = (
     Option(
         name="depths_mm",
         type="number_list",
-        deprecated_names=("values",),
         description_pl=(
             "Szereg opadu zamiast hietogramu projektowego: wysokości opadu w "
             "kolejnych krokach `timestep_min` [mm]; każda ≥ 0."
@@ -316,17 +315,17 @@ GENERATE_OPTIONS: tuple[Option, ...] = (
             "; lutz: metoda Lutza (1984, za KZGW 2017) z pól zlewni: długość L "
             "najdłuższej drogi spływu (`flow_path_length_km`), spadek wyrównany Jg "
             "jej profilu podłużnego (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, "
-            "`manning_n` oraz `urban_pct` i `forest_pct` (bez nich 0). Wymaga "
+            "`manning_n` oraz `urban_percent` i `forest_percent` (bez nich 0). Wymaga "
             "`watershed` lub `watershed_file`."
         ),
         description=(
-            "Nash: how n and K are estimated from the watershed instead of being "
-            "given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW "
-            "2017) from the watershed fields: the length L of the longest flow path "
+            "Nash: how n and K are estimated from the watershed instead of being given "
+            "(`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) "
+            "from the watershed fields: the length L of the longest flow path "
             "(`flow_path_length_km`), the equal-area slope Jg of its longitudinal "
             "profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and "
-            "`urban_pct` and `forest_pct` (0 without them). Needs `watershed` or "
-            "`watershed_file`."
+            "`urban_percent` and `forest_percent` (0 without them). Needs `watershed` "
+            "or `watershed_file`."
         ),
         choices=NASH_ESTIMATIONS,
         meanings={
@@ -510,42 +509,42 @@ COMMANDS: tuple[Command, ...] = (
         typical_ranges=GENERATE_RANGES,
         example_results=(
             {
-                "peak_discharge_m3s": 54.9772,
+                "peak_discharge_m3_per_s": 54.9772,
                 "time_to_peak_min": 95.0,
                 "total_volume_m3": 321296.0,
                 "runoff_coefficient": 0.141794,
                 "uh_model": "scs",
             },
             {
-                "peak_discharge_m3s": 48.8367,
+                "peak_discharge_m3_per_s": 48.8367,
                 "time_to_peak_min": 110.0,
                 "total_volume_m3": 315806.0,
                 "runoff_coefficient": 0.239582,
                 "uh_model": "scs",
             },
             {
-                "peak_discharge_m3s": 26.245,
+                "peak_discharge_m3_per_s": 26.245,
                 "time_to_peak_min": 140.0,
                 "total_volume_m3": 282608.0,
                 "runoff_coefficient": 0.130841,
                 "uh_model": "nash",
             },
             {
-                "peak_discharge_m3s": 40.8483,
+                "peak_discharge_m3_per_s": 40.8483,
                 "time_to_peak_min": 120.0,
                 "total_volume_m3": 321163.0,
                 "runoff_coefficient": 0.141794,
                 "uh_model": "clark",
             },
             {
-                "peak_discharge_m3s": 19.2868,
+                "peak_discharge_m3_per_s": 19.2868,
                 "time_to_peak_min": 390.0,
                 "total_volume_m3": 708968.0,
                 "runoff_coefficient": 0.141794,
                 "uh_model": "snyder",
             },
             {
-                "peak_discharge_m3s": 19.6377,
+                "peak_discharge_m3_per_s": 19.6377,
                 "time_to_peak_min": 200.0,
                 "total_volume_m3": 321161.0,
                 "uh_model": "nash",
@@ -618,7 +617,7 @@ COMMANDS: tuple[Command, ...] = (
                     "flow_path_equal_area_slope_m_per_m": 0.0185,
                     "Lc_km": 6.0,
                     "manning_n": 0.035,
-                    "forest_pct": 40.0,
+                    "forest_percent": 40.0,
                 },
                 "hyetograph_type": "beta",
                 "total_mm": 50.0,
@@ -628,6 +627,6 @@ COMMANDS: tuple[Command, ...] = (
                 "nash_estimation": "lutz",
             },
         ),
-        computation_version=8,
+        computation_version=9,
     ),
 )

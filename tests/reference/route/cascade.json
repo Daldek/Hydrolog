@@ -1,6 +1,6 @@
 {
   "command": "route cascade",
-  "computation_version": 8,
+  "computation_version": 9,
   "cases": [
     {
       "name": "example-1",
@@ -23,11 +23,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 90.0,
-          "inflow_peak_m3s": 40.0,
+          "inflow_peak_m3_per_s": 40.0,
           "inflow_time_to_peak_min": 60.0,
-          "outflow_peak_m3s": 29.151519460249972,
+          "outflow_peak_m3_per_s": 29.151519460249972,
           "outflow_time_to_peak_min": 120.0,
-          "peak_attenuation_pct": 27.121201349375067,
+          "peak_attenuation_percent": 27.121201349375067,
           "peak_delay_min": 60.0,
           "inflow_volume_m3": 239517.0,
           "outflow_volume_m3": 250321.06230565233,
@@ -35,12 +35,12 @@
           "storage_end_m3": 7357.300475073049,
           "balance_error_m3": 0.6372192745020584,
           "times_min": null,
-          "outflow_m3s": null,
+          "outflow_m3_per_s": null,
           "files": [
             {
               "path": "$CASE/outflow.csv",
-              "size_bytes": 978,
-              "sha256": "6189510ef86314748e8190097ef137a289e8a897c1f595d953ed7bcb44cea0ed",
+              "size_bytes": 1024,
+              "sha256": "7ed45578c0e4453eb0f4a2c4bb1766396d07ba1519f7384be11eec5078a1c767",
               "status": "written"
             }
           ]
@@ -55,7 +55,7 @@
           }
         ]
       },
-      "sha256": "40b0409d449f7733bbccd6d24969c02be29260c8050f9f6c47d0f627a86250b2"
+      "sha256": "2ccccf376cfd0de4e05efb46823e6ef31d0a04b0efe320cb4b137e5aa0a8d74c"
     },
     {
       "name": "example-2",
@@ -97,11 +97,11 @@
           },
           "timestep_min": 60.0,
           "extension_min": 660.0,
-          "inflow_peak_m3s": 60.0,
+          "inflow_peak_m3_per_s": 60.0,
           "inflow_time_to_peak_min": 120.0,
-          "outflow_peak_m3s": 26.544046088994683,
+          "outflow_peak_m3_per_s": 26.544046088994683,
           "outflow_time_to_peak_min": 300.0,
-          "peak_attenuation_pct": 55.759923185008866,
+          "peak_attenuation_percent": 55.759923185008866,
           "peak_delay_min": 180.0,
           "inflow_volume_m3": 514800.0,
           "outflow_volume_m3": 712510.6796540193,
@@ -128,7 +128,7 @@
             960.0,
             1020.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             5.0,
             5.419435772176586,
             8.94959612609301,
@@ -159,7 +159,7 @@
           }
         ]
       },
-      "sha256": "5054586f8fdc2adc668f52dfae8387acba3cf101f23f3e134175094cfbf92b4a"
+      "sha256": "4de80416d10fca1fe7d2ddc25f77b67b87fded998e43a7db00e5f3262a3303ee"
     },
     {
       "name": "check",
@@ -198,12 +198,17 @@
               "option": "output",
               "path": "$CASE/outflow.csv",
               "action": "write"
+            },
+            {
+              "option": "output",
+              "path": "$CASE/PROVENANCE.json",
+              "action": "write"
             }
           ]
         },
         "notices": []
       },
-      "sha256": "502b99b01a4a6684bfd3e8c5b3b2eb578e4e14b7df63584cb9ee4240adcfd9cc"
+      "sha256": "f70dc1a374d1e0cee0e0acb685f5516ac21de620cd3d12d42acb2ee2f458af95"
     },
     {
       "name": "error-k-and-celerity",

@@ -158,7 +158,7 @@ class TestFormulaRenderer:
         result = FormulaRenderer.scs_uh_peak_discharge(
             area_km2=45.0,
             tp_min=60.0,
-            qp_m3s=9.36,
+            qp_m3_per_s=9.36,
         )
 
         assert "0.208" in result
@@ -530,9 +530,9 @@ class TestSectionGenerators:
             model="scs",
             area_km2=45.0,
             times_min=times,
-            ordinates_m3s=ordinates,
+            ordinates_m3_per_s=ordinates,
             time_to_peak_min=60.0,
-            peak_discharge_m3s=9.36,
+            peak_discharge_m3_per_s=9.36,
             tc_min=100.0,
             duration_min=10.0,
         )
@@ -550,9 +550,9 @@ class TestSectionGenerators:
             model="nash",
             area_km2=45.0,
             times_min=times,
-            ordinates_m3s=ordinates,
+            ordinates_m3_per_s=ordinates,
             time_to_peak_min=60.0,
-            peak_discharge_m3s=8.5,
+            peak_discharge_m3_per_s=8.5,
             model_params={"n": 3.0, "k_min": 30.0},
         )
 
@@ -1004,7 +1004,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
 
         assert _ordinate_rows(content) == [
             (f"{t:.1f}", f"{q:.4f}")
-            for t, q in zip(unit.times_min, unit.ordinates_m3s, strict=False)
+            for t, q in zip(unit.times_min, unit.ordinates_m3_per_s, strict=False)
         ]
 
     @pytest.mark.parametrize("model", ["scs", "nash", "clark"])
@@ -1022,7 +1022,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
         section = _section(content, 5)
         assert f"| Czas do szczytu tp | {unit.time_to_peak_min:.1f} min |" in section
         assert (
-            f"| Przepływ szczytowy qp | {unit.peak_discharge_m3s:.4f} m³/s/mm |"
+            f"| Przepływ szczytowy qp | {unit.peak_discharge_m3_per_s:.4f} m³/s/mm |"
             in section
         )
 
@@ -1035,7 +1035,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
             result=result, hyetograph=precip, area_km2=45.0
         )
 
-        n_ordinates = len(result.unit_hydrograph_result.ordinates_m3s)
+        n_ordinates = len(result.unit_hydrograph_result.ordinates_m3_per_s)
         assert (
             f"| Liczba rzędnych hydrogramu jednostkowego (N) | {n_ordinates} |"
             in content

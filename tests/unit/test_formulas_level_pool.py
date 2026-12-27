@@ -105,12 +105,12 @@ def runs(draw, anywhere: bool = False) -> dict[str, object]:
     limit = step_limit_s(storage, rating, count, *reached)
     longest = min(convert(limit, "s", "min"), 720.0)
     return {
-        "inflow_m3s": inflow,
+        "inflow_m3_per_s": inflow,
         "timestep_min": draw(st.floats(min_value=longest / 100.0, max_value=longest)),
         "table_storage_m3": storage,
-        "table_outflow_m3s": rating,
+        "table_outflow_m3_per_s": rating,
         "subreaches": count,
-        "initial_outflow_m3s": initial,
+        "initial_outflow_m3_per_s": initial,
     }
 
 
@@ -118,7 +118,7 @@ def working_top(inputs: dict[str, Any]) -> float:
     """The working curve's value at the last row [m3/s], the scale of its rounding."""
     step_s = convert(float(inputs["timestep_min"]), "min", "s")
     storage = np.asarray(inputs["table_storage_m3"], dtype=np.float64)
-    rating = np.asarray(inputs["table_outflow_m3s"], dtype=np.float64)
+    rating = np.asarray(inputs["table_outflow_m3_per_s"], dtype=np.float64)
     held = float(storage[-1]) / (int(inputs["subreaches"]) * step_s)
     return held + 0.5 * float(rating[-1])
 
@@ -126,12 +126,12 @@ def working_top(inputs: dict[str, Any]) -> float:
 @given(inputs=runs())
 @example(
     inputs={
-        "inflow_m3s": np.array([2.22507386e-313, 2.22507386e-313]),
+        "inflow_m3_per_s": np.array([2.22507386e-313, 2.22507386e-313]),
         "timestep_min": 0.011111111111111112,
         "table_storage_m3": np.array([0.0, 100.0]),
-        "table_outflow_m3s": np.array([0.0, 3.0]),
+        "table_outflow_m3_per_s": np.array([0.0, 3.0]),
         "subreaches": 1,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     },
 ).via("discovered failure: a subnormal flood kept its balance to 1.3e-9 of itself")
 def test_properties_of_valid_runs(inputs):
@@ -145,10 +145,10 @@ def test_the_outflow_of_a_valid_run_stays_between_its_flows(inputs):
     fixed points of the limit bounded_by_its_flows, not a bound at drawn inputs."""
     run = level_pool_route(**inputs)
 
-    flows = [*np.asarray(inputs["inflow_m3s"]), inputs["initial_outflow_m3s"]]
+    flows = [*np.asarray(inputs["inflow_m3_per_s"]), inputs["initial_outflow_m3_per_s"]]
     assert_within(
-        np.clip(run.outflow_m3s, min(flows), max(flows)),
-        run.outflow_m3s,
+        np.clip(run.outflow_m3_per_s, min(flows), max(flows)),
+        run.outflow_m3_per_s,
         abs=1e-13 * working_top(inputs),
         reason="a step within the limit of every segment the run reaches makes each "
         "outflow a non-decreasing function of the earlier flows; the state rounds at "
@@ -158,19 +158,19 @@ def test_the_outflow_of_a_valid_run_stays_between_its_flows(inputs):
 
 @given(
     inputs=runs(anywhere=True),
-    raised=st.sampled_from(["inflow_m3s", "initial_outflow_m3s"]),
+    raised=st.sampled_from(["inflow_m3_per_s", "initial_outflow_m3_per_s"]),
     lift=st.floats(min_value=0.0, max_value=1.0),
 )
 @example(
     inputs={
-        "inflow_m3s": np.full(24, 12.6875),
+        "inflow_m3_per_s": np.full(24, 12.6875),
         "timestep_min": 0.021484375,
         "table_storage_m3": np.array([0.0, 100.0, 200.0]),
-        "table_outflow_m3s": np.array([0.0, 0.5, 44.30078125]),
+        "table_outflow_m3_per_s": np.array([0.0, 0.5, 44.30078125]),
         "subreaches": 3,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     },
-    raised="initial_outflow_m3s",
+    raised="initial_outflow_m3_per_s",
     lift=0.09765625,
 ).via(
     "discovered failure of the generated monotonicity: the converged outflows of the "
@@ -183,12 +183,12 @@ def test_the_outflow_rises_with_its_inflow_and_initial_outflow(inputs, raised, l
     from its working curve, whose rounding (1e-16 of its top, which a short step makes
     much larger than the outflow) passes to the outflow; the tolerance is that rounding,
     which the generator cannot express."""
-    top = float(np.asarray(inputs["table_outflow_m3s"])[-1])
+    top = float(np.asarray(inputs["table_outflow_m3_per_s"])[-1])
     value = np.minimum(np.asarray(inputs[raised], dtype=np.float64) + lift, top)
     moved = {**inputs, raised: value if value.ndim else float(value)}
 
-    lower = level_pool_route(**inputs).outflow_m3s
-    higher = level_pool_route(**moved).outflow_m3s
+    lower = level_pool_route(**inputs).outflow_m3_per_s
+    higher = level_pool_route(**moved).outflow_m3_per_s
 
     assert_within(
         np.maximum(higher, lower),
@@ -240,7 +240,7 @@ def test_a_step_that_the_rule_for_the_whole_curve_allows_is_refused():
         40.0,
     )
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         [40.0, 40.0, 50.0] + [60.0] * 9,
         rel=1e-13,
         reason="on the step 2K of the steep segment the weight of the previous state "
@@ -255,11 +255,11 @@ def test_a_long_steady_inflow_stays_steady():
     inflow = np.full(200_000, 25.0)
 
     run = level_pool_route(
-        inflow, 30.0, BASE["table_storage_m3"], BASE["table_outflow_m3s"], 2, 25.0
+        inflow, 30.0, BASE["table_storage_m3"], BASE["table_outflow_m3_per_s"], 2, 25.0
     )
 
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         inflow,
         rel=1e-12,
         reason="the state changes by the rounding of the outflow it reads back, 1e-16 "
@@ -270,7 +270,7 @@ def test_a_long_steady_inflow_stays_steady():
 
 def test_a_flood_beyond_the_top_of_the_table_is_refused_where_it_leaves_it():
     flood = [5.0, 60.0, 200.0, 300.0, 300.0, 300.0, 200.0, 100.0]
-    inputs = {**BASE, "inflow_m3s": flood}
+    inputs = {**BASE, "inflow_m3_per_s": flood}
 
     with pytest.raises(InvalidParameterError) as caught:
         level_pool_route(**inputs)
@@ -281,17 +281,17 @@ def test_a_flood_beyond_the_top_of_the_table_is_refused_where_it_leaves_it():
     assert isinstance(leave, TableExit)
     assert (leave.pool, leave.above) == (1, True)
     # the flood up to the ordinate before is routed; with it, it is refused
-    level_pool_route(**{**inputs, "inflow_m3s": flood[: leave.index]})
+    level_pool_route(**{**inputs, "inflow_m3_per_s": flood[: leave.index]})
     with pytest.raises(InvalidParameterError):
-        level_pool_route(**{**inputs, "inflow_m3s": flood[: leave.index + 1]})
+        level_pool_route(**{**inputs, "inflow_m3_per_s": flood[: leave.index + 1]})
 
 
 def test_an_inflow_that_drains_the_bottom_of_the_table_is_refused():
     raised = (5.0, 10.0, 40.0, 100.0, 200.0)
     inputs = {
         **BASE,
-        "inflow_m3s": [5.0, 20.0, 60.0, 90.0, 70.0, 40.0] + [0.0] * 14,
-        "table_outflow_m3s": raised,
+        "inflow_m3_per_s": [5.0, 20.0, 60.0, 90.0, 70.0, 40.0] + [0.0] * 14,
+        "table_outflow_m3_per_s": raised,
     }
 
     with pytest.raises(InvalidParameterError) as caught:
@@ -337,7 +337,7 @@ def test_the_scheme_converges_to_the_integrated_equation():
             max_step=30.0,
         )
         reference = weir * np.maximum(solved.y[0], 0.0) ** 1.5
-        errors.append(float(np.abs(run.outflow_m3s - reference).max()))
+        errors.append(float(np.abs(run.outflow_m3_per_s - reference).max()))
 
     assert errors[-1] < 0.03
     assert_within(
@@ -360,22 +360,22 @@ def test_the_formula_records_its_version():
 def test_the_reach_routes_through_the_formula():
     inflow = Hydrograph.from_step([5.0, 20.0, 60.0, 90.0, 70.0, 40.0, 20.0], 30.0)
     reach = LevelPoolReach(
-        BASE["table_storage_m3"], BASE["table_outflow_m3s"], subreaches=2
+        BASE["table_storage_m3"], BASE["table_outflow_m3_per_s"], subreaches=2
     )
 
     with recording_formulas() as used:
         result = reach.route(inflow, extend_min=0.0)
     run = level_pool_route(
-        inflow.discharge_m3s,
+        inflow.discharge_m3_per_s,
         30.0,
         BASE["table_storage_m3"],
-        BASE["table_outflow_m3s"],
+        BASE["table_outflow_m3_per_s"],
         2,
         5.0,
     )
 
     assert used == {"level_pool": LEVEL_POOL.formula_version}
-    assert result.outflow.discharge_m3s.tolist() == run.outflow_m3s.tolist()
+    assert result.outflow.discharge_m3_per_s.tolist() == run.outflow_m3_per_s.tolist()
     assert result.storage_end_m3 == run.storage_m3[-1]
     assert result.parameters["storage_peak_m3"] == run.storage_peak_m3
 

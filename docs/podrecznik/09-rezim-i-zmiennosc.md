@@ -40,7 +40,7 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 
 <a id="spec-hydrological_year"></a>
 
-> **Rok hydrologiczny daty** · Statystyk, wzór grupy B [`hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Rok hydrologiczny daty** · Statystyk, wzór grupy B [`hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Rok hydrologiczny daty: jej rok kalendarzowy, a dla listopada i grudnia rok następny. (źr. 1)
 >
@@ -70,7 +70,7 @@ kalendarzowego poprzedzającego jego nazwę:
 
 <a id="spec-hydrological_year_start"></a>
 
-> **Początek roku hydrologicznego** · Statystyk, wzór grupy B [`hydrological_year_start`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Początek roku hydrologicznego** · Statystyk, wzór grupy B [`hydrological_year_start`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Pierwszy dzień roku hydrologicznego: 1 listopada roku kalendarzowego poprzedzającego rok jego nazwy. (źr. 1)
 >
@@ -97,7 +97,7 @@ hydrologiczny 2016 ma 366 dni, choć zaczyna się w 2015 r.):
 
 <a id="spec-days_in_hydrological_year"></a>
 
-> **Liczba dni roku hydrologicznego** · Statystyk, wzór grupy B [`days_in_hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba dni roku hydrologicznego** · Statystyk, wzór grupy B [`days_in_hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Liczba dni kalendarzowych roku hydrologicznego: 366, gdy jego nazwa jest rokiem przestępnym, w przeciwnym razie 365. (źr. 1)
 >
@@ -119,7 +119,7 @@ pamiętać (p. 9.9):
 
 <a id="spec-hydrological_day_of_year"></a>
 
-> **Numer dnia w roku hydrologicznym** · Hydrolog, wzór grupy B [`hydrological_day_of_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Numer dnia w roku hydrologicznym** · Hydrolog, wzór grupy B [`hydrological_day_of_year`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Numer dnia daty w jej roku hydrologicznym: liczba dni od 1 listopada plus jeden. (źr. 1)
 >
@@ -140,15 +140,14 @@ pamiętać (p. 9.9):
 <!-- /spec:hydrological_day_of_year -->
 
 Szereg dobowy Hydrolog układa na pełnym kalendarzu od pierwszej do ostatniej daty. Dzień, którego
-brak w pliku albo który nie ma wartości, pozostaje pusty i niczego się za niego nie uzupełnia
-([ADR-0029](../decisions/0029-station-analyses-for-obserwator.md)); obliczenia, które wymagają pełnego roku, takie jak objętości odpływu w p. 9.9, uznają rok
+brak w pliku albo który nie ma wartości, pozostaje pusty i niczego się za niego nie uzupełnia; obliczenia, które wymagają pełnego roku, takie jak objętości odpływu w p. 9.9, uznają rok
 z takim dniem za niepełny:
 
 <!-- spec:daily_calendar -->
 
 <a id="spec-daily_calendar"></a>
 
-> **Szereg na pełnym kalendarzu dobowym** · Hydrolog, wzór grupy B [`daily_calendar`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Szereg na pełnym kalendarzu dobowym** · Hydrolog, wzór grupy B [`daily_calendar`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Każdy dzień od pierwszej do ostatniej daty szeregu, z jego wartością. (źr. 1)
 >
@@ -156,7 +155,7 @@ z takim dniem za niepełny:
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0029: station analyses for Obserwator, docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date is absent or whose value is empty has no value
+> 1. Hydrolog (2026): station analyses for Obserwator, docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date is absent or whose value is empty has no value
 >
 > Funkcja `hydrolog.statistics._hydrological_year.on_daily_calendar`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -211,7 +210,7 @@ przeciętnego, mniejsza – uboższy. Polskie prace podają te współczynniki w
 >
 > **Konwencje**
 >
-> - Qbar_m to średnia z dni z wartością miesiąca kalendarzowego m w całym okresie (dni tego miesiąca ze wszystkich lat łącznie), Qbar to średnia ze wszystkich dni z wartością, tak jak średnie miesięczne i roczne roku w IMGW-PIB: dwanaście współczynników ważonych liczbą dni ich miesięcy daje średnio jeden, a sumuje się do 12 tylko wtedy, gdy każdy miesiąc ma tyle samo dni (rok bez luk: około 11,96 przy silnym wezbraniu wiosennym); średnia z dwunastu średnich miesięcznych dawałaby sumę 12
+> - Qbar_m to średnia z dni z wartością miesiąca kalendarzowego m w całym okresie (dni tego miesiąca ze wszystkich lat łącznie), Qbar to średnia ze wszystkich dni z wartością, tak jak średnie miesięczne i średnia roczna danego roku w IMGW-PIB: dwanaście współczynników ważonych liczbą dni ich miesięcy daje średnio jeden, a sumuje się do 12 tylko wtedy, gdy każdy miesiąc ma tyle samo dni (rok bez luk: około 11,96 przy silnym wezbraniu wiosennym); średnia z dwunastu średnich miesięcznych dawałaby sumę 12
 > - dzień bez wartości (NaN) nie wchodzi do żadnej średniej; gdy luki skupiają się w niektórych miesiącach, Qbar przesuwa się ku miesiącom lepiej obserwowanym
 > - miesiące wejściowe są kalendarzowe (styczeń = 1), wyniki są uporządkowane od listopada do października, według miesięcy roku hydrologicznego
 > - przepływ w m³/s lub dowolnej jednostce (współczynniki są bezwymiarowe); tabele Wrzesińskiego podają je w % średniego przepływu rocznego
@@ -248,7 +247,7 @@ polecenie `stats regime` układa szereg dobowy na kalendarzu, opisuje ramka:
 
 <a id="spec-flow_regime_of_a_daily_series"></a>
 
-> **Reżim odpływu szeregu dobowego** · Hydrolog, wzór grupy B [`flow_regime_of_a_daily_series`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Reżim odpływu szeregu dobowego** · Hydrolog, wzór grupy B [`flow_regime_of_a_daily_series`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Miesiąc kalendarzowy każdej daty; współczynniki Pardégo, udział wiosenny i typ reżimu szeregu według Dynowskiej (specyfikacje `parde_coefficients`, `spring_share`, `dynowska_regime_type`), wskaźnik Walsha i Lawlera objętości miesięcznych (średnie razy liczba dni miesiąca, luty 28,25 dnia) oraz pierwszy i ostatni rok hydrologiczny z wartością i liczba takich lat (źr. 1)
 >
@@ -262,15 +261,15 @@ polecenie `stats regime` układa szereg dobowy na kalendarzu, opisuje ramka:
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: the result of stats regime
-> 2. Hydrolog, ADR-0031 (2026), restated in ADR-0063, February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year
+> 1. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: the result of stats regime
+> 2. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year
 >
 > Funkcja `hydrolog.statistics.regime.flow_regime`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:flow_regime_of_a_daily_series -->
 
 **Udział wiosenny.** Obok współczynników Hydrolog podaje udział marca i kwietnia w objętości odpływu przeciętnego
-roku. To wskaźnik opisowy przyjęty w Hydrologu ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)), nie wielkość z literatury. Przydaje się przy porównywaniu
+roku. To wskaźnik opisowy przyjęty w Hydrologu, nie wielkość z literatury. Przydaje się przy porównywaniu
 rzek z wyraźnym wezbraniem roztopowym.
 
 <!-- spec:spring_share -->
@@ -313,13 +312,13 @@ rzek z wyraźnym wezbraniem roztopowym.
 > - dane wejściowe są uporządkowane od listopada do października, jak wyniki `parde_coefficients`; marzec i kwiecień są piątym i szóstym miesiącem
 > - objętości w m³/s razy dni, jednostce, która w udziale się skraca
 >
-> **Zgodność z obserwacjami według źródeł:** brak: opisowy wskaźnik reżimu przyjęty w Hydrologu (ADR-0031)
+> **Zgodność z obserwacjami według źródeł:** brak: opisowy wskaźnik reżimu przyjęty w Hydrologu
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month
+> 1. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month
 > 2. IMGW-PIB, public hydrological data: the monthly characteristics of station 150160180 Kłodzko on the Nysa Kłodzka, hydrological years 1971-2015 but 1997 (tests/fixtures/imgw_klodzko/imgw_150160180_mies_1971_2015.csv), the monthly means of discharge, 2.67 to 58.9 m3/s <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
-> 3. Hydrolog, ADR-0031 (2026), restated in ADR-0063, February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year
+> 3. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year
 >
 > Funkcja `hydrolog.statistics.regime.spring_share`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -379,10 +378,10 @@ s. 253–254).
 
 <a id="spec-dynowska_regime_type"></a>
 
-> **Typ reżimu odpływu rzeki polskiej według Dynowskiej ze współczynników Pardégo** · Hydrolog, specyfikacja [`dynowska_regime_type`](../FORMULAS.md#dynowska_regime_type) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Typ reżimu odpływu rzeki polskiej według Dynowskiej ze współczynników Pardégo** · Hydrolog, specyfikacja [`dynowska_regime_type`](../FORMULAS.md#dynowska_regime_type) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
-> S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ \text{typ} = \begin{cases} 5 & L \ge 0{,}95\,S \\ 4 & L \ge 1{,}00 \\ 1 & S \le 1{,}30 \\ 2 & S \le 1{,}80 \\ 3 & \text{w pozostałych przypadkach} \end{cases}
+> S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ \text{typ} = \begin{cases} 5 & L \ge \max(1{,}00,\ 0{,}95\,S) \\ 4 & L \ge 1{,}00 \\ 1 & S \le 1{,}30 \\ 2 & S \le 1{,}80 \\ 3 & \text{w pozostałych przypadkach} \end{cases}
 > $$
 >
 > **Dane wejściowe**
@@ -410,7 +409,7 @@ s. 253–254).
 >
 > - współczynniki to współczynniki Pardégo miesięcy od listopada do października, np. 1,30 dla 130 % średniego przepływu rocznego
 > - miesiąc wiosenny to większy z marca i kwietnia (Perz 2019, s. 79), miesiąc letni to największy z miesięcy od czerwca do sierpnia (interpretacja Hydrologa); przy równych współczynnikach wybiera się wcześniejszy miesiąc
-> - typy są badane w kolejności 5, 4, potem od 1 do 3: „wyższy lub prawie równy” oznacza co najmniej 0,95 współczynnika wiosennego (interpretacja Hydrologa, żadne źródło nie podaje liczby); podane w źródłach „na ogół 130-180 %” dla typów 4 i 5 nie jest sprawdzane
+> - typy są badane w kolejności 5, 4, potem od 1 do 3: „wyższy lub prawie równy” oznacza co najmniej 0,95 współczynnika wiosennego (interpretacja Hydrologa, żadne źródło nie podaje liczby) i co najmniej 100 %, jak letni wzrost typu 4 (interpretacja Hydrologa, żadne źródło nie wymaga tego dla typu 5): bez miesiąca powyżej średniego przepływu nie ma letniego wezbrania; warunek rozstrzyga tylko przy wiośnie poniżej 1,053; podane w źródłach „na ogół 130-180 %” dla typów 4 i 5 nie jest sprawdzane
 > - granice domknięte tak, jak je formułują źródła: „co najwyżej 130 %” to typ 1, „powyżej 180 %” typ 3, więc 180 % to typ 2, „co najmniej 100 %” typ 4; granice porównuje się jako liczby zmiennoprzecinkowe 1,3, 1,8 i 1,0, a miesiąc letni z liczbą zmiennoprzecinkową 0,95 razy wiosenny, dzięki czemu każdy przypadek równości z granicą, drukowany z trzema miejscami po przecinku, pozostaje w swojej klasie
 >
 > **Założenia**
@@ -426,7 +425,7 @@ s. 253–254).
 > 2. Wrzesiński, D. (2018). Typologia reżimu odpływu rzek w Polsce w różnych fazach oscylacji północnoatlantyckiej. Badania Fizjograficzne, Seria A, 9 (A69), 249-261. doi:10.14746/bfg.2018.9.19, p. 250: the five types in the words of Wrzesiński (2017, p. 255); Table 1, pp. 253-254: the mean coefficients of each type, 516 gauges, 1971-2010 <https://pressto.amu.edu.pl/index.php/bfg/article/download/24472/22684/50308>
 > 3. Perz, A. (2019). Cechy reżimu odpływu rzek Kotliny Kłodzkiej. Badania Fizjograficzne, Seria A, 10 (A70), 65-83. doi:10.14746/bfg.2019.10.6, p. 79: Dynowska's criteria, 130-180 % and at least 100 % of the mean annual flow, the spring month March or April (marzec-kwiecień) <https://pressto.amu.edu.pl/index.php/bfg/article/download/23873/22299/>
 > 4. Dynowska, I. (1997). Reżim odpływu rzecznego. In: Atlas Rzeczypospolitej Polskiej. Główny Geodeta Kraju, Warszawa, the five types of the river regime; not opened: as Wrzesiński (2017, 2018) and Perz (2019) quote them — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 5. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient (the mockup's REGIME_RULE)
+> 5. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient
 > 6. Wrzesiński, D. (2017). Typologia reżimu odpływu rzek w Polsce w podejściu nadzorowanym i nienadzorowanym. Badania Fizjograficzne, Seria A, R. VIII (A68), 253-264. doi:10.14746/bfg.2017.8.19, Table 1, p. 260: the smallest coefficient 22.4 % (February, type 5) and the largest 281.9 % (March, type 3) of 516 gauges, 1971-2010 <https://repozytorium.amu.edu.pl/server/api/core/bitstreams/2a303457-aae6-4476-a766-985a3a4ac0b6/content>
 >
 > Funkcja `hydrolog.statistics.regime.dynowska_regime_type`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
@@ -435,8 +434,9 @@ s. 253–254).
 
 **Co Hydrolog dopowiada do źródeł.** Źródła nie mówią jednoznacznie, który miesiąc jest „wiosenny”, a który „letni”,
 nie podają liczby dla słów „prawie równy” i nie ustalają kolejności sprawdzania kryteriów. Hydrolog przyjmuje własne
-odczytanie ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md), [ADR-0063](../decisions/0063-the-station-statistics-by-specs.md)), opisane w ramce: miesiąc wiosenny to większy z marca i kwietnia, miesiąc letni –
-największy z czerwca, lipca i sierpnia, a kryteria są sprawdzane od typu pluwialno-niwalnego. Zastrzeżenia „na ogół”
+odczytanie, opisane w ramce: miesiąc wiosenny to większy z marca i kwietnia, miesiąc letni –
+największy z czerwca, lipca i sierpnia, a kryteria są sprawdzane od typu pluwialno-niwalnego, który wymaga też lata
+co najmniej równego średniemu przepływowi rocznemu (1,00). Zastrzeżenia „na ogół”
 w opisie typów niwalno-pluwialnego i pluwialno-niwalnego Hydrolog nie sprawdza. Pole `regime_type.criteria` wyniku
 pokazuje, które miesiące i które współczynniki zdecydowały o typie. Gdyby arkusz Atlasu rozstrzygał te kwestie
 inaczej, typ niektórych rzek się zmieni; to otwarta kwestia źródłowa.
@@ -466,7 +466,7 @@ Międzylesia.
 
 **Idea.** Wskaźnik sezonowości (*seasonality index*, SI) opisuje jedną liczbą, jak nierówno rozkłada się objętość
 roczna na miesiące. Walsh i Lawler (1981) zaproponowali go dla opadów (rozdział 11; dla opadu liczy go Meteorolog); Hydrolog
-stosuje ten sam wzór do miesięcznych objętości odpływu przeciętnego roku ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)). Wskaźnik jest najmniejszy, gdy
+stosuje ten sam wzór do miesięcznych objętości odpływu przeciętnego roku. Wskaźnik jest najmniejszy, gdy
 wszystkie miesiące są równe, a największy, gdy całość przypada na jeden miesiąc (zakres w ramce).
 
 <!-- spec:seasonality_index -->
@@ -603,7 +603,7 @@ dobowych:
 
 <a id="spec-extremes_of_half_years"></a>
 
-> **Ekstrema roczne z ekstremów półroczy** · Statystyk, wzór grupy B [`extremes_of_half_years`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Ekstrema roczne z ekstremów półroczy** · Statystyk, wzór grupy B [`extremes_of_half_years`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Maksimum roczne według IMGW-PIB, czyli większe z maksimów półrocznych (zimowe, gdy są równe), lub minimum, czyli mniejsze z minimów, z datą ekstremum tego półrocza (źr. 1)
 >
@@ -624,7 +624,7 @@ hydrologicznego:
 
 <a id="spec-circular_mean_of_dates"></a>
 
-> **Średni termin i koncentracja dat** · Statystyk, wzór grupy B [`circular_mean_of_dates`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Średni termin i koncentracja dat** · Statystyk, wzór grupy B [`circular_mean_of_dates`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Czas każdej daty, czyli jej dzień roku kalendarzowego (1 = 1 stycznia) minus połowa, i długość jej roku, 365 lub 366 dni; ich `circular_mean`; średni dzień 365,25 f + 0,5 i jego MM-DD w roku zwykłym 2001 (źr. 1)
 >
@@ -649,7 +649,7 @@ hydrologicznego:
 
 <a id="spec-seasonality_of_extremes"></a>
 
-> **Sezonowość ekstremów rocznych** · Statystyk, wzór grupy B [`seasonality_of_extremes`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Sezonowość ekstremów rocznych** · Statystyk, wzór grupy B [`seasonality_of_extremes`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Kołowy średni termin i koncentracja datowanych ekstremów rocznych oraz ich udziały w półroczu zimowym (listopad–kwiecień) i letnim (maj–październik) (źr. 1)
 >
@@ -758,8 +758,8 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 > **Konwencje**
 >
 > - t to dzień roku hydrologicznego minus jeden (1 listopada = 0), P = 365,25 dnia: od 31 października do 1 listopada kąt przesuwa się o 1,25 dnia po roku zwykłym (t = 364) i o 0,25 dnia po roku przestępnym (t = 365)
-> - dzień fazy to dzień roku hydrologicznego, w którego wartości harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1
-> - udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla całkowitej liczby lat równo rozmieszczonych dni harmoniki są ortogonalne, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały
+> - dzień fazy to dzień roku hydrologicznego, w którym harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1
+> - udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla pełnych lat z wartością w każdym dniu harmoniki są ortogonalne, jeśli pominąć to, że P ma 365,25 dnia, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa z dokładnością do kilku tysięcznych; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały
 > - R² = 1 - SSR / SST, gdzie SST to suma kwadratów odchyleń wartości od ich średniej
 > - wartości w dowolnej jednostce (°C w dokumentach): średnia i amplitudy są w tej jednostce
 >
@@ -773,13 +773,13 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Wilks, D.S. (2011). Statistical Methods in the Atmospheric Sciences, 3rd ed. Academic Press, Oxford, section 9.4: the harmonic functions of a periodic series, their amplitude, phase and share of the variance, fitted by regression; not opened — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 2. Feichtinger, H.G., Gröchenig, K. and Strohmer, T. (1995). Efficient numerical methods in non-uniform sampling theory. Numerische Mathematik 69, 423-440, section 4, Propositions 1 and 2, pp. 429-430: a trigonometric polynomial of degree M on a period of 1 sampled with a largest gap delta < 1/(2M) (on the circle) is a stable sampling set, its condition number at most ((1 + 2 delta M) / (1 - 2 delta M))^2; for larger gaps no estimate is known (after Gröchenig 1992, Math. Comp. 59, 181-194) <http://www.math.ucdavis.edu/~strohmer/papers/1995/fgs0195.ps.gz>
+> 2. Feichtinger, H.G., Gröchenig, K. and Strohmer, T. (1995). Efficient numerical methods in non-uniform sampling theory. Numerische Mathematik 69, 423-440, section 4, Propositions 1 and 2, pp. 429-430: a trigonometric polynomial of degree M on a period of 1 sampled with a largest gap delta < 1/(2M) (on the circle) is determined by its samples; with each weighted by half the distance between its neighbours the condition number is at most ((1 + 2 delta M) / (1 - 2 delta M))^2; for larger gaps no estimate is known (after Gröchenig 1992, Math. Comp. 59, 181-194) <http://www.math.ucdavis.edu/~strohmer/papers/1995/fgs0195.ps.gz>
 > 3. Draper, N.R. and Smith, H. (1998). Applied Regression Analysis, 3rd ed. Wiley, New York, section 6.1: the extra sum of squares of terms added to a fitted model, which never increases the residual sum of squares; not opened — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 4. IMGW-PIB, hydrologia_info_ogolne.txt of the public hydrological data, the hydrological year from 1 November to 31 October: days 1 to 365, or 366 when it ends in a leap year <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
 > 5. IMGW-PIB, synoptic station Warszawa-Okęcie (352200375), daily data 1991-2020 (a fixture of Hydrolog's tests, warszawa_okecie_1991_2020.csv.gz), the daily mean air temperature, -22.2 to 29.3 degC <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/>
-> 6. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: harmonics 1 to 4 (default 2: the annual and the half-year one), as the option of series harmonics
-> 7. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: too_few_values
-> 8. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: the period P = 365.25 d, the mean year of 1901-2099, in which every fourth year is a leap year (the Julian year)
+> 6. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 3: harmonics 1 to 4 (default 2: the annual and the half-year one), as the option of series harmonics
+> 7. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 3: too_few_values
+> 8. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 3: the period P = 365.25 d, the mean year of 1901-2099, in which every fourth year is a leap year (the Julian year)
 >
 > Funkcja `statystyk.harmonics.harmonic_fit`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -793,7 +793,7 @@ wartości:
 
 <a id="spec-annual_cycle_of_a_daily_series"></a>
 
-> **Cykl roczny szeregu dobowego** · Statystyk, wzór grupy B [`annual_cycle_of_a_daily_series`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Cykl roczny szeregu dobowego** · Statystyk, wzór grupy B [`annual_cycle_of_a_daily_series`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Dzień roku hydrologicznego każdej daty (1 = 1 listopada); `harmonic_fit` wszystkich dni okresu, czyli średni cykl roczny, oraz każdego roku hydrologicznego z co najmniej 300 dniami z wartością, który spełnia warunki wstępne dopasowania (źr. 1)
 >
@@ -807,8 +807,8 @@ wartości:
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: the result of series harmonics
-> 2. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: each hydrological year with at least 300 values has a fit of its own
+> 1. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 3: the result of series harmonics
+> 2. Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 3: each hydrological year with at least 300 values has a fit of its own
 >
 > Funkcja `statystyk.harmonics.annual_cycle`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -886,13 +886,13 @@ zależność ta jest bliska funkcji potęgowej (WMO 2010, równ. 1.4; ISO 1100-2
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $Q$ | `discharge_m3s` (ciąg) | Przepływ przy każdym stanie | m³/s | [0; ∞) |
+> | $Q$ | `discharge_m3_per_s` (ciąg) | Przepływ przy każdym stanie | m³/s | [0; ∞) |
 >
 > **Warunki**
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | a (max(H) - H0)**b < 1.8e308: przepływ przy każdym stanie jest liczbą float64 | `finite_discharge` | odmowa obliczeń: wzór jest nieokreślony | (źr. 5) |
+> | a (max(H) - H0)**b < 1,8e308: przepływ przy każdym stanie jest liczbą float64 | `finite_discharge` | odmowa obliczeń: wzór jest nieokreślony | (źr. 5) |
 >
 > **Konwencje**
 >
@@ -910,8 +910,8 @@ zależność ta jest bliska funkcji potęgowej (WMO 2010, równ. 1.4; ISO 1100-2
 >
 > 1. WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.4, eq. 1.4, pp. II.1-6 to II.1-7: Q = C (h - e)^beta, h the gauge height, e the gauge height of zero flow for a control of regular shape, or of effective zero flow for a control of irregular shape, C the discharge when the head h - e equals 1, beta the slope of the rating on logarithmic paper <https://library.wmo.int/idurl/4/32726>
 > 2. ISO 1100-2:2010. Hydrometry - Measurement of liquid flow in open channels - Part 2: Determination of the stage-discharge relationship, the power-law rating equation and its fit to gaugings — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 3. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
-> 4. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm
+> 3. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
+> 4. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm
 > 5. NumPy documentation, numpy.finfo, float64: the largest number 1.7976931348623157e+308 <https://numpy.org/doc/stable/reference/generated/numpy.finfo.html>
 >
 > Funkcja `hydrolog.hydrometrics.rating_curve.rating_discharge`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
@@ -948,7 +948,7 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
 > | $H$ | `water_levels` (ciąg) | Stan wody H każdego pomiaru przepływu, w jednej jednostce stanów | cm | (−∞; ∞) | nie podano w źródłach | [−10; 330] (źr. 5) |
-> | $Q$ | `discharges_m3s` (ciąg) | Przepływ zmierzony przy każdym stanie | m³/s | [0; ∞) | nie podano w źródłach | [0,5; 125] (źr. 6) |
+> | $Q$ | `discharges_m3_per_s` (ciąg) | Przepływ zmierzony przy każdym stanie | m³/s | [0; ∞) | nie podano w źródłach | [0,5; 125] (źr. 6) |
 > | $H_{0,start}$ | `h0_initial` | Punkt startowy poszukiwania H0, poniżej każdego stanu | cm | (−∞; ∞) | nie podano w źródłach | [−30; 60] (źr. 7) |
 >
 > **Wyniki**
@@ -982,8 +982,8 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 > **Konwencje**
 >
 > - najmniejsze kwadraty na Q, reszty arytmetyczne wszystkich par z jednakową wagą; WMO-No. 1044 (rozdz. 1.12.2) dopasowuje prostą na papierze logarytmicznym, log Q względem log(H - H0), co daje inną krzywą (sześć pomiarów przepływu z katalogu: b = 1,640 na Q, 1,820 w logarytmach)
-> - ograniczenia a >= 0, b od 0 do 100 (25 razy więcej niż największy wykładnik wiarygodnej krzywej, ADR-0041) i H0 od 1024 rozstępów stanów poniżej najniższego stanu do 2^-30 skali stanów poniżej niego (potęgi dwójki, która sprowadza największe \|H\| do [1/2, 1)), czyli około 5e-7 cm dla stanów rzędu kilku metrów; koniec poszukiwania odległy o mniej niż 10^-3 od ograniczenia b albo, względnie, o mniej niż 10^-3 od najgłębszego ograniczenia H0 nie jest minimum: najmniejsze kwadraty par, w których przepływ rośnie jak funkcja wykładnicza H (pary z dwóch krzywych, kontrola złożona), zmierzają do Q = C exp(k H), granicy krzywej, gdy H0 dąży do minus nieskończoności, a b do plus nieskończoności, i osiągają ograniczenia
-> - poszukiwanie na stanach i przepływach podzielonych dokładnie przez potęgi dwójki sprowadzające ich największe wartości bezwzględne do [1/2, 1) (krzywa jest następnie przeskalowana z powrotem, więc stany w cm albo m i przepływy przeskalowane przez potęgę dwójki dają tę samą krzywą): wartości próbne H0 według WMO-No. 1044 (rozdz. 1.5.4), czyli ograniczenie, `h0_initial` oraz rozstęp stanów razy 2^j poniżej najniższego stanu dla j = -20 do 10; dla każdej z nich najlepsze b, przy a w postaci jawnej, na siatce od 0 do 8 co 0,25 i dalej z mnożnikiem 1,13 do 100, uściślone między sąsiadami najlepszego punktu przez `minimize_scalar` z SciPy (ograniczona metoda Brenta, xatol 1e-12); ln głębokości H0 uściślony tak samo między sąsiadami najlepszej wartości próbnej; następnie `curve_fit` z SciPy od tego końca, metoda trust region reflective w granicach ograniczeń z ftol, xtol i gtol równymi 1e-12 i co najwyżej 10 000 obliczeń funkcji, której koniec zachowuje się tam, gdzie nie jest wyższy
+> - ograniczenia a >= 0, b od 0 do 100 (25 razy więcej niż największy wykładnik wiarygodnej krzywej) i H0 od 1024 rozstępów stanów poniżej najniższego stanu do 2^-30 skali stanów poniżej niego (potęgi dwójki, która sprowadza największe \|H\| do [1/2, 1)), czyli około 5e-7 cm dla stanów rzędu kilku metrów; koniec poszukiwania odległy o mniej niż 10^-3 od ograniczenia b albo, względnie, o mniej niż 10^-3 od najgłębszego ograniczenia H0 nie jest minimum: najmniejsze kwadraty par, w których przepływ rośnie jak funkcja wykładnicza H (pary z dwóch krzywych, kontrola złożona), zmierzają do Q = C exp(k H), granicy krzywej, gdy H0 dąży do minus nieskończoności, a b do plus nieskończoności, i osiągają ograniczenia
+> - poszukiwanie na stanach i przepływach podzielonych dokładnie przez potęgi dwójki sprowadzające ich największe wartości bezwzględne do [1/2, 1) (krzywa jest następnie przeskalowana z powrotem, więc stany w cm albo m i przepływy przeskalowane przez potęgę dwójki dają tę samą krzywą): wartości próbne H0 według WMO-No. 1044 (rozdz. 1.5.4), czyli ograniczenie, `h0_initial` oraz rozstęp stanów razy 2^j poniżej najniższego stanu dla j = -20 do 10; dla każdej z nich najlepsze b, przy a w postaci jawnej, na siatce od 0 do 8 co 0,25 i dalej z mnożnikiem 1,13 do 100, uściślone między sąsiadami najlepszego punktu przez `minimize_scalar` z SciPy (ograniczona metoda Brenta, xatol 1e-12); ln głębokości H0 uściślony tak samo między sąsiadami najlepszej wartości próbnej; następnie `curve_fit` z SciPy od tego końca, metoda obszaru zaufania z odbiciem (*trust region reflective*) w granicach ograniczeń z ftol, xtol i gtol równymi 1e-12 i co najwyżej 10 000 obliczeń funkcji, której wynik przyjmuje się tylko wtedy, gdy nie ma większej sumy kwadratów reszt niż punkt wyjścia
 > - R2 = 1 - SS_res / SS_tot na Q; s to odchylenie standardowe reszt z dzielnikiem n - 1 (numpy.std, ddof 1)
 > - H, H0 i `h0_initial` w jednej jednostce stanów (cm albo m); a w m³/s na (jednostkę H)^b; Q w m³/s
 >
@@ -1000,9 +1000,9 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 > 2. WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.12.2, p. II.1-20: the equation of the relation may be computed by the method of least squares, which assumes that the relation plots as a straight line on logarithmic paper <https://library.wmo.int/idurl/4/32726>
 > 3. WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.4, pp. II.1-7 to II.1-8: e of a channel control or a section control of irregular shape may be determined by successive approximations, adding or subtracting trial values of e until the rating plots as a straight line on logarithmic paper; with values of e smaller than the true one the rating is concave upward, with greater ones concave downward <https://library.wmo.int/idurl/4/32726>
 > 4. ISO 1100-2:2010. Hydrometry - Measurement of liquid flow in open channels - Part 2: Determination of the stage-discharge relationship, the power-law rating equation and its fit to gaugings — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 5. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
-> 6. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, discharges of 0.5 (the catalog's example) to 122.3 m3/s (station_daily.csv)
-> 7. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the starts of their fits: -23 (the catalog's example of stages below the gauge zero), 40 and 41.2 cm
+> 5. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
+> 6. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, discharges of 0.5 (the catalog's example) to 122.3 m3/s (station_daily.csv)
+> 7. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the starts of their fits: -23 (the catalog's example of stages below the gauge zero), 40 and 41.2 cm
 > 8. WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.1, p. II.1-3: at a minimum the list of discharge measurements should include at least 12 to 15 measurements, all made during the period of analysis <https://library.wmo.int/idurl/4/32726>
 >
 > Funkcja `hydrolog.hydrometrics.rating_curve.fit_rating_curve`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
@@ -1018,9 +1018,9 @@ stanu dawały to samo minimum ([`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATH
 
 <a id="spec-rating_curve_start"></a>
 
-> **Punkt startowy poszukiwania stanu przepływu zerowego krzywej natężenia przepływu** · Hydrolog, wzór grupy B [`rating_curve_start`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Punkt startowy poszukiwania stanu przepływu zerowego krzywej natężenia przepływu** · Hydrolog, wzór grupy B [`rating_curve_start`](../FORMULAS.md#tier-b)
 >
-> **Definicja:** Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1, 0.1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów. (źr. 1)
+> **Definicja:** Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1; 0,1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów. (źr. 1)
 >
 > **Konwencja:** Co najmniej jedna jednostka stanów (1 cm albo 1 m), więc punkt startowy zależy od jednostki; w teście porównawczym Hydrologa na syntetycznych krzywych starty od 0,1 do 1 rozstępu poniżej najniższego stanu prowadziły do tego samego minimum metody najmniejszych kwadratów.
 >
@@ -1048,7 +1048,7 @@ kontrolny, gdy pomiar odbiega od krzywej o ponad 5 %:
 
 <a id="spec-rating_curve_outlier_screening"></a>
 
-> **Odrzucanie pomiarów odstających przy dopasowaniu krzywej natężenia przepływu** · Hydrolog, wzór grupy B [`rating_curve_outlier_screening`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Odrzucanie pomiarów odstających przy dopasowaniu krzywej natężenia przepływu** · Hydrolog, wzór grupy B [`rating_curve_outlier_screening`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Przy `remove_outliers` pary, których reszta z pierwszego dopasowania przekracza `outlier_std` odchyleń standardowych reszt (n - 1), są pomijane, a krzywa jest dopasowywana ponownie do pozostałych, jeden raz, gdy zostają co najmniej 3 pary. (źr. 1)
 >
@@ -1064,15 +1064,15 @@ kontrolny, gdy pomiar odbiega od krzywej o ponad 5 %:
 
 **Wiarygodność krzywej.** Krzywa dopasowana do par z dwóch różnych zależności (przeniesione zero wodowskazu, rozmyte
 albo zamulone koryto) ma zwykle bardzo stromy wykładnik i $H_0$ daleko poniżej wszystkich stanów. Hydrolog oznacza
-takie krzywe jako mało wiarygodne, ale ich nie odrzuca ([ADR-0041](../decisions/0041-implausible-rating-curves-flagged-not-refused.md)). Reguła jest własną regułą Hydrologa bez źródła w
-literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład z ADR-0041: krzywa wodowskazu IMGW-PIB
+takie krzywe jako mało wiarygodne, ale ich nie odrzuca. Reguła jest własną regułą Hydrologa bez źródła w
+literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład: krzywa wodowskazu IMGW-PIB
 150170070 z lat 1981–1990 ma $b = 6{,}50$ i $H_0 = -88$ cm przy stanach od 45 do 161 cm.
 
 <!-- spec:rating_curve_plausibility -->
 
 <a id="spec-rating_curve_plausibility"></a>
 
-> **Wiarygodność krzywej natężenia przepływu jako krzywej jednej zależności stan–przepływ (reguła Hydrologa z ADR-0041)** · Hydrolog, specyfikacja [`rating_curve_plausibility`](../FORMULAS.md#rating_curve_plausibility) · wersja wzoru 1 · status: **bez przypadku referencyjnego i wyroczni** (`unreferenced`)
+> **Wiarygodność krzywej natężenia przepływu jako krzywej jednej zależności stan–przepływ (własna reguła Hydrologa)** · Hydrolog, specyfikacja [`rating_curve_plausibility`](../FORMULAS.md#rating_curve_plausibility) · wersja wzoru 1 · status: **bez przypadku referencyjnego i wyroczni** (`unreferenced`)
 >
 > $$
 > b \notin [1, 4] \Rightarrow \text{b\_out\_of\_range},\quad \min H - H_0 > \max H - \min H \Rightarrow \text{h0\_too\_low}
@@ -1093,6 +1093,12 @@ literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład z AD
 > | – | `exponent` (wybór) | Czy b leży w przedziale od 1 do 4 | – | jedna z: `plausible`, `b_out_of_range` |
 > | – | `zero_flow_stage` (wybór) | Czy H0 leży poniżej najniższego stanu co najwyżej o rozstęp stanów | – | jedna z: `plausible`, `h0_too_low` |
 >
+> **Warunki**
+>
+> | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
+> |---|---|---|---|
+> | H0 < max(H): krzywa, która przy żadnym ze stanów nie daje przepływu, nie jest krzywą tych par; stan nie wyższy od H0 może być wartością odstającą | `zero_flow_below_a_level` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+>
 > **Stałe**
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
@@ -1104,21 +1110,21 @@ literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład z AD
 >
 > - b od 1 do 4, z granicami włącznie: kontrole przekrojowe 1,5 do 2,5 oraz 2 lub więcej w korytach naturalnych, kontrole korytowe zwykle poniżej 2 (WMO-No. 1044, s. II.1-2 i II.1-8); przekroje złożone i przepływ pozakorytowy mieszczą się w zakresie; rzeczywista kontrola przekrojowa o nachyleniu 4,3 (rys. II.1.5) zostaje oznaczona
 > - H0 poniżej najniższego stanu co najwyżej o rozstęp stanów, z granicą włącznie: własne ograniczenie Hydrologa; stany to stany par przekazanych do dopasowania, przed usunięciem wartości odstających
-> - ocena, a nie odmowa: krzywa jest mimo to podawana (ADR-0041)
+> - ocena, a nie odmowa: krzywa jest mimo to podawana
 >
 > **Założenia**
 >
 > - krzywa dopasowana do par z dwóch zależności (przesunięte zero wodowskazu, zmiana koryta w okresie) ma bardzo duże b i H0 daleko poniżej każdego stanu
 >
-> **Zgodność z obserwacjami według źródeł:** brak: heurystyka Hydrologa (ADR-0041), niesprawdzona na obserwacjach; WMO-No. 1044 pokazuje rzeczywistą kontrolę przekrojową, której krzywa ma nachylenie około 4,3 poniżej 1,4 m (rys. II.1.5, s. II.1-9), a reguła oznacza ją jako `b_out_of_range`
+> **Zgodność z obserwacjami według źródeł:** brak: heurystyka Hydrologa, niesprawdzona na obserwacjach; WMO-No. 1044 pokazuje rzeczywistą kontrolę przekrojową, której krzywa ma nachylenie około 4,3 poniżej 1,4 m (rys. II.1.5, s. II.1-9), a reguła oznacza ją jako `b_out_of_range`
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0041 (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source
+> 1. Hydrolog (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source
 > 2. WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.3, eq. 1.1, p. II.1-2: beta = 1.5 for a rectangular and 2.5 for a V-shaped section control; sect. 1.5.6, p. II.1-8: logarithmic ratings of section controls in natural channels almost always have a slope of 2 or greater, those of channel controls usually less than 2 <https://library.wmo.int/idurl/4/32726>
 > 3. WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.6, fig. II.1.5, p. II.1-9: the rating of a real stream with section control throughout, e = 0.6 m, has a slope of about 4.3 below 1.4 m and 2.8 above 1.5 m <https://library.wmo.int/idurl/4/32726>
-> 4. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
-> 5. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm
+> 4. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
+> 5. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm
 >
 > Funkcja `hydrolog.hydrometrics.rating_curve.rating_curve_plausibility`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1201,7 +1207,7 @@ Hydrologu.
 
 <a id="spec-water_level_frequency"></a>
 
-> **Rozkład częstości i czasu trwania stanów wody** · Hydrolog, wzór grupy B [`water_level_frequency`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Rozkład częstości i czasu trwania stanów wody** · Hydrolog, wzór grupy B [`water_level_frequency`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Klasy o szerokości `bin_width`, których granice są całkowitymi wielokrotnościami tej szerokości, od wielokrotności równej najniższemu stanowi lub niższej do pierwszej wyższej od najwyższego stanu; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych. (źr. 1)
 >
@@ -1251,7 +1257,7 @@ Hydrologu.
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
 > |---|---|---|---|---|---|
-> | – | `touch_tolerance` | Różnica sum D + h, poniżej której punkty krzywej są styczne razem | 1·10⁻¹² | – | (źr. 6) |
+> | – | `touch_tolerance` | Różnica sum D + h, poniżej której punkty krzywej uznaje się za styczne jednocześnie | 1·10⁻¹² | – | (źr. 6) |
 >
 > **Konwencje**
 >
@@ -1263,8 +1269,8 @@ Hydrologu.
 > - NTW kończy się w środku najczęstszej klasy, czyli na stanie modalnym (Piątek 1996, s. 98), pierwszej z równych, spośród klas pod punktem styczności; źródło mówi o najdłużej trwającym stanie niskim, a przy histogramie o kilku maksimach o najniższym przegięciu krzywej czasu trwania (s. 94), które może leżeć przy niższym maksimum
 > - górna granica jest granicą klasy, więc jest znana z dokładnością do jednej klasy; źródło bierze klasy co 10 cm, a klasy co 25 cm już zmieniają krzywą (s. 81)
 > - cięciwa kończy się na najwyższym stanie szeregu, więc jedno wyjątkowe wezbranie podnosi górną granicę; źródło brało od 20 do 25 lat (s. 96) i nie podaje najmniejszej długości szeregu
-> - źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW są Hydrologu
-> - klasy i liczebności ze specyfikacji `water_level_frequency` (Tier B), stany w cm albo m
+> - źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW wprowadza Hydrolog
+> - klasy i liczebności ze specyfikacji `water_level_frequency` , stany w cm albo m
 >
 > **Założenia**
 >
@@ -1279,7 +1285,7 @@ Hydrologu.
 > 1. Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 12, 'Podział na strefy', pp. 92-98, after Rybczyński, M. (1932), Biuletyn Towarzystwa Geofizyków w Warszawie 4/5: the lower limit of the medium stages, the longest-lasting low stage (p. 94); their upper limit, the point where a line parallel to the chord between the highest and the lowest point of the duration curve touches the curve (p. 96); fig. 57, p. 95: both limits on a curve; table 5, p. 97: the duration of the zones at 54 Polish gauges <http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf>
 > 2. Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81) <http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf>
 > 3. Piątek, G. (1996). Sezonowa zmienność stanów wody polskich rzek przymorskich. Badania Fizjograficzne nad Polską Zachodnią, Seria A, Geografia Fizyczna 47: 93-100, p. 94: the zones by Rybczyński's method from classes of 10 cm; p. 98: in it the upper limit of the low stages is the modal stage <https://bibliotekanauki.pl/articles/2095701.pdf>
-> 4. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
+> 4. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
 > 5. Hydrolog's water level data: tests/fixtures/station_daily.csv and the classes of 5 to 20 cm of the catalog's and the tests' examples, 1,811 daily stages of 45 to 329 cm: classes of 10 cm hold up to 483 levels, of 20 cm up to 815
 > 6. IEEE 754 double precision (float64), points whose D + h differ by the rounding of the shares and heights, a few 1e-16, touch together; the sums of two points that do not touch together differ by at least one over the number of levels times the number of classes
 >
@@ -1323,9 +1329,9 @@ każdego dnia; zestawiona z krzywą średnią z wielolecia od razu pokazuje, czy
 
 <a id="spec-runoff_volumes"></a>
 
-> **Objętości odpływu dobowe, miesięczne i roczne** · Hydrolog, wzór grupy B [`runoff_volumes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Objętości odpływu dobowe, miesięczne i roczne** · Hydrolog, wzór grupy B [`runoff_volumes`](../FORMULAS.md#tier-b)
 >
-> **Definicja:** objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; kompletny: każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni (źr. 1)
+> **Definicja:** objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; miesiąc lub rok jest kompletny, gdy każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni (źr. 1)
 >
 > **Konwencja:** doba trwająca 86 400 s (BIPM 2019, tab. 8, z tabeli jednostek `nogat_formulas`); rok hydrologiczny 1 listopada – 31 października, nazwany rokiem jego końca, liczy 366 dni, gdy obejmuje 29 lutego; dzień, którego wartość jest NaN lub nie jest liczbą skończoną albo którego daty brak, nic nie dodaje i czyni swój miesiąc i rok niekompletnymi; 366. dzień roku przestępnego nie wchodzi do średniej objętości skumulowanej; daty ściśle rosną
 >
@@ -1391,9 +1397,9 @@ końca kwietnia odpłynęło w nim 17,9 mln m³ wobec 24,4 mln m³ średnio (73 
   Niedostępne.
 - Hall J., Blöschl G. (2018) Spatial patterns and characteristics of flood seasonality in Europe. Hydrology and
   Earth System Sciences 22, 3883–3901. https://hess.copernicus.org/articles/22/3883/2018/
-- Hydrolog, decyzje architektoniczne: [ADR-0029](../decisions/0029-station-analyses-for-obserwator.md) (analizy stacji dla Obserwatora: dzień bez wartości), [ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md) (reżim,
-  sezonowość, harmoniki), [ADR-0041](../decisions/0041-implausible-rating-curves-flagged-not-refused.md) (mało wiarygodne krzywe przepływu), [ADR-0063](../decisions/0063-the-station-statistics-by-specs.md) (statystyki stacji według
-  specyfikacji), katalog `docs/decisions/`; ścieżki obliczeń [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md), p. 3.8 (punkt startowy
+- Hydrolog, decyzje architektoniczne: [analizy stacji dla Obserwatora: dzień bez wartości](../decisions/0029-station-analyses-for-obserwator.md), [reżim,
+  sezonowość, harmoniki](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md), [mało wiarygodne krzywe przepływu](../decisions/0041-implausible-rating-curves-flagged-not-refused.md), [statystyki stacji według
+  specyfikacji](../decisions/0063-the-station-statistics-by-specs.md), katalog `docs/decisions/`; ścieżki obliczeń [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md), p. 3.8 (punkt startowy
   krzywej natężenia przepływu).
 - IMGW-PIB: dane publiczne i opisy formatów (`hydrologia_info_ogolne.txt`), Rocznik Hydrologiczny.
   https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/

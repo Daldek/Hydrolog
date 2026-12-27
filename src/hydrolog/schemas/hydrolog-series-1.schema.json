@@ -53,11 +53,6 @@
           "description": "The code of the station as its provider writes it.",
           "type": "string"
         },
-        "station": {
-          "description": "The old name of `station_code`",
-          "type": "string",
-          "deprecated": true
-        },
         "dataset": {
           "description": "The key of the dataset: `pl.imgw.hydro_daily`.",
           "type": "string"
@@ -133,11 +128,6 @@
         "station_code": {
           "description": "The code of the station as its provider writes it.",
           "type": "string"
-        },
-        "station": {
-          "description": "The old name of `station_code`",
-          "type": "string",
-          "deprecated": true
         },
         "dataset": {
           "description": "The key of the dataset: `pl.imgw.hydro_daily`.",

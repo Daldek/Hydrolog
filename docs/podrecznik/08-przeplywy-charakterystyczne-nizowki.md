@@ -32,7 +32,7 @@ temperatury wody literą T.
 
 <a id="spec-characteristic_first_degree"></a>
 
-> **Wartości charakterystyczne I stopnia** · Hydrolog, wzór grupy B [`characteristic_first_degree`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Wartości charakterystyczne I stopnia** · Hydrolog, wzór grupy B [`characteristic_first_degree`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Wartości I stopnia każdego roku hydrologicznego i jego półroczy z szeregu dobowego: minimum, średnia i maksimum z dni, które mają wartość; każde ekstremum jest datowane pierwszym dniem, w którym wystąpiło. (źr. 1)
 >
@@ -56,7 +56,7 @@ temperatury wody literą T.
 
 <a id="spec-characteristic_second_degree"></a>
 
-> **Wartości charakterystyczne II stopnia** · Hydrolog, wzór grupy B [`characteristic_second_degree`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Wartości charakterystyczne II stopnia** · Hydrolog, wzór grupy B [`characteristic_second_degree`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Wartości II stopnia roku i każdego półrocza: największa (W), średnia (S), mediana (Z) i najmniejsza (N) z wielolecia spośród maksimów, średnich i minimów I stopnia, każda z tych lat, które daną wartość mają. WWQ i NNQ to największa i najmniejsza wartość całego okresu, ze wszystkich jego dni. (źr. 1)
 >
@@ -94,7 +94,7 @@ Polecenie `hydrolog stats characteristic` liczy więc dwie różne rzeczy, zale�
 
 <a id="spec-characteristic_from_half_years"></a>
 
-> **Wartości charakterystyczne z opublikowanych charakterystyk półroczy** · Hydrolog, wzór grupy B [`characteristic_from_half_years`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Wartości charakterystyczne z opublikowanych charakterystyk półroczy** · Hydrolog, wzór grupy B [`characteristic_from_half_years`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Wartości I stopnia z charakterystyk półroczy publikowanych przez IMGW-PIB: półrocza zachowują swoje minimum, średnią i maksimum z datami; maksimum roczne to większe z maksimów półroczy, a minimum roczne mniejsze z minimów, z datą z tego półrocza; średnia roczna to wartość opublikowana. (źr. 1)
 >
@@ -125,7 +125,7 @@ Rok wewnątrz zapisu może mieć braki. Liczy się, gdy ma wartość w co najmni
 
 <a id="spec-days_of_usable_years"></a>
 
-> **Lata hydrologiczne, które mają wartości roczne** · Hydrolog, wzór grupy B [`days_of_usable_years`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Lata hydrologiczne, które mają wartości roczne** · Hydrolog, wzór grupy B [`days_of_usable_years`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Lata hydrologiczne szeregu dobowego, które mają roczne minimum, średnią i maksimum: z wartością w co najmniej `min_year_days` dniach i inne niż rok, w którym zapis się zaczyna albo kończy (chyba że jego pierwszym dniem jest 1 listopada, a ostatnim 31 października). (źr. 1)
 >
@@ -139,7 +139,7 @@ Rok wewnątrz zapisu może mieć braki. Liczy się, gdy ma wartość w co najmni
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0087: how complete a year must be to count, docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and 2, after Statystyk's ADR-005 with the test on 40 complete records
+> 1. Hydrolog (2026): how complete a year must be to count, docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and 2, after Statystyk's rule with the test on 40 complete records
 >
 > Funkcja `hydrolog.statistics._hydrological_year.days_of_usable_years`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -247,7 +247,7 @@ prawdopodobieństwa: dni nie są niezależne, a sezonowość i susze kilku lat d
 >
 > - p to procent przewyższenia: udział dni z wartością, w których wartość jest osiągana lub przekraczana (krzywa sum czasów trwania wraz z wyższymi); Q_p to (100 - p)-ty percentyl wartości
 > - pozycja wykreślna Weibulla m / (n + 1) wartości o randze m liczonej od największej, z interpolacją liniową między pozycjami: Q_p,2 Vogela i Fennesseya (1994, wzór 3), metoda R6 Hyndmana i Fana (NIST e-Handbook 7.2.6.2), metoda 'weibull' w numpy i typ 6 funkcji quantile w R
-> - poza skrajnymi pozycjami 100 / (n + 1) i 100 n / (n + 1) % przyjmuje się wartości skrajne, tak jak R6 przypisuje k = 0 minimum, a k >= N maksimum; Vogel i Fennessey nie definiują Q_p,2 przed pierwszą pozycją i zalecają interpolację do q(n+1) = 0 za ostatnią, czego Statystyk nie robi
+> - poza skrajnymi pozycjami 100 / (n + 1) i 100 n / (n + 1) % przyjmuje się wartości skrajne, tak jak R6 przyjmuje minimum dla k = 0, a maksimum dla k >= N; Vogel i Fennessey nie definiują Q_p,2 przed pierwszą pozycją i zalecają interpolację do q(n+1) = 0 za ostatnią, czego Statystyk nie robi
 > - nie jest to metoda klas Searcy'ego (1959) i WMO-No. 1029 (§ 6.1), w której udział klasy wynosi i / N, ani Qxx z pakietu lfstat (typ 7 funkcji quantile w R)
 > - wartości równe (wiązane) zachowują każda swoją pozycję, a zera są wartościami; dzień bez wartości (NaN) jest pomijany, n liczy dni z wartością
 > - szereg w dowolnej jednostce: wartości krzywej w tej samej jednostce (m³/s w dokumentach, cm dla stanów wody)
@@ -284,7 +284,7 @@ i w nachyleniu krzywej (p. 8.7).
 
 <a id="spec-duration_curve_days"></a>
 
-> **Dni ujęte w krzywej sum czasów trwania** · Statystyk, wzór grupy B [`duration_curve_days`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Dni ujęte w krzywej sum czasów trwania** · Statystyk, wzór grupy B [`duration_curve_days`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** dni, z których liczy się krzywą i klasy: wszystkie dni z wartością albo tylko dni jednego miesiąca kalendarzowego (`month`); ich liczba `n_values`, minimum, maksimum, średnia i mediana, krzywa w punktach `CURVE_PERCENTS` i tabela dla `exceedance_percents` (specyfikacja `exceedance_values`) oraz lata hydrologiczne tych dni (1 listopada – 31 października, nazwane rokiem ich końca): `first_year`, `last_year` i `period_years` (źr. 1)
 >
@@ -302,11 +302,11 @@ i w nachyleniu krzywej (p. 8.7).
 
 <a id="spec-duration_classes"></a>
 
-> **Klasy wartości i liczby dni w klasach krzywej sum czasów trwania** · Statystyk, wzór grupy B [`duration_classes`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Klasy wartości i liczby dni w klasach krzywej sum czasów trwania** · Statystyk, wzór grupy B [`duration_classes`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
-> **Definicja:** klasy o równej szerokości w, [k w, (k + 1) w), od wielokrotności w równej najmniejszej wartości lub leżącej poniżej niej do klasy wartości największej, albo `bin_count` klas o równych krokach log10 między najmniejszą wartością dodatnią a największą, których skrajnymi granicami są te wartości i które liczą tylko wartości dodatnie; wartość v należy do klasy, dla której lower <= v < upper, przy czym klasa najwyższa obejmuje też swoją górną granicę; dla każdej klasy, od najwyższej w dół: jej dni, ich udział w liczonych dniach [%], dni tej klasy i wszystkich wyższych (wraz z wyższymi) oraz tej klasy i wszystkich niższych (wraz z niższymi), a także jej dni w poszczególnych miesiącach hydrologicznych, od listopada do października; klasa modalna ma najwięcej dni, a przy równych liczebnościach jest nią najniższa z nich (źr. 1)
+> **Definicja:** klasy o równej szerokości w, [k w, (k + 1) w), od wielokrotności w równej najmniejszej wartości lub leżącej poniżej niej do klasy wartości największej, albo `bin_count` klas o równych krokach log10 między najmniejszą wartością dodatnią a największą, których skrajnymi granicami są te wartości i które liczą tylko wartości dodatnie; wartość v należy do klasy, dla której dolna granica <= v < górna granica, przy czym klasa najwyższa obejmuje też swoją górną granicę; dla każdej klasy, od najwyższej w dół: jej dni, ich udział w liczonych dniach [%], dni tej klasy i wszystkich wyższych (wraz z wyższymi) oraz tej klasy i wszystkich niższych (wraz z niższymi), a także jej dni w poszczególnych miesiącach hydrologicznych, od listopada do października; klasa modalna ma najwięcej dni, a przy równych liczebnościach jest nią najniższa z nich (źr. 1)
 >
-> **Konwencja:** dni liczone od klasy najwyższej w dół, przy czym klasa obejmuje dni równe jej dolnej granicy lub większe od niej i mniejsze od granicy następnej (Searcy 1959, rys. 4–5); granice klas o równej szerokości oblicza się w arytmetyce dziesiętnej na najkrótszych zapisach dziesiętnych wartości i szerokości, tak że wartość zapisana na granicy klasy rozpoczyna swoją klasę (0,3 przy szerokości 0,1 należy do [0,3; 0,4); ADR-0048); granicami są liczby zmiennoprzecinkowe najbliższe tym granicom
+> **Konwencja:** dni liczone od klasy najwyższej w dół, przy czym klasa obejmuje dni równe jej dolnej granicy lub większe od niej i mniejsze od granicy następnej (Searcy 1959, rys. 4–5); granice klas o równej szerokości oblicza się w arytmetyce dziesiętnej na najkrótszych zapisach dziesiętnych wartości i szerokości, tak że wartość zapisana na granicy klasy rozpoczyna swoją klasę (0,3 przy szerokości 0,1 należy do [0,3; 0,4)); granicami są liczby zmiennoprzecinkowe najbliższe tym granicom
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -337,7 +337,7 @@ granica 300 dni z p. 8.1 jej nie dotyczy.
 
 <a id="spec-annual_duration_curves"></a>
 
-> **Roczne krzywe sum czasów trwania i ich mediana** · Statystyk, wzór grupy B [`annual_duration_curves`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Roczne krzywe sum czasów trwania i ich mediana** · Statystyk, wzór grupy B [`annual_duration_curves`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** krzywa każdego pełnego roku hydrologicznego w punktach `CURVE_PERCENTS` (specyfikacja `exceedance_values`), liczona z dni tego roku albo, z opcją `month`, z dni wybranego miesiąca kalendarzowego w tym roku; rok jest pełny, gdy każdy jego dzień (365 albo 366 dni, albo dni miesiąca) ma wartość; dla każdego procentu mediana krzywych pełnych lat, `annual_median_values`, i jej przedziały na każdym żądanym poziomie ufności (specyfikacja `duration_curve_annual_median_interval`) (źr. 1)
 >
@@ -399,12 +399,12 @@ rozrzut wartości jednego roku, a nie niepewność mediany, i nie zwężają si�
 >
 > - dwustronny i centralny przy każdym poziomie ufności c: statystyki pozycyjne Q_p(k) i Q_p(N + 1 - k) N wartości rocznych danego procentu, k-ta od każdego końca, z największym k >= 1, którego pokrycie 1 - 2 F(k - 1) wynosi co najmniej c, F to dystrybuanta rozkładu dwumianowego N prób z prawdopodobieństwem 1/2 (lata poniżej prawdziwej mediany): każdy ogon najwyżej (1 - c) / 2 (Helsel i Hirsch 2002, wzory 3.2–3.3)
 > - statystyki pozycyjne, niezależne od rozkładu: pokrycie jest dokładne dla ciągłego rozkładu wartości rocznych; nie jest to wzór (10) Vogela i Fennesseya (1994, s. 497), którego granice, kwantyle alfa/2 i 1 - alfa/2 Q_p,2 n wartości rocznych, obejmują wartość jednego roku, a nie medianę, i nie zwężają się wraz ze wzrostem n
-> - pokrycie porównuje się z c dokładnie, w liczbach całkowitych: poziom równy pokryciu przyjmuje jego parę (c = 0,75 przy N = 3: wartość najmniejsza i największa); Helsel i Hirsch (2002, s. 71) biorą ogon najbliższy (1 - c) / 2, co może zostawić pokrycie poniżej c
+> - pokrycie porównuje się z c dokładnie, w liczbach całkowitych: dla poziomu równego pokryciu pewnej pary bierze się tę parę (c = 0,75 przy N = 3: wartość najmniejsza i największa); Helsel i Hirsch (2002, s. 71) biorą ogon najbliższy (1 - c) / 2, co może zostawić pokrycie poniżej c
 > - poziom, którego nie osiąga nawet k = 1, 1 - 2^(1 - N) < c (mniej niż 6 lat przy c = 0,95, 5 przy 0,90, 3 przy 0,68), nie ma granic: jego wiersze lower i upper są lukami, a duration_curve podaje jego przedział jako niewyznaczony, z komunikatem interval_not_computed (too_few_complete_years)
-> - mediana nieparzystej liczby wartości to wartość środkowa, parzystej — średnia dwóch środkowych, liczona jako suma ich połówek, tak aby wartości bliskie największej liczbie zmiennoprzecinkowej nie powodowały przepełnienia: Q_0.5,2 ze wzoru (3) Vogela i Fennesseya i numpy.median
+> - mediana nieparzystej liczby wartości to wartość środkowa, parzystej — średnia dwóch środkowych, liczona jako suma ich połówek, tak aby wartości bliskie największej liczbie zmiennoprzecinkowej nie powodowały przepełnienia: Q_(0,5; 2) ze wzoru (3) Vogela i Fennesseya i numpy.median
 > - wartości równe: równe wartości roczne zachowują każda swoją rangę; przy wartościach równych pokrycie wynosi co najmniej dwumianowe, bo P(Q < M) <= 1/2 <= P(Q <= M) w medianie M
-> - luki: brak; wartości roczne to krzywe pełnych lat hydrologicznych (Tier B annual_duration_curves), a luka jest odrzucana
-> - wartości w dowolnej jednostce: mediana i granice w tej samej jednostce (m3/s w dokumentach, cm dla stanów wody)
+> - luki: brak; wartości roczne to krzywe pełnych lat hydrologicznych (annual_duration_curves), a luka jest odrzucana
+> - wartości w dowolnej jednostce: mediana i granice w tej samej jednostce (m³/s w dokumentach, cm dla stanów wody)
 > - wszystkie poziomy jednego wywołania z jednego sortowania wartości każdego procentu; wiersze lower i upper następują w podanej kolejności poziomów
 >
 > **Założenia**
@@ -412,14 +412,14 @@ rozrzut wartości jednego roku, a nie niepewność mediany, i nie zwężają si�
 > - N wartości rocznych danego procentu jest niezależnych i ma jednakowy rozkład: lata uznaje się za niezależne, tak jak Vogel i Fennessey (1994, s. 496) traktują n wartości Q_p(i) jako próbę losową; autokorelacja kolejnych lat, np. przy suszach trwających kilka lat, obniżyłaby pokrycie poniżej c
 > - przedział dotyczy medianowej krzywej rocznej, krzywej typowego roku (Vogel i Fennessey 1994, s. 496), a nie krzywej z całego okresu (specyfikacja exceedance_values), która przedziału nie ma
 >
-> **Zgodność z obserwacjami według źródeł:** brak: przedział estymatora; jego pokrycie, symulowane z wartości rocznych o rozkładzie logarytmiczno-normalnym przy 30 i 60 latach, podaje się pod wzorem (CMP-6.11)
+> **Zgodność z obserwacjami według źródeł:** brak: przedział estymatora; jego pokrycie, symulowane z wartości rocznych o rozkładzie logarytmiczno-normalnym przy 30 i 60 latach, podaje się pod wzorem
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Vogel, R.M. and Fennessey, N.M. (1994). Flow-duration curves. I: New interpretation and confidence intervals. Journal of Water Resources Planning and Management 120(4), 485-504 (the authors' copy), pp. 494-497: 'Annual Interpretation of Flow-Duration Curves', the FDC of each of the n years from its own daily flows by Q_p,2 and, per exceedance probability, the median of the n annual values, the median annual FDC (p. 494), the distribution of daily flow in a typical year (p. 496); 'Confidence Intervals for Quantiles of Flow-Duration Curves', the n values Q_p(i) treated as a random sample (p. 496) and their interval, eqs. (10a)-(10b) (p. 497) <https://sites.tufts.edu/richardvogel/files/2019/04/flowDuration1.pdf>
 > 2. Helsel, D.R. and Hirsch, R.M. (2002). Statistical Methods in Water Resources. Techniques of Water-Resources Investigations of the U.S. Geological Survey, book 4, chapter A3 (superseded by Techniques and Methods 4-A3, 2020), sect. 3.3.1, pp. 70-72, eqs. 3.2-3.3: the nonparametric interval of the median between the R_l-th observations from each end, R_l = x' + 1 and R_u = n - x', x' the critical value of the binomial distribution with p = 0.5 at alpha/2 (table B5); example 2, 25 arsenic concentrations: 4.8 <= C_0.5 <= 110 at alpha = 0.044 <https://pubs.usgs.gov/twri/twri4a3/twri4a3.pdf>
 > 3. IMGW-PIB, public hydrological data: the half-yearly characteristic flows (polr_Q) of station 150160180 Kłodzko on the Nysa Kłodzka, hydrological years 1971-2015 (1997 absent), the lowest flow NNQ 1.24 m3/s (2015) and the highest WWQ 522 m3/s (2006), between which its daily mean flows lie <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
-> 4. Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator, two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68 <https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md>
+> 4. Nogat (2026). Decisions of the ecosystem: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator, two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68 <https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md>
 >
 > Funkcja `statystyk.duration.annual_median_interval`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -471,11 +471,11 @@ Ciągi dni poniżej progu i ich łączenie wyznacza Statystyk, a Hydrolog układ
 
 <a id="spec-threshold_runs"></a>
 
-> **Ciągi dni poza progiem i ich łączenie** · Statystyk, wzór grupy B [`threshold_runs`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Ciągi dni poza progiem i ich łączenie** · Statystyk, wzór grupy B [`threshold_runs`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** ciągi kolejnych dni oznaczonych jako leżące poza progiem; dwa ciągi rozdzielone mniej niż `max_gap_days` dniami (bez wartości lub nieleżącymi poza progiem) łączy się w jeden, razem z dniami między nimi; ciągi krótsze niż `min_duration_days`, liczone z dołączonymi dniami, są odrzucane; każdy ciąg to pozycje jego pierwszego i ostatniego dnia, włącznie, w porządku czasowym (źr. 1)
 >
-> **Konwencja:** łączenie metodą czasu między zdarzeniami (inter-event time): ciągi łączy się, gdy przerwa jest krótsza niż t_min = `max_gap_days` dni (WMO-No. 1029, s. 72; `pool_it` z pakietu lfstat, 'inter-event time is less than tmin'), podczas gdy Fleig i in. (2006) piszą tau_i <= t_c we wzorze, wbrew „mniej niż” w tekście; `max_gap_days` 4 łączy przerwy od 1 do 3 dni, tak jak program NIŻÓWKA łączy niżówki przedzielone 3 dniami (Tokarczyk 2010, s. 34), a Tomaszewski (2012, s. 68–69) przerwy co najwyżej 3-dniowe; czas trwania połączonego ciągu obejmuje przerwę, jak pełny czas trwania suszy u Fleiga i in. (2006, wzór 1) i duration w lfstat, natomiast WMO-No. 1029 (wzór 8.1(a)), NIŻÓWKA (Tokarczyk 2010, s. 34) i Tomaszewski (2012, rys. 14) sumują czasy trwania ciągów bez przerwy (rzeczywisty czas trwania, `days_beyond` w `threshold_events`); minimalny czas trwania stosuje się do pełnego czasu trwania po połączeniu (Fleig i in. stosują d_min do rzeczywistego); 0 nie łączy niczego
+> **Konwencja:** łączenie metodą czasu między zdarzeniami (inter-event time): ciągi łączy się, gdy przerwa jest krótsza niż t_min = `max_gap_days` dni (WMO-No. 1029, s. 72; `pool_it` z pakietu lfstat, „czas między zdarzeniami jest krótszy niż tmin”), podczas gdy Fleig i in. (2006) piszą tau_i <= t_c we wzorze, wbrew „mniej niż” w tekście; `max_gap_days` 4 łączy przerwy od 1 do 3 dni, tak jak program NIŻÓWKA łączy niżówki przedzielone 3 dniami (Tokarczyk 2010, s. 34), a Tomaszewski (2012, s. 68–69) przerwy co najwyżej 3-dniowe; czas trwania połączonego ciągu obejmuje przerwę, jak pełny czas trwania suszy u Fleiga i in. (2006, wzór 1) i `duration` w lfstat, natomiast WMO-No. 1029 (wzór 8.1(a)), NIŻÓWKA (Tokarczyk 2010, s. 34) i Tomaszewski (2012, rys. 14) sumują czasy trwania ciągów bez przerwy (rzeczywisty czas trwania, `days_beyond` w `threshold_events`); minimalny czas trwania stosuje się do pełnego czasu trwania po połączeniu (Fleig i in. stosują d_min do rzeczywistego); 0 nie łączy niczego
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -489,11 +489,11 @@ Ciągi dni poniżej progu i ich łączenie wyznacza Statystyk, a Hydrolog układ
 
 <a id="spec-low_flow_sequences"></a>
 
-> **Niżówki wyznaczane metodą progową** · Hydrolog, wzór grupy B [`low_flow_sequences`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Niżówki wyznaczane metodą progową** · Hydrolog, wzór grupy B [`low_flow_sequences`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** przepływy umieszczone w kalendarzu ich dat; ciągi dni z wartością poniżej progu T, Q < T (`threshold_runs`, domyślnie `min_duration_days` 5 i `max_gap_days` 4); dla każdej niżówki: czas trwania w dniach kalendarzowych (łącznie z dniami przerw), minimum i średnia z jej dni z wartością, niedobór (deficyt) sum(max(T - Q, 0)) po jej dniach z wartością w jednostce szeregu pomnożonej przez dobę, jej dni bez wartości oraz to, czy dzień przed nią (po niej) nie ma wartości; suma niedoborów, najdłuższy czas trwania i liczba niżówek (źr. 1)
 >
-> **Konwencja:** poniżej oznacza Q < T, jak podają WMO-No. 1029 (s. 71) i słownik IMGW-PIB (hasło 29, „niższe od”), a nie Q <= T według Yevjevicha u Tokarczyka (2010, s. 33) ani według lfstat; niedobór połączonej niżówki jest sumą niedoborów jej ciągów, bez odejmowania nadwyżki dni między nimi (Fleig i in. 2006, wzór 2; WMO-No. 1029, wzór 8.1(b); vbt w lfstat, podczas gdy volume w lfstat ją odejmuje); dzień bez wartości nie dodaje niedoboru i jest dniem przerwy; wartości domyślne to minimum 5 dni programu NIŻÓWKA i łączenie przez 3 dni (Tokarczyk 2010, s. 34); dowolny skończony próg, a więc także stan wody poniżej zera wodowskazu
+> **Konwencja:** poniżej oznacza Q < T, jak podają WMO-No. 1029 (s. 71) i słownik IMGW-PIB (hasło 29, „niższe od”), a nie Q <= T według Yevjevicha u Tokarczyka (2010, s. 33) ani według lfstat; niedobór połączonej niżówki jest sumą niedoborów jej ciągów, bez odejmowania nadwyżki dni między nimi (Fleig i in. 2006, wzór 2; WMO-No. 1029, wzór 8.1(b); `vbt` w pakiecie lfstat, podczas gdy `volume` tego pakietu ją odejmuje); dzień bez wartości nie dodaje niedoboru i jest dniem przerwy; wartości domyślne to minimum 5 dni programu NIŻÓWKA i łączenie niżówek przedzielonych 3 dniami (Tokarczyk 2010, s. 34); dowolny skończony próg, a więc także stan wody poniżej zera wodowskazu
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -507,9 +507,9 @@ Ciągi dni poniżej progu i ich łączenie wyznacza Statystyk, a Hydrolog układ
 
 <a id="spec-low_flow_deficit_volumes"></a>
 
-> **Objętość niedoboru odpływu w niżówkach** · Hydrolog, wzór grupy B [`low_flow_deficit_volumes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Objętość niedoboru odpływu w niżówkach** · Hydrolog, wzór grupy B [`low_flow_deficit_volumes`](../FORMULAS.md#tier-b)
 >
-> **Definicja:** niedobór szeregu przepływów w m³/s wyrażony jako objętość, `deficit_volume_m3` = deficit x 86 400 s/d [m³], dla każdej niżówki, każdego roku hydrologicznego i całego okresu; None dla stanów wody (parametr H); niżówka liczy się w roku hydrologicznym swojego pierwszego dnia, z całym czasem trwania i niedoborem (źr. 1)
+> **Definicja:** niedobór szeregu przepływów w m³/s wyrażony jako objętość, `deficit_volume_m3` = deficit x 86 400 s/d [m³], dla każdej niżówki, każdego roku hydrologicznego i całego okresu; dla stanów wody (parametr H) objętości się nie podaje; niżówka liczy się w roku hydrologicznym swojego pierwszego dnia, z całym czasem trwania i niedoborem (źr. 1)
 >
 > **Konwencja:** doba trwająca 86 400 s (jednostka spoza SI akceptowana do użytku z SI, BIPM 2019, tab. 8, z tabeli jednostek `nogat_formulas`): dobowe niedobory [m³/s] pomnożone przez dni dają m³, objętość niedoboru według WMO-No. 1029 (§ 8.3 (c)(iii), „suma dobowych przepływów niedoboru pomnożona przez czas trwania w dniach”); Tokarczyk (2010, s. 34, wzór 1) sumuje (Q0 - Q_t) Δt, gdzie Δt to doba
 >
@@ -623,7 +623,7 @@ więc od najmniejszego:
 >
 > - prawdopodobieństwo nieprzewyższenia i-tej od najmniejszej wartości, ranga 1 to wartość najmniejsza (WMO-No. 1029, wzór 7.3 i § 7.8, krok I); okres powtarzalności T = 1 / F przepływu niskiego, od którego niższy przepływ występuje raz na T lat (WMO-No. 1029, wzór 7.14), jak dla kwantyli `fisher_tippett_minima`
 > - postać ogólna (i - a) / (n + 1 - 2a) z WMO-No. 1029, wzór 7.3, z wartościami a z WMO-No. 168, § 5.6.1; bez wzoru Gringortena
-> - wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s
+> - wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, gdzie kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s
 > - próba w dowolnej jednostce: pozycje zależą tylko od rang
 >
 > **Zgodność z obserwacjami według źródeł:** brak: oszacowanie prawdopodobieństwa każdej wartości uporządkowanej próby
@@ -850,7 +850,7 @@ i opublikowali kod i arkusz z przykładem; Hydrolog odtwarza ich wyniki.
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | n > 30 | `longer_than_reflection` | odmowa obliczeń: wzór jest nieokreślony | (źr. 8) |
-> | passes nieparzyste i passes >= 3 | `odd_passes` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
+> | liczba przejść filtru `passes` nieparzysta i nie mniejsza niż 3 | `odd_passes` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
 >
 > **Stałe**
 >
@@ -860,13 +860,13 @@ i opublikowali kod i arkusz z przykładem; Hydrolog odtwarza ich wyniki.
 >
 > **Konwencje**
 >
-> - standard w postaci, w jakiej Ladson i in. opracowali go w swoim arkuszu, tab. 4 i BFI.R: przepływ szybki jest zachowywany bez obcinania, także ujemny, jako stan następnego dnia (tab. 4, przypisy d–f), a nie ustawiany na 0, jak wynikałoby z drukowanego wzoru 1 („q_f = 0 otherwise”) i wzoru 7 Murphy'ego i in. (2009) („subject to q_f(i) >= 0”)
+> - standard w postaci, w jakiej Ladson i in. opracowali go w swoim arkuszu, tab. 4 i BFI.R: przepływ szybki jest zachowywany bez obcinania, także ujemny, jako stan następnego dnia (tab. 4, przypisy d–f), a nie ustawiany na 0, jak wynikałoby z drukowanego wzoru 1 („w pozostałych przypadkach q_f = 0”) i wzoru 7 Murphy'ego i in. (2009) („pod warunkiem q_f(i) >= 0”)
 > - 30 wartości odbitych lustrzanie na każdym końcu bez powtarzania wartości końcowej: Q_31, ..., Q_2 przed szeregiem i Q_(n-1), ..., Q_(n-30) po nim (rozdz. 2.1)
 > - przepływ szybki każdego przejścia zaczyna się od pierwszej wartości jego danych wejściowych: Q_31 w pierwszym przejściu, ostatniej wartości przepływu podstawowego z poprzedniego przejścia w przejściu wstecz i pierwszej w przejściu naprzód (rozdz. 2.2)
 > - nieparzysta liczba przejść, na przemian naprzód i wstecz, tak aby ostatnie biegło naprzód (rozdz. 2.3: trzy dla danych dobowych, dziewięć dla godzinowych)
 > - przepływ podstawowy poniżej 0 jest po ostatnim przejściu zastępowany przez 0, a wartości odbite są odrzucane (BFI.R, BFI.calc)
-> - szereg w dowolnej jednostce, przepływ podstawowy w tej samej (rozdz. 2: „In general the units of flow are not important”)
-> - dane dobowe bez luk: luka jest odrzucana; `baseflow_separation` filtruje osobno każdy odcinek bez luk szeregu z lukami (Tier B `baseflow_spans`)
+> - szereg w dowolnej jednostce, przepływ podstawowy w tej samej (rozdz. 2: „na ogół jednostki przepływu nie mają znaczenia”)
+> - dane dobowe bez luk: luka jest odrzucana; `baseflow_separation` filtruje osobno każdy odcinek bez luk szeregu z lukami (`baseflow_spans`)
 >
 > **Założenia**
 >
@@ -899,13 +899,13 @@ lepszą zgodność z metodami znacznikowymi. Zakres sprawdzonych wartości podaj
 daje uwagę. Wynik zawsze trzeba podawać z $\alpha$ i porównywać tylko indeksy liczone tym samym filtrem.
 
 Szereg z lukami filtruje się odcinkami bez luk, a wskaźnik roczny tylko dla roku z dostatecznie wieloma
-dniami; obie reguły są własnymi regułami Hydrologa ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)), bez źródła publikowanego:
+dniami; obie reguły są własnymi regułami Hydrologa, bez źródła publikowanego:
 
 <!-- spec:baseflow_spans -->
 
 <a id="spec-baseflow_spans"></a>
 
-> **Przepływ podstawowy szeregu dobowego z lukami, filtrowany odcinkami** · Hydrolog, wzór grupy B [`baseflow_spans`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Przepływ podstawowy szeregu dobowego z lukami, filtrowany odcinkami** · Hydrolog, wzór grupy B [`baseflow_spans`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** szereg dobowy umieszcza się w kalendarzu kolejnych dni (brakująca data to dzień bez wartości); każdy odcinek bez luk o długości co najmniej 60 dni jest filtrowany osobno (specyfikacja `lyne_hollick`), z odbiciem na obu jego końcach; dzień krótszego odcinka nie ma przepływu podstawowego; `series_baseflow` to przepływ podstawowy każdego dnia roku `series_year`, domyślnie ostatniego pełnego roku hydrologicznego (źr. 1)
 >
@@ -920,7 +920,7 @@ dniami; obie reguły są własnymi regułami Hydrologa ([ADR-0031](../decisions/
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 2.4, p. 9: 'Flow data should be divided into segments of non-missing values ... data should be reflected at each end of each segment' <https://tonyladson.wordpress.com/2013/10/01/a-standard-approach-to-baseflow-separation-using-the-lyne-and-hollick-filter/>
-> 2. Hydrolog's own rules, ADR-0031: Regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4) <docs/decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md>
+> 2. Hydrolog's own rules (2026): regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4) <docs/decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md>
 >
 > Funkcja `hydrolog.statistics.baseflow.baseflow_separation`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -933,7 +933,7 @@ do objętości całego przepływu w okresie albo w roku (WMO 2008, § 5.2):
 
 <a id="spec-baseflow_index"></a>
 
-> **Wskaźnik odpływu podziemnego BFI: objętość przepływu podstawowego do objętości przepływu** · Hydrolog, specyfikacja [`baseflow_index`](../FORMULAS.md#baseflow_index) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Wskaźnik przepływu podstawowego BFI: objętość przepływu podstawowego do objętości przepływu** · Hydrolog, specyfikacja [`baseflow_index`](../FORMULAS.md#baseflow_index) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{BFI} = \frac{\sum_t b_t}{\sum_t Q_t}
@@ -957,7 +957,7 @@ do objętości całego przepływu w okresie albo w roku (WMO 2008, § 5.2):
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | b_t <= Q_t w każdym dniu z obiema wartościami | `baseflow_not_above_flow` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 5) |
-> | len(b) = len(Q) | `same_days` | odmowa obliczeń: wzór jest nieokreślony | (źr. 6) |
+> | szeregi b i Q mają tyle samo dni (`len(b) = len(Q)`) | `same_days` | odmowa obliczeń: wzór jest nieokreślony | (źr. 6) |
 > | sum(Q_t) > 0 | `positive_flow_volume` | odmowa obliczeń: wzór jest nieokreślony | (źr. 7) |
 >
 > **Konwencje**
@@ -986,9 +986,9 @@ do objętości całego przepływu w okresie albo w roku (WMO 2008, § 5.2):
 
 <a id="spec-baseflow_index_by_year"></a>
 
-> **Wskaźnik odpływu podziemnego BFI okresu i poszczególnych lat hydrologicznych** · Hydrolog, wzór grupy B [`baseflow_index_by_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Wskaźnik przepływu podstawowego BFI okresu i poszczególnych lat hydrologicznych** · Hydrolog, wzór grupy B [`baseflow_index_by_year`](../FORMULAS.md#tier-b)
 >
-> **Definicja:** wskaźnik odpływu podziemnego okresu i każdego roku hydrologicznego (1 listopada – 31 października, nazywanego od roku jego końca) jest wskaźnikiem (specyfikacja `baseflow_index`) ich dni z przepływem podstawowym; rok potrzebuje 300 takich dni, aby mieć własny wskaźnik, a rok bez przepływu w tych dniach go nie ma (null); okres bez przepływu w tych dniach jest odrzucany (źr. 1)
+> **Definicja:** wskaźnik przepływu podstawowego okresu i każdego roku hydrologicznego (1 listopada – 31 października, nazywanego od roku jego końca) jest wskaźnikiem (specyfikacja `baseflow_index`) ich dni z przepływem podstawowym; rok potrzebuje 300 takich dni, aby mieć własny wskaźnik, a rok bez przepływu w tych dniach go nie ma (null); okres bez przepływu w tych dniach jest odrzucany (źr. 1)
 >
 > **Konwencja:** iloraz objętości z dni z przepływem podstawowym (Ladson i in., rozdz. 2.4; WMO-No. 1029, rozdz. 5.2), a nie średnia wskaźników odcinków ważona ich długościami z BFI.R; 300 dni w roku to własna reguła Hydrologa
 >
@@ -1001,7 +1001,7 @@ do objętości całego przepływu w okresie albo w roku (WMO 2008, § 5.2):
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 5.2, p. 44: 'Annual BFI values can be determined by summing up the base-flow and total-flow volume separately for each year' <https://library.wmo.int/idurl/4/32176>
-> 2. Hydrolog's own rules, ADR-0031: Regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4) <docs/decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md>
+> 2. Hydrolog's own rules (2026): regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4) <docs/decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md>
 >
 > Funkcja `hydrolog.statistics.baseflow.baseflow_separation`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1097,7 +1097,7 @@ przepływ maleje o połowę.
 
 <a id="spec-recession_without_segment"></a>
 
-> **Stała recesji szeregu bez odcinka recesji** · Hydrolog, wzór grupy B [`recession_without_segment`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Stała recesji szeregu bez odcinka recesji** · Hydrolog, wzór grupy B [`recession_without_segment`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** stała recesji szeregu (specyfikacja `recession_constant`), z k i czasem połowicznego spadku równymi null i bez odcinków, gdy szereg nie ma żadnego odcinka recesji (źr. 1)
 >
@@ -1114,10 +1114,10 @@ przepływ maleje o połowę.
 Hydrolog szacuje $k$ własną metodą: medianą stosunków dobowych ze wszystkich odcinków nieprzerwanego
 spadku przepływu, od pierwszego dnia po kulminacji, bez progu. WMO (2008) zaleca analizę recesji
 przepływu podstawowego: odcinki poniżej $Q_{70\%}$, zaczynające się kilka dni po kulminacji, stałej
-długości, z krzywą główną recesji (ang. *master recession curve*). Odcinki Hydrologu obejmują więc także
+długości, z krzywą główną recesji (ang. *master recession curve*). Odcinki Hydrologa obejmują więc także
 opadanie przepływu szybkiego zaraz po wezbraniu, a jego $k$ opisuje recesję przepływu całkowitego i jest
 mniejsze (recesja szybsza) niż stała recesji przepływu podstawowego według WMO; porównanie na przykładzie
-WMO podaje ramka. Wartości $k$ z Hydrologu i z metody WMO nie są zamienne.
+WMO podaje ramka. Wartości $k$ z Hydrologa i z metody WMO nie są zamienne.
 
 ### Przykład 8.7: recesja Vidnavki w Vidnavie, 1991–2020
 
@@ -1178,10 +1178,10 @@ podziemnych lub jezior (Sawicz i in. 2011).
 > **Konwencje**
 >
 > - Q(p) to krzywa sum czasów trwania Statystyka (specyfikacja exceedance_values): wartość osiągana lub przekraczana w p % dni z wartością, pozycje Weibulla m / (n + 1) i interpolacja liniowa; Sawicz i in. (2011) odczytują przepływy przekraczane w 33 i 66 % dni, czyli wartości domyślne
-> - Addor i in. (2017) oraz kody CAMELS-DE i CAMELS-PL biorą kwantyle nieprzekroczenia 0,33 i 0,66, czyli przepływy przekraczane w 67 i 34 % dni („slightly different”, jak zaznacza kod CAMELS-US): from_percent 34 i to_percent 67 dają ich nachylenie
+> - Addor i in. (2017) oraz kody CAMELS-DE i CAMELS-PL biorą kwantyle nieprzekroczenia 0,33 i 0,66, czyli przepływy przekraczane w 67 i 34 % dni („nieco inne”, jak zaznacza kod CAMELS-US): `from_percent` 34 i `to_percent` 67 dają ich nachylenie
 > - zera są wartościami krzywej, jak u Sawicza i in. i w kodzie CAMELS-US: krzywa równa 0 w p_2 jest odrzucana (warunek flow_at_both_points); kody CAMELS-DE i CAMELS-PL najpierw pomijają dni bez przepływu, co wywołujący uzyskuje, podając tylko przepływy większe od 0
 > - krzywa jest liczona na wartościach podzielonych przez potęgę dwójki, która sprowadza największą do [1/2, 1), a ln Q(p_1) - ln Q(p_2) z ich mantys i wykładników: nachylenie nie zależy od jednostki szeregu i nie powoduje przepełnienia
-> - Q(p_2) jest ograniczane do co najwyżej Q(p_1): zaokrąglenie interpolacji mogłoby inaczej dać wartość o jednostkę ostatniego miejsca większą od wyższej
+> - Q(p_2) jest ograniczane do co najwyżej Q(p_1): inaczej zaokrąglenie interpolacji mogłoby dać wartość większą od tamtej o jednostkę ostatniej cyfry
 > - dzień bez wartości (NaN) jest pomijany, n liczy dni z wartością
 >
 > **Założenia**
@@ -1229,8 +1229,8 @@ liczbą dni na rok (jednostka d/rok), a nie udziałem:
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $F_h$ | `days_per_year` | Liczba dni poza progiem na rok dni z wartością | d/rok | [0; 365,25] |
-> | $D_h$ | `mean_duration_days` | Średnia długość ciągów takich dni, 0 bez żadnego | d | [0; ∞) |
+> | $F_h$ | `days_per_year` | Liczba dni poza progiem w przeliczeniu na rok złożony z dni z wartością | d/rok | [0; 365,25] |
+> | $D_h$ | `mean_duration_days` | Średnia długość ciągów takich dni; 0, gdy nie ma żadnego | d | [0; ∞) |
 >
 > **Warunki**
 >
@@ -1249,7 +1249,7 @@ liczbą dni na rok (jednostka d/rok), a nie udziałem:
 >
 > - dzień przepływu wysokiego ma przepływ ściśle większy od 9-krotności mediany dni z wartością (Addor i in. 2017, tab. 3; Westerberg i McMillan 2015, tab. 2); mediana parzystej liczby wartości to średnia dwóch środkowych
 > - gdy mediana wynosi 0, każdy dzień z przepływem jest dniem przepływu wysokiego (zaznacza to kod CAMELS-US)
-> - częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (sum(hf) / sum(avail_data) * 365.25); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości
+> - częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (`sum(hf) / sum(avail_data) * 365.25`, a dla przepływów niskich z `lf`); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości
 > - zdarzenie to ciąg kolejnych dni poza progiem, a dzień bez wartości go kończy, jak w kodzie CAMELS-DE; kod Addora i in. pomija takie dni i łączy ciągi po obu ich stronach
 > - średni czas trwania to liczba dni poza progiem przez liczbę zdarzeń; szereg bez takiego dnia ma częstość 0 i czas trwania 0, tak jak w kodach CAMELS-US, CAMELS-DE i CAMELS-PL
 > - porównania wykonuje się na wartościach podzielonych przez potęgę dwójki, która sprowadza największą do [1/2, 1): te same liczby dla szeregu w dowolnej jednostce
@@ -1295,8 +1295,8 @@ liczbą dni na rok (jednostka d/rok), a nie udziałem:
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $F_l$ | `days_per_year` | Liczba dni poza progiem na rok dni z wartością | d/rok | [0; 365,25] |
-> | $D_l$ | `mean_duration_days` | Średnia długość ciągów takich dni, 0 bez żadnego | d | [0; ∞) |
+> | $F_l$ | `days_per_year` | Liczba dni poza progiem w przeliczeniu na rok złożony z dni z wartością | d/rok | [0; 365,25] |
+> | $D_l$ | `mean_duration_days` | Średnia długość ciągów takich dni; 0, gdy nie ma żadnego | d | [0; ∞) |
 >
 > **Warunki**
 >
@@ -1313,9 +1313,9 @@ liczbą dni na rok (jednostka d/rok), a nie udziałem:
 >
 > **Konwencje**
 >
-> - dzień przepływu niskiego ma przepływ ściśle mniejszy od 0,2 średniej dni z wartością (Addor i in. 2017, tab. 3, oraz kody CAMELS-DE i CAMELS-PL; Westerberg i McMillan 2015, tab. 2: „lower than”); kod CAMELS-US przyjmuje <=
+> - dzień przepływu niskiego ma przepływ ściśle mniejszy od 0,2 średniej dni z wartością (Addor i in. 2017, tab. 3, oraz kody CAMELS-DE i CAMELS-PL; Westerberg i McMillan 2015, tab. 2: „mniejszy niż”); kod CAMELS-US przyjmuje <=
 > - średnia to suma dni z wartością, zaokrąglona dokładnie raz (math.fsum), przez ich liczbę
-> - częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (sum(hf) / sum(avail_data) * 365.25); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości
+> - częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (`sum(hf) / sum(avail_data) * 365.25`, a dla przepływów niskich z `lf`); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości
 > - zdarzenie to ciąg kolejnych dni poza progiem, a dzień bez wartości go kończy, jak w kodzie CAMELS-DE; kod Addora i in. pomija takie dni i łączy ciągi po obu ich stronach
 > - średni czas trwania to liczba dni poza progiem przez liczbę zdarzeń; szereg bez takiego dnia ma częstość 0 i czas trwania 0, tak jak w kodach CAMELS-US, CAMELS-DE i CAMELS-PL
 > - porównania wykonuje się na wartościach podzielonych przez potęgę dwójki, która sprowadza największą do [1/2, 1): te same liczby dla szeregu w dowolnej jednostce
@@ -1425,7 +1425,7 @@ a sygnaturą zapisu jest średnia dat jego lat:
 > **Konwencje**
 >
 > - wartości to kolejne dni jednego roku, dzień 1 jest jego pierwszym: rok hydrologiczny IMGW-PIB od 1 listopada (CAMELS-PL), rok CAMELS-US od 1 października; średnia data połowy odpływu zapisu to średnia dat jego lat
-> - datą jest pierwszy dzień, w którym przepływ zsumowany od początku roku przekracza połowę sumy roku (ściśle, jak w kodach CAMELS-US i CAMELS-DE; tab. 3 Addora i in. mówi „reaches”)
+> - datą jest pierwszy dzień, w którym przepływ zsumowany od początku roku przekracza połowę sumy roku (ściśle, jak w kodach CAMELS-US i CAMELS-DE; tab. 3 Addora i in. mówi „osiąga”)
 > - dzień bez wartości (NaN) nie dodaje nic do żadnej z sum, więc nigdy nie jest datą (kod CAMELS-US go pomija i zachowuje numery dni)
 > - sumy są dokładne dla podanych wartości dwójkowych, całkowitych wielokrotności ich najmniejszej potęgi dwójki: o dacie nie decyduje żadne zaokrąglenie, a suma równa połowie sumy roku (remis) nie jest jej przekroczeniem; wartości równe w drukowanych cyfrach dziesiętnych mogą dawać remis w zapisie dziesiętnym, a w dwójkowym nie
 >
@@ -1464,13 +1464,13 @@ w drukowanych cyfrach dziesiętnych.
 
 Sygnatury trzynastu wodowskazów, od 6 do 193 728 km² (od Kamiennej w Jakuszycach po Wisłę w Tczewie,
 w tym cztery z dniami bez przepływu), są przypadkami referencyjnymi wzorów Hydrologa
-(`tests/fixtures/formulas/camels-pl-cases.json`, [ADR-0073](../decisions/0073-the-signatures-of-camels-pl-as-reference-cases.md)). Każdy przypadek podaje próbę, na której
+(`tests/fixtures/formulas/camels-pl-cases.json`). Każdy przypadek podaje próbę, na której
 CAMELS-PL liczył sygnaturę, i każdy krok, w którym jego obliczenie różni się od obliczenia Hydrologa:
 $Q_5$ i $Q_{95}$ to u CAMELS-PL najbliższa statystyka pozycyjna, a u Hydrologa interpolacja w pozycji
 Weibulla, nachylenie CAMELS-PL ma punkty 34 i 67 % (kwantyle nieprzekroczenia 0,33 i 0,66), a częstość
 Hydrologa przelicza się na mianownik CAMELS-PL. Wszystkie sygnatury poza BFI zgadzają się w tolerancji,
 którą przypadek uzasadnia. Przypadki wskazują wydanie zbioru: rekord Zenodo 23275336, wersję 2.1.0,
-DOI i skrót SHA-256 każdego czytanego pliku (Nogat CMP-6.10); nowsze wydanie zmienia je tylko świadomą
+DOI i skrót SHA-256 każdego czytanego pliku; nowsze wydanie zmienia je tylko świadomą
 zmianą testów, bo wydanie może poprawiać wartości poprzedniego.
 
 **BFI się nie zgadza, i to z powodu definicji, a nie arytmetyki.** CAMELS-PL filtruje szereg filtrem
@@ -1499,7 +1499,7 @@ wartości CAMELS-PL na wszystkich 869 wodowskazach nawet o 0,19:
 | Gozdowice (Odra) | 0,85 | 0,8520 | 0,8359 |
 | Tczew (Wisła) | 0,78 | 0,7847 | 0,7919 |
 
-Przypadki BFI są więc zapisane jako rozbieżność (Nogat CMP-5.2) z jej przyczyną, sprawdzoną drugim
+Przypadki BFI są więc zapisane jako rozbieżność z jej przyczyną, sprawdzoną drugim
 źródłem, a nie ukryte. Zgodnie z podrozdziałem 8.5 porównuje się tylko BFI liczone tym samym filtrem:
 BFI z CAMELS-PL i z Hydrologa nie są zamienne.
 

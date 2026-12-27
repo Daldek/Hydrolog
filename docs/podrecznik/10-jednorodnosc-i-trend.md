@@ -28,8 +28,7 @@ statystykę testową, a z jej rozkładu przy prawdziwej $H_0$ – poziom krytycz
   KZGW (2017). Hipotezę odrzuca się, gdy $p < \alpha$.
 - **Brak podstaw do odrzucenia $H_0$ nie dowodzi, że $H_0$ jest prawdziwa.** Test może nie wykryć istniejącej zmiany
   (błąd drugiego rodzaju), zwłaszcza w krótkim szeregu albo przy małej zmianie: moc testu (*power*) rośnie z liczbą
-  lat. Słowo „jednorodny” w wyniku Statystyka (`homogeneous: true`) znaczy tylko, że test nie wykrył różnicy
-  ([ADR-0022](../decisions/0022-homogeneity-tests.md)).
+  lat. Słowo „jednorodny” w wyniku Statystyka (`homogeneous: true`) znaczy tylko, że test nie wykrył różnicy.
 - **$p$ nie mówi, jak duża jest zmiana.** Przy długim szeregu nawet mała, praktycznie bez znaczenia zmiana daje małe
   $p$. Dlatego obok testu Manna–Kendalla Statystyk podaje nachylenie Sena z przedziałem ufności.
 - **Raportuj liczbę wartości, hipotezy, $\alpha$ i samo $p$**, a nie tylko „$p < 0{,}05$”, żeby czytelnik mógł ocenić
@@ -72,7 +71,7 @@ wartości jest współczynnik autokorelacji pierwszego rzędu (*lag-one serial c
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | n >= 3: granica wymaga sqrt(n - 2) powyżej 0 | `enough_values` | odmowa obliczeń: wzór jest nieokreślony | (źr. 2) |
-> | min(x) < max(x): przez wariancję dzieli się współczynnik | `values_not_all_equal` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | min(x) < max(x): współczynnik powstaje z dzielenia przez wariancję, a ta przy równych wartościach jest zerowa | `values_not_all_equal` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Stałe**
 >
@@ -109,7 +108,7 @@ Trend albo skok sam podnosi ten współczynnik, dlatego Statystyk najpierw odejm
 
 <a id="spec-independence_check"></a>
 
-> **Sprawdzenie niezależności wartości szeregu** · Statystyk, wzór grupy B [`independence_check`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Sprawdzenie niezależności wartości szeregu** · Statystyk, wzór grupy B [`independence_check`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** `lag_one_correlation` szeregu po odjęciu zmiany, którą wskazał test, podawany tylko wtedy, gdy przekracza swoją górną granicę: w `series trend` po odjęciu prostej Sena, w `series homogeneity` po odjęciu średniej każdej z części szeregu przed punktem zmiany Pettitta i po nim (źr. 1)
 >
@@ -220,19 +219,18 @@ obliczenia, decyzję (`trend_detected`, `trend_direction`) i nachylenie Sena (p.
 
 **Konwencje Statystyka.** Wartości równe (*ties*) to wartości dokładnie równe; szereg policzony w arytmetyce
 zmiennoprzecinkowej trzeba najpierw zaokrąglić do dokładności pomiaru, bo 4,7 i 4,6999999 nie są dla testu równe (sumy
-opadu Meteorolog zaokrągla sam, p. 11.1; [ADR-0033](../decisions/0033-review-of-the-station-analyses.md)). Wariancja
+opadu Meteorolog zaokrągla sam, p. 11.1). Wariancja
 $S$ jest pomniejszona o poprawkę na grupy wartości równych, jak u Gilberta (1987) i w pakiecie R `trend`; metodyka
 KZGW (2017, s. 11) tej poprawki nie stosuje. Dla krótkiego szeregu (mniej niż $n_0$ wartości) $p$ pochodzi z
 dokładnego rozkładu $S$ – wszystkich uporządkowań wartości, jednakowo prawdopodobnych przy braku trendu – a od $n_0$
-wartości z przybliżenia normalnego z poprawką na ciągłość (Gilbert 1987, rozdz. 16.4;
-[ADR-0049](../decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md)). Pole
+wartości z przybliżenia normalnego z poprawką na ciągłość (Gilbert 1987, rozdz. 16.4). Pole
 `p_value_method` mówi, którą drogę wybrano (`exact` albo `normal`). Decyzję i kierunek trendu opisuje ramka:
 
 <!-- spec:trend_decision -->
 
 <a id="spec-trend_decision"></a>
 
-> **Decyzja o istnieniu i kierunku trendu w teście Manna–Kendalla** · Statystyk, wzór grupy B [`trend_decision`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Decyzja o istnieniu i kierunku trendu w teście Manna–Kendalla** · Statystyk, wzór grupy B [`trend_decision`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** `trend_detected` to p < alpha; `trend_direction` to `increasing` dla S > 0 i `decreasing` dla S < 0, gdy wykryto trend, w przeciwnym razie `none`; przedział Sena jest podawany od dziesięciu wartości, a poniżej nich lub gdy ranga wypada poza zakres nachyleń — null (źr. 1)
 >
@@ -254,7 +252,7 @@ na rok, a bez nich na krok szeregu:
 
 <a id="spec-trend_times"></a>
 
-> **Czasy wartości w teście Manna–Kendalla i nachyleniu Sena** · Statystyk, wzór grupy B [`trend_times`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Czasy wartości w teście Manna–Kendalla i nachyleniu Sena** · Statystyk, wzór grupy B [`trend_times`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** czasy wartości: ich lata (`years`, `year_column`) albo, bez nich, kroki 0, 1, 2 … szeregu; brakująca wartość jest pomijana, ale zachowuje swój krok (źr. 1)
 >
@@ -300,7 +298,7 @@ regresji liniowej. Wyraz wolny prostej to wyraz Conovera (Conover 1980), czyli w
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 5) |
+> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 5) |
 > | $t_i$ | `times` (ciąg) | Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów | a | (−∞; ∞) | nie podano w źródłach | [1965; 2005] (źr. 6) |
 >
 > **Wyniki**
@@ -325,7 +323,7 @@ regresji liniowej. Wyraz wolny prostej to wyraz Conovera (Conover 1980), czyli w
 > - nachylenia tylko par o różnych czasach: kilka wartości z jednego czasu (przypadek wzoru 16.5 Gilberta) nie daje nachylenia między sobą
 > - na jednostkę podanych czasów: na rok przy latach, na krok przy krokach 0, 1, 2 … szeregu; pakiety R trend i modifiedmk liczą nachylenia na krok indeksu, co daje to samo, gdy lata następują po sobie
 > - mediana parzystej liczby nachyleń jest średnią dwóch środkowych
-> - wyraz wolny Conovera median(x) - b median(t) (Helsel i in. 2020, wzór 10.3), czyli wartość prostej w t = 0; alternatywą w winiecie pakietu trend jest mediana reszt
+> - wyraz wolny Conovera median(x) - b median(t) (Helsel i in. 2020, wzór 10.3), czyli wartość prostej w t = 0; opis pakietu R trend (*vignette*) podaje inną możliwość: medianę reszt
 > - co najwyżej 5 000 wartości: wszystkie nachylenia są przechowywane w pamięci, po osiem bajtów każde, 100 MB przy 5 000 wartości; estymator jest przeznaczony dla wartości niezależnych, rocznych lub miesięcznych, których najdłuższe serie liczą kilkaset lat
 >
 > **Założenia**
@@ -351,8 +349,7 @@ Przedział ufności (*confidence interval*) nachylenia wyznacza się z rang upor
 wielkość zależną od wariancji $S$ tego samego testu (Gilbert 1987, rozdz. 16.5). Statystyk interpoluje między rangami,
 jak w przykładzie 16.5 i programie Gilberta; pakiet R `trend` zaokrągla rangi, przez co dla krótkich szeregów granice
 różnią się o kilka procent. Przedział ma ten sam poziom ufności $1 - \alpha$ co test, a dla szeregu krótszego niż
-$n_0$ wartości nie jest podawany, bo opiera się na przybliżeniu normalnym $S$
-([ADR-0049](../decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md)).
+$n_0$ wartości nie jest podawany, bo opiera się na przybliżeniu normalnym $S$.
 
 <!-- spec:sen_interval -->
 
@@ -368,7 +365,7 @@ $n_0$ wartości nie jest podawany, bo opiera się na przybliżeniu normalnym $S$
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 4) |
+> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 4) |
 > | $t_i$ | `times` (ciąg) | Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów | a | (−∞; ∞) | nie podano w źródłach | [1965; 2005] (źr. 5) |
 > | $\operatorname{Var}(S)$ | `var_s` | Wariancja statystyki S Kendalla, na której opiera się przedział: wariancja z testu Manna–Kendalla tych wartości, z poprawką na wiązania (wzór 16.3 Gilberta albo wzór 16.5 przy kilku wartościach z jednego czasu) | – | [0; ∞) | nie podano w źródłach | [3139; 7921] (źr. 6) |
 > | $\alpha$ | `alpha` | Poziom istotności: przedział ufności obejmuje 1 - alpha | – | (0; 1) | nie podano w źródłach | [0,05; 0,05] (źr. 7) |
@@ -392,7 +389,7 @@ $n_0$ wartości nie jest podawany, bo opiera się na przybliżeniu normalnym $S$
 >
 > **Konwencje**
 >
-> - liniowa interpolacja między rangami według Gilberta (jego przykład 16.5 i podprogram CONINT, załącznik B); pakiet R trend zaokrągla rangi (round(), połówki do parzystej), a Helsel i in. (2020, wzory 10.6–10.7) przyjmują rangi całkowite, co przesuwa granice nawet o 5 % wartości granicy przy n <= 34 (zamrożona wyrocznia testowa, ADR-0063)
+> - liniowa interpolacja między rangami według Gilberta (jego przykład 16.5 i podprogram CONINT, załącznik B); pakiet R trend zaokrągla rangi (round(), połówki do parzystej), a Helsel i in. (2020, wzory 10.6–10.7) przyjmują rangi całkowite, co przesuwa granice nawet o 5 % wartości granicy przy n <= 34 (porównanie z wynikami pakietu R)
 > - Var(S) testu tych samych wartości, podawana przez wywołującego; Gilbert w ćwiczeniu 16.3 celowo buduje ją bez poprawki na wiązania
 > - z(1 - alpha/2) standardowego rozkładu normalnego (`norm.ppf` z scipy); dla alpha, przy którym 1 - alpha/2 zaokrągla się do 1, przedział nie istnieje
 > - `series trend` podaje przedział od dziesięciu wartości (Gilbert 1987, s. 218: przedział opiera się na przybliżeniu normalnym S), poniżej — null
@@ -437,15 +434,15 @@ obejrzeniem danych (Helsel i in. 2020, rozdz. 12.6.1). Bez takiego roku Statysty
 
 <a id="spec-homogeneity_split"></a>
 
-> **Podział szeregu na dwie części w testach jednorodności** · Statystyk, wzór grupy B [`homogeneity_split`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Podział szeregu na dwie części w testach jednorodności** · Statystyk, wzór grupy B [`homogeneity_split`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** pierwsza część to pierwsze n // 2 wartości albo wartości z lat przed `split_year`; druga część to pozostałe (źr. 1)
 >
-> **Konwencja:** `split_year` oraz `change_point_year` testu Pettitta wskazują rok pierwszej wartości drugiej części (ADR-0022)
+> **Konwencja:** `split_year` oraz `change_point_year` testu Pettitta wskazują rok pierwszej wartości drugiej części
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0022 (2026-11-06): homogeneity tests of annual maxima, decisions 2 and 5 <docs/decisions/0022-homogeneity-tests.md>
+> 1. Hydrolog (2026): homogeneity tests of annual maxima, decisions 2 and 5 <docs/decisions/0022-homogeneity-tests.md>
 >
 > Funkcja `statystyk.homogeneity.homogeneity_tests`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -470,15 +467,15 @@ wartości, liczbę wartości, średnią i medianę każdej z nich, by było wida
 
 <a id="spec-homogeneity_parts"></a>
 
-> **Części szeregu w testach jednorodności** · Statystyk, wzór grupy B [`homogeneity_parts`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Części szeregu w testach jednorodności** · Statystyk, wzór grupy B [`homogeneity_parts`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
-> **Definicja:** każda część podziału, `before` i `after`, ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę (źr. 1)
+> **Definicja:** każda część podziału, `before` (przed punktem podziału) i `after` (po nim), ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę (źr. 1)
 >
 > **Konwencja:** mediana parzystej liczby wartości to średnia dwóch środkowych (mediana numpy); bez lat pola lat mają wartość null
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0079 (2026-12-05): the parts of the homogeneity tests and the short months of a winter, decision 1 <docs/decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md>
+> 1. Hydrolog (2026): the parts of the homogeneity tests and the short months of a winter, decision 1 <docs/decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md>
 >
 > Funkcja `statystyk.homogeneity.homogeneity_tests`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -498,8 +495,7 @@ części to liczba par (wartość z pierwszej części, wartość z drugiej), w 
 równych liczy się za pół. Przy jednorodności $U$ jest bliskie połowy liczby wszystkich par, a skrajnie małe albo duże
 $U$ oznacza przesunięcie. Statystyk liczy test dwustronnie biblioteką SciPy (`mannwhitneyu`): rozkładem dokładnym dla
 małych prób bez wartości równych (gdy choć jedna część ma najwyżej 8 wartości), w pozostałych przypadkach
-przybliżeniem normalnym z poprawkami na wartości równe i ciągłość
-([ADR-0022](../decisions/0022-homogeneity-tests.md)). Test nie ma własnej specyfikacji, bo jest obliczeniem
+przybliżeniem normalnym z poprawkami na wartości równe i ciągłość. Test nie ma własnej specyfikacji, bo jest obliczeniem
 powierzonym bibliotece.
 
 <!-- TODO spec: Mann–Whitney U of the two parts of a series and its two-sided p (SciPy mannwhitneyu, a delegated computation, CMP-1.2) -->
@@ -512,7 +508,7 @@ położenia, rozrzutu i kształtu – ale samo przesunięcie wykrywa zwykle sła
 podawane z dokładnością trzech cyfr znaczących często się powtarzają, a dokładny rozkład $D$ z biblioteki SciPy
 zakłada brak wartości równych i wtedy zawyża $p$. Dlatego dla prób z wartościami równymi i niezbyt dużych Statystyk
 liczy $p$ dokładnie, przeliczając wszystkie podziały połączonych wartości (Schröer i Trenkler 1995, jak funkcja
-`ks.test` w R; [ADR-0049](../decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md)).
+`ks.test` w R).
 Różnica bywa mała, ale może odwrócić decyzję, gdy $p$ leży blisko $\alpha$. Duże próby z wartościami równymi (iloczyn
 liczebności części od 10 000) liczy SciPy, więc ich $p$ jest przybliżone.
 
@@ -643,7 +639,7 @@ W krótkim szeregu test Pettitta nie może niczego odrzucić, choćby zmiana by�
 
 <a id="spec-pettitt_smallest_p_value"></a>
 
-> **Najmniejsza możliwa wartość p testu Pettitta** · Statystyk, wzór grupy B [`pettitt_smallest_p_value`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Najmniejsza możliwa wartość p testu Pettitta** · Statystyk, wzór grupy B [`pettitt_smallest_p_value`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** wartość p ze specyfikacji `pettitt` dla największego K, jakie może dać n wartości, czyli dla części całkowitej n^2 / 4: wszystkie wartości pierwszej połowy są mniejsze od wartości drugiej (źr. 1)
 >
@@ -665,7 +661,7 @@ Kołmogorowa–Smirnowa byłoby zaniżone (wyżej).
 
 <a id="spec-homogeneity_decision"></a>
 
-> **Decyzja o jednorodności szeregu** · Statystyk, wzór grupy B [`homogeneity_decision`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Decyzja o jednorodności szeregu** · Statystyk, wzór grupy B [`homogeneity_decision`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** test uznaje szereg za jednorodny, gdy jego wartość p wynosi co najmniej alpha; U Manna–Whitneya to `mannwhitneyu` z scipy, wartość p Kołmogorowa–Smirnowa — `ks_2samp` z scipy bez wiązań lub przy m n >= 10000, w przeciwnym razie specyfikacja `ks_exact` (źr. 1)
 >
@@ -673,7 +669,7 @@ Kołmogorowa–Smirnowa byłoby zaniżone (wyżej).
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, ADR-0022 (2026-11-06): homogeneity tests of annual maxima, decision 6 <docs/decisions/0022-homogeneity-tests.md>
+> 1. Hydrolog (2026): homogeneity tests of annual maxima, decision 6 <docs/decisions/0022-homogeneity-tests.md>
 >
 > Funkcja `statystyk.homogeneity.homogeneity_tests`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -682,8 +678,7 @@ Kołmogorowa–Smirnowa byłoby zaniżone (wyżej).
 **Zakres stosowania.** Wartości niezależne; test Pettitta zakłada co najwyżej jedną zmianę położenia. Testy nie
 odróżniają skoku od trendu: szereg z trendem ma różne połowy i wyraźny „punkt zmiany” blisko środka, który nie jest
 żadnym zdarzeniem. Krótki szereg rzadko daje odrzucenie: przy podziale na połowy testy Manna–Whitneya i
-Kołmogorowa–Smirnowa mogą odrzucić jednorodność na poziomie 0,05 dopiero od 8 wartości, a test Pettitta od 11
-([ADR-0022](../decisions/0022-homogeneity-tests.md)). Gdy choć jeden test odrzuca jednorodność, wynik ma uwagę
+Kołmogorowa–Smirnowa mogą odrzucić jednorodność na poziomie 0,05 dopiero od 8 wartości, a test Pettitta od 11. Gdy choć jeden test odrzuca jednorodność, wynik ma uwagę
 `homogeneity_rejected`. Sygnalizuje ona wynik testu; ocena, czy podział był uprawniony, należy do użytkownika.
 
 **Typowe błędy.** Uznanie „jednorodny” za dowód braku zmiany. Rok podziału wybrany z wykresu albo z wyniku testu
@@ -737,13 +732,12 @@ analizy częstości: w Kłodzku na Nysie Kłodzkiej w publicznych danych IMGW-PI
 - Sen P.K. (1968) Estimates of the regression coefficient based on Kendall's tau. Journal of the American Statistical
   Association 63, 1379–1389. Niedostępne.
 - Statystyk, decyzje architektoniczne z Hydrologa, z którego te testy pochodzą:
-  [ADR-0022](../decisions/0022-homogeneity-tests.md) (testy jednorodności),
-  [ADR-0033](../decisions/0033-review-of-the-station-analyses.md) (wartości równe w teście Manna–Kendalla),
-  [ADR-0049](../decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md) (dokładne $p$
-  małych prób), [ADR-0063](../decisions/0063-the-station-statistics-by-specs.md) (statystyki stacji według
-  specyfikacji), [ADR-0079](../decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)
-  (opis części szeregu), katalog `docs/decisions/`; uwagi o założeniach testów:
-  [ADR-003 Statystyka](https://github.com/Daldek/Statystyk/blob/main/docs/decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md).
+  [testy jednorodności](../decisions/0022-homogeneity-tests.md),
+  [wartości równe w teście Manna–Kendalla](../decisions/0033-review-of-the-station-analyses.md),
+  [dokładne $p$
+  małych prób](../decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md), [statystyki stacji według
+  specyfikacji](../decisions/0063-the-station-statistics-by-specs.md), [opis części szeregu](../decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md), katalog `docs/decisions/`;
+  [uwagi o założeniach testów](https://github.com/Daldek/Statystyk/blob/main/docs/decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md).
 - Yue S., Pilon P., Phinney B., Cavadias G. (2002) The influence of autocorrelation on the ability to detect trend in
   hydrological series. Hydrological Processes 16, 1807–1829. https://doi.org/10.1002/hyp.1095
 - Yue S., Wang C. (2004) The Mann-Kendall test modified by effective sample size to detect trend in serially

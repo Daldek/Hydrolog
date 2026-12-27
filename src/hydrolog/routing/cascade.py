@@ -181,10 +181,14 @@ class CascadeReach(Reach):
             options["k_min"] = self.k_min
         return options
 
-    def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
+    def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:
         n, k = self.n, self.k_min
         run = cascade_route(
-            inflow.discharge_m3s, inflow.timestep_min, n, k, initial_outflow_m3s
+            inflow.discharge_m3_per_s,
+            inflow.timestep_min,
+            n,
+            k,
+            initial_outflow_m3_per_s,
         )
         parameters: dict[str, ParameterValue] = {
             "n": n,
@@ -196,7 +200,7 @@ class CascadeReach(Reach):
             parameters["length_km"] = self.length_km
             parameters["celerity_m_per_s"] = self.celerity_m_per_s
         return ReachRun(
-            outflow_m3s=run.outflow_m3s,
+            outflow_m3_per_s=run.outflow_m3_per_s,
             storage_start_m3=run.storage_start_m3,
             storage_end_m3=run.storage_end_m3,
             storage_steady_m3=run.storage_steady_m3,

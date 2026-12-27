@@ -68,8 +68,8 @@ class TestTheSameNetwork:
         assert read.order == built.order == ("A", "B", "R", "J", "OUT")
         for node_id, hydrograph in built.route().hydrographs.items():
             np.testing.assert_array_equal(
-                read.route().hydrographs[node_id].discharge_m3s,
-                hydrograph.discharge_m3s,
+                read.route().hydrographs[node_id].discharge_m3_per_s,
+                hydrograph.discharge_m3_per_s,
             )
 
     def test_the_order_of_the_nodes_in_the_document_changes_nothing(self):
@@ -81,8 +81,8 @@ class TestTheSameNetwork:
 
             assert read.order == reference.order
             np.testing.assert_array_equal(
-                read.hydrographs["OUT"].discharge_m3s,
-                reference.hydrographs["OUT"].discharge_m3s,
+                read.hydrographs["OUT"].discharge_m3_per_s,
+                reference.hydrographs["OUT"].discharge_m3_per_s,
             )
 
     def test_a_node_of_a_document_is_the_node_of_its_class(self):
@@ -236,12 +236,15 @@ class TestTheFieldsOfAType:
     @pytest.mark.parametrize(
         ("node", "field"),
         [
-            ({"id": "A", "type": "subcatchment"}, "discharge_m3s"),
+            ({"id": "A", "type": "subcatchment"}, "discharge_m3_per_s"),
             (
                 {"id": "A", "type": "subcatchment", "times_min": [0, 10]},
-                "discharge_m3s",
+                "discharge_m3_per_s",
             ),
-            ({"id": "A", "type": "subcatchment", "discharge_m3s": [1, 2]}, "times_min"),
+            (
+                {"id": "A", "type": "subcatchment", "discharge_m3_per_s": [1, 2]},
+                "times_min",
+            ),
             ({**reach("R", "A"), "method": None}, "method"),
             ({**reach("R", "A"), "lag_min": None}, "lag_min"),
             ({"id": "D", "type": "reservoir", "from": ["A"]}, "storage_m3"),
@@ -280,7 +283,7 @@ class TestTheFieldsOfAType:
         with pytest.raises(InvalidParameterError) as caught:
             RoutingNetwork.from_document(document(node, outlet("A")))
 
-        assert caught.value.details["option"] == "discharge_m3s"
+        assert caught.value.details["option"] == "discharge_m3_per_s"
         assert caught.value.details["reason"] == "negative"
         assert caught.value.details["node_id"] == "A"
 
@@ -383,7 +386,7 @@ class Share(Node):
     def evaluate(self, inflows, context):
         flow = inflows[0]
         return NodeOutput(
-            Hydrograph(flow.times_min, flow.discharge_m3s * self.fraction)
+            Hydrograph(flow.times_min, flow.discharge_m3_per_s * self.fraction)
         )
 
     def describe(self, output=None):
@@ -408,9 +411,9 @@ class Halving(Reach):
     def options(self):
         return {"fraction": self.fraction}
 
-    def _run(self, inflow, initial_outflow_m3s):
+    def _run(self, inflow, initial_outflow_m3_per_s):
         return ReachRun(
-            outflow_m3s=inflow.discharge_m3s * self.fraction,
+            outflow_m3_per_s=inflow.discharge_m3_per_s * self.fraction,
             storage_start_m3=0.0,
             storage_end_m3=0.0,
             storage_steady_m3=0.0,
@@ -431,7 +434,7 @@ class TestExtending:
         result = network.route()
 
         np.testing.assert_allclose(
-            result.hydrographs["OUT"].discharge_m3s, np.array(FLOOD) * 0.25
+            result.hydrographs["OUT"].discharge_m3_per_s, np.array(FLOOD) * 0.25
         )
         assert result.nodes["S"].type == "share"
         assert [p.name for p in result.nodes["S"].parameters] == ["fraction"]
@@ -446,8 +449,8 @@ class TestExtending:
             RoutingNetwork.from_document(written)
             .route()
             .hydrographs["OUT"]
-            .discharge_m3s,
-            result.hydrographs["OUT"].discharge_m3s,
+            .discharge_m3_per_s,
+            result.hydrographs["OUT"].discharge_m3_per_s,
         )
 
     def test_a_new_method_of_a_reach_is_a_registry_entry_and_nothing_else(
@@ -466,7 +469,8 @@ class TestExtending:
         result = network.route()
 
         np.testing.assert_allclose(
-            result.hydrographs["R"].discharge_m3s[: len(FLOOD)], np.array(FLOOD) * 0.5
+            result.hydrographs["R"].discharge_m3_per_s[: len(FLOOD)],
+            np.array(FLOOD) * 0.5,
         )
         assert result.runs["R"].model == "share-of-inflow"
         written = network.to_document()
@@ -481,8 +485,8 @@ class TestExtending:
             RoutingNetwork.from_document(written)
             .route()
             .hydrographs["R"]
-            .discharge_m3s,
-            result.hydrographs["R"].discharge_m3s,
+            .discharge_m3_per_s,
+            result.hydrographs["R"].discharge_m3_per_s,
         )
 
     def test_a_class_without_a_name_is_not_registered(self):

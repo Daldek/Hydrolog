@@ -1,6 +1,6 @@
 {
   "command": "uh clark",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -21,7 +21,7 @@
           "duration_min": 10.0,
           "lag_time_min": 120.0,
           "time_to_peak_min": 100.0,
-          "peak_discharge_m3s_per_mm": 5.839836188701367,
+          "peak_discharge_m3_per_s_per_mm": 5.839836188701367,
           "time_base_min": null,
           "parameters": {
             "tc_min": 120.0,
@@ -75,7 +75,7 @@
             420.0,
             430.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.19801238529962928,
             0.7276125430245436,
@@ -124,7 +124,7 @@
         },
         "notices": []
       },
-      "sha256": "8b2cf5a817113e6b8302f6579c56feb267e28aa049a3c7a09ed9830308948571"
+      "sha256": "0c07994eb79619f1990aa8b3e64dd96f66063eb2a46218fde1f98616fd4070be"
     },
     {
       "name": "example-2",
@@ -144,7 +144,7 @@
           "duration_min": 5.0,
           "lag_time_min": 120.0,
           "time_to_peak_min": 100.0,
-          "peak_discharge_m3s_per_mm": 5.860080839285178,
+          "peak_discharge_m3_per_s_per_mm": 5.860080839285178,
           "time_base_min": null,
           "parameters": {
             "tc_min": 120.0,
@@ -241,7 +241,7 @@
             420.0,
             425.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.07282435425524215,
             0.2729767848324753,
@@ -332,7 +332,7 @@
         },
         "notices": []
       },
-      "sha256": "c99b8d3618e856957f55b22b01c777a6321d97a368ed6a6564bd80ce28b5c6c6"
+      "sha256": "50c5f10a2fbb93511ff79d0d08fe1678264c3095950a896adc19e98abff7ce77"
     },
     {
       "name": "durations",
@@ -355,7 +355,7 @@
           "duration_min": 25.0,
           "lag_time_min": 120.0,
           "time_to_peak_min": 110.0,
-          "peak_discharge_m3s_per_mm": 5.770464965616928,
+          "peak_discharge_m3_per_s_per_mm": 5.770464965616928,
           "time_base_min": null,
           "parameters": {
             "tc_min": 120.0,
@@ -426,7 +426,7 @@
             590.0,
             600.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.07903148675160793,
             0.36943908407100473,
@@ -492,7 +492,7 @@
         },
         "notices": []
       },
-      "sha256": "855965a56ce343b6b5731735ede4d8a2917fa076ff5dd33acbeacb948cdf0db3"
+      "sha256": "ed0646a6828612ffb4e820b6b1e7dc479cf998f46ecd5f586d63f3811361a540"
     },
     {
       "name": "ratio-outside-range",
@@ -513,7 +513,7 @@
           "duration_min": 10.0,
           "lag_time_min": 150.0,
           "time_to_peak_min": 60.0,
-          "peak_discharge_m3s_per_mm": 4.862098660403882,
+          "peak_discharge_m3_per_s_per_mm": 4.862098660403882,
           "time_base_min": null,
           "parameters": {
             "tc_min": 60.0,
@@ -592,7 +592,7 @@
             660.0,
             670.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.29197259660153796,
             1.0944380007837822,
@@ -681,7 +681,7 @@
           }
         ]
       },
-      "sha256": "52be7228a7c3e9947070511a690527e4727b0e775d95f600bed50813d3158916"
+      "sha256": "a0f44a348eabbfd77baa1eca02cf06a62548a59164557fc147c7c248c3b969fe"
     },
     {
       "name": "error-step-above-2r",
@@ -700,12 +700,12 @@
             "constraint": "step_stable",
             "class": "precondition",
             "text": "the time step is at most twice the storage constant, dt <= 2 R (to 1e-9 of 2 R for its rounding): beyond it the previous outflow has the negative weight (2 R - dt) / (2 R + dt) and the ordinates oscillate below 0",
-            "source": "Hydrolog ADR-0008, the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R",
+            "source": "Hydrolog (2026), the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R",
             "option": "timestep_min"
           }
         }
       },
-      "sha256": "cd98664f7815a827eea041a039233fa4176498340f365a4e51967326afbf417a"
+      "sha256": "80a12b96748b74adba8830b280a2c4b8fbc9eaad299b1098926c9dc5f9aa0ede"
     },
     {
       "name": "duration-below-step",
@@ -727,7 +727,7 @@
           "duration_min": 60.0,
           "lag_time_min": 120.0,
           "time_to_peak_min": 120.0,
-          "peak_discharge_m3s_per_mm": 4.8963983294420075,
+          "peak_discharge_m3_per_s_per_mm": 4.8963983294420075,
           "time_base_min": null,
           "parameters": {
             "tc_min": 120.0,
@@ -746,7 +746,7 @@
             420.0,
             480.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             2.098184800317449,
             4.8963983294420075,
@@ -784,7 +784,7 @@
           }
         ]
       },
-      "sha256": "c6b8406a964150e75efb9dcbb67c8b81bd2b56fb58fc4634a5e258875a32a8fe"
+      "sha256": "4435116c6d7f24e7b081064fe70b1440ffc9db83e70ebbfdd3f9dc167ee57404"
     }
   ]
 }

@@ -9,7 +9,7 @@ equation = "q(t) = qpR [(t / tpR) exp(1 - t / tpR)]^K with K > 0 the root of qpR
 latex = "q(t) = q_{pR}\\left[\\frac{t}{t_{pR}}\\,e^{1 - t/t_{pR}}\\right]^K,\\quad q_{pR}\\,t_{pR}\\,\\Gamma(K)\\left(\\frac{e}{K}\\right)^K = A \\cdot 1\\,\\mathrm{mm},\\quad \\sum_k q_k\\,\\Delta t = A \\cdot 1\\,\\mathrm{mm}"
 validation = "none: Snyder's method gives the peak, the widths and the time base, not a curve (KZGW 2017 fig. 6.1; HEC-HMS fits a Clark unit hydrograph instead); Asquith and Roussel (2007) give the curve and its volume"
 conventions = ["times from the beginning of the rainfall, in min; ordinates in m3/s per mm", "the ordinates are the curve at the step times, rescaled to hold exactly 1 mm to T and at least to 99.99 % of the curve's volume: the sampling would change it; a shorter T cuts the hydrograph and does not raise it", "SnyderUH takes tpR and qpR of the spec snyder for the duration, and T, unless given, at 99.99 % of the curve's volume, T = tpR P^-1(K + 1, 0.9999) / K with P the regularized lower incomplete gamma function"]
-assumptions = ["the shape of the unit hydrograph between its points of Snyder's method is the gamma curve; KZGW 2017 example 6.1 draws straight lines (its table 6.1, a peak 6.9 % lower)"]
+assumptions = ["the shape of the unit hydrograph is the gamma curve through the peak: it does not go through Snyder's tb nor the widths W50 and W75; KZGW 2017 example 6.1 draws straight lines (its table 6.1, a peak 6.9 % lower)"]
 notices = []
 reference_cases = ["tests/fixtures/formulas/unit-hydrographs-cases.json"]
 constants = []
@@ -26,13 +26,13 @@ name = "time"
 
 [properties.scalings.inputs]
 time_to_peak_min = 1.0
-peak_discharge_m3s = -1.0
+peak_discharge_m3_per_s = -1.0
 timestep_min = 1.0
 total_duration_min = 1.0
 
 [properties.scalings.outputs]
 times_min = 1.0
-ordinates_m3s = -1.0
+ordinates_m3_per_s = -1.0
 
 [properties.scalings.tolerance]
 reason = "doubling every time and halving the peak keeps qpR tpR, K and the grid in units of tpR exactly in binary, but for subnormal ordinates"
@@ -44,10 +44,10 @@ name = "area"
 
 [properties.scalings.inputs]
 area_km2 = 1.0
-peak_discharge_m3s = 1.0
+peak_discharge_m3_per_s = 1.0
 
 [properties.scalings.outputs]
-ordinates_m3s = 1.0
+ordinates_m3_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "doubling the area and the peak keeps K and doubles every ordinate exactly in binary, but for subnormal ordinates"
@@ -137,7 +137,7 @@ access = "open"
 locator = "the corners of the typical ranges of the spec snyder: areas of 0.0003 to 250 km2, L and Lc of 0.05 to 29 km (Lc <= L), Ct 1.35 to 1.65, Cp 0.4 to 0.8 and D of 5 to 60 min give tpR of 16.6 to 758 min"
 
 [[variables]]
-name = "peak_discharge_m3s"
+name = "peak_discharge_m3_per_s"
 symbol = "q_{pR}"
 unit = "m3/s per mm"
 kind = "real"
@@ -256,7 +256,7 @@ low = 0.0
 low_inclusive = true
 
 [[outputs]]
-name = "ordinates_m3s"
+name = "ordinates_m3_per_s"
 unit = "m3/s per mm"
 kind = "real_array"
 symbol = "q_k"

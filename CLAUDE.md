@@ -101,15 +101,15 @@ Python 3.12 or newer. The tests are offline: Hydrolog makes no network request. 
 ```
 src/hydrolog/
 ├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers)
-├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), inputs.py (series, stations)
+├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), labels.py (OPTION_LABELS), inputs.py (series, stations)
 ├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's)
 ├── cli.py, mcp.py                  # the console scripts `hydrolog` and `hydrolog-mcp`: main() over TOOL
 ├── _render.py                      # the CLI's own layouts: view attribution, report generate, a schematic in one line
 ├── _guide.py, _data/agents/        # the agent guide (templates, flows) of AGENTS.md, llms.txt, block
 ├── exceptions.py                   # Szkarpawa's error classes under Hydrolog's names, ERROR_CODES
 ├── _warnings.py                    # Hydrolog's own warnings (HydrologWarning(SzkarpawaWarning))
-├── _former_names.py, _polish.py    # the old names of renamed options (REMOVED_IN), Polish error texts
-├── _field_names.py                 # the fields read by their present and their old names (ADR-0090)
+├── _polish.py                      # Polish error texts
+├── _field_names.py                 # the old names of fields: read for good, in Python until REMOVED_IN (ADR-0091)
 ├── _attribution.py                 # the providers' lines (Nogat DEV §20), one source for every product
 ├── _formulas.py, _ranges.py, nogat_formulas.py   # formula modules, typical ranges, Szkarpawa's reference module
 ├── routing/      # reaches (lag, muskingum, cunge, cascade, level_pool); network.py (nodes, RoutingNetwork),

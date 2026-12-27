@@ -28,8 +28,7 @@ from szkarpawa import (
     refuse_input_as_output,
 )
 
-from hydrolog._field_names import PresentName
-from hydrolog._former_names import takes_former_names
+from hydrolog._field_names import FormerName
 from hydrolog._warnings import UnknownHyetographType
 from hydrolog.exceptions import InvalidParameterError, OutputError
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -67,7 +66,7 @@ class ReportResult(JsonResultMixin):
         Titles of the sections of the report, in order.
     watershed_name : str
         Name used in the report header.
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Peak discharge of the hydrograph [m3/s].
     time_to_peak_min : float
         Time of the peak from the start of the precipitation [min].
@@ -90,7 +89,7 @@ class ReportResult(JsonResultMixin):
     size_bytes: int
     sections: list[str]
     watershed_name: str
-    peak_discharge_m3s: float
+    peak_discharge_m3_per_s: float
     time_to_peak_min: float
     total_volume_m3: float
     total_precipitation_mm: float
@@ -99,7 +98,7 @@ class ReportResult(JsonResultMixin):
     cn_used: float
     markdown: str | None = None
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
 
 # --- inputs of the report generator ---------------------------------------------------
@@ -171,10 +170,10 @@ def _uh_params(run: HydrographRun) -> dict[str, Any]:
             "Lc_km": lutz.Lc_km,
             "slope": lutz.slope,
             "manning_n": lutz.manning_n,
-            "urban_pct": lutz.urban_pct,
-            "forest_pct": lutz.forest_pct,
+            "urban_percent": lutz.urban_percent,
+            "forest_percent": lutz.forest_percent,
             "P1": lutz.P1,
-            "tp_hours": lutz.tp_hours,
+            "tp_h": lutz.tp_h,
             "up_per_hour": lutz.up_per_hour,
             "f_N": lutz.f_N_target,
         }
@@ -238,7 +237,6 @@ def _write(content: str, output: Path) -> None:
 # --- operation ------------------------------------------------------------------------
 
 
-@takes_former_names("report generate")
 def report_generate(
     *,
     output: str | os.PathLike[str] | None = None,
@@ -494,7 +492,7 @@ def report_generate(
             if line.startswith(_SECTION_PREFIX)
         ],
         watershed_name=title,
-        peak_discharge_m3s=result.peak_discharge_m3s,
+        peak_discharge_m3_per_s=result.peak_discharge_m3_per_s,
         time_to_peak_min=result.time_to_peak_min,
         total_volume_m3=result.total_volume_m3,
         total_precipitation_mm=result.total_precip_mm,

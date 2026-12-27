@@ -42,11 +42,11 @@ class TestTheConvolvedUnitHydrograph:
         self, model, timestep_min
     ):
         result = _generate(model, timestep_min)
-        discharge = np.asarray(result["discharge_m3s"])
+        discharge = np.asarray(result["discharge_m3_per_s"])
 
         convolved = np.convolve(
             np.asarray(result["effective_precipitation_mm"]),
-            np.asarray(result["uh_discharge_m3s_per_mm"]),
+            np.asarray(result["uh_discharge_m3_per_s_per_mm"]),
         )
 
         assert discharge.max() > 0
@@ -60,14 +60,14 @@ class TestTheConvolvedUnitHydrograph:
         result = _generate(model, timestep_min)
         times = np.asarray(result["uh_times_min"])
 
-        assert len(times) == len(result["uh_discharge_m3s_per_mm"])  # type: ignore[arg-type]
+        assert len(times) == len(result["uh_discharge_m3_per_s_per_mm"])  # type: ignore[arg-type]
         np.testing.assert_allclose(times, np.arange(len(times)) * timestep_min)
 
     def test_its_peak_is_the_peak_that_the_result_reports(self, model, timestep_min):
         result = _generate(model, timestep_min)
-        ordinates = np.asarray(result["uh_discharge_m3s_per_mm"])
+        ordinates = np.asarray(result["uh_discharge_m3_per_s_per_mm"])
         times = np.asarray(result["uh_times_min"])
-        peak = result["uh_peak_discharge_m3s_per_mm"]
+        peak = result["uh_peak_discharge_m3_per_s_per_mm"]
         time_to_peak = result["uh_time_to_peak_min"]
         largest = int(np.argmax(ordinates))
 

@@ -1,6 +1,6 @@
 {
   "command": "route muskingum-cunge",
-  "computation_version": 8,
+  "computation_version": 9,
   "cases": [
     {
       "name": "example-1-without-output",
@@ -20,7 +20,7 @@
           "parameters": {
             "length_km": 8.0,
             "slope_m_per_m": 0.001,
-            "reference_discharge_m3s": 40.0,
+            "reference_discharge_m3_per_s": 40.0,
             "celerity_m_per_s": 1.7440897609210537,
             "top_width_m": 20.188972617031112,
             "k_min": 76.44866469654636,
@@ -38,11 +38,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 80.0,
-          "inflow_peak_m3s": 40.0,
+          "inflow_peak_m3_per_s": 40.0,
           "inflow_time_to_peak_min": 60.0,
-          "outflow_peak_m3s": 30.863840680368725,
+          "outflow_peak_m3_per_s": 30.863840680368725,
           "outflow_time_to_peak_min": 140.0,
-          "peak_attenuation_pct": 22.840398299078192,
+          "peak_attenuation_percent": 22.840398299078192,
           "peak_delay_min": 80.0,
           "inflow_volume_m3": 239517.0,
           "outflow_volume_m3": 249083.310037051,
@@ -90,7 +90,7 @@
             370.0,
             380.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             2.0,
             2.0002878356555365,
             2.0062807597584826,
@@ -158,7 +158,7 @@
           }
         ]
       },
-      "sha256": "978239eb4ae4d9e519e8f4bb71b17d9a68d55f75f10ddc707e1bf67940287849",
+      "sha256": "f976c376c4027f78120efce014e28ea6bfd329e24906c7ffb59fec1863b67b9e",
       "iterative": "scipy.optimize.brentq (xtol and rtol 4 eps on ln y): the normal depth of the Muskingum-Cunge reach by Manning's equation (routing.formulas.manning._log_depth)"
     },
     {
@@ -231,7 +231,7 @@
           "parameters": {
             "length_km": 15.0,
             "slope_m_per_m": 0.0008,
-            "reference_discharge_m3s": 40.0,
+            "reference_discharge_m3_per_s": 40.0,
             "celerity_m_per_s": 1.0,
             "top_width_m": 30.0,
             "k_min": 250.0,
@@ -249,11 +249,11 @@
           },
           "timestep_min": 15.0,
           "extension_min": 510.0,
-          "inflow_peak_m3s": 40.0,
+          "inflow_peak_m3_per_s": 40.0,
           "inflow_time_to_peak_min": 180.0,
-          "outflow_peak_m3s": 28.487837630406258,
+          "outflow_peak_m3_per_s": 28.487837630406258,
           "outflow_time_to_peak_min": 420.0,
-          "peak_attenuation_pct": 28.780405923984354,
+          "peak_attenuation_percent": 28.780405923984354,
           "peak_delay_min": 240.0,
           "inflow_volume_m3": 475200.0,
           "outflow_volume_m3": 597532.634476545,
@@ -321,7 +321,7 @@
             855.0,
             870.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             4.0,
             4.000001733122029,
             4.0000254708180485,
@@ -393,7 +393,7 @@
           }
         ]
       },
-      "sha256": "be3a9685b5ee85460bd2e3a88e05a66ed866efd8fbdac4468a90c6d1feff2224"
+      "sha256": "a7fdd729c38dd889ea3f1f755df2ac8e5e266fa28c0bbb7bd5036ee499108199"
     },
     {
       "name": "geometry-reference-discharge",
@@ -433,7 +433,7 @@
           "parameters": {
             "length_km": 8.0,
             "slope_m_per_m": 0.001,
-            "reference_discharge_m3s": 50.0,
+            "reference_discharge_m3_per_s": 50.0,
             "celerity_m_per_s": 1.8503075520538603,
             "top_width_m": 21.26222130230105,
             "k_min": 72.06009248858761,
@@ -451,11 +451,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 170.0,
-          "inflow_peak_m3s": 90.0,
+          "inflow_peak_m3_per_s": 90.0,
           "inflow_time_to_peak_min": 30.0,
-          "outflow_peak_m3s": 31.85682276664022,
+          "outflow_peak_m3_per_s": 31.85682276664022,
           "outflow_time_to_peak_min": 100.0,
-          "peak_attenuation_pct": 64.60353025928865,
+          "peak_attenuation_percent": 64.60353025928865,
           "peak_delay_min": 70.0,
           "inflow_volume_m3": 144000.0,
           "outflow_volume_m3": 143928.41757541941,
@@ -489,7 +489,7 @@
             230.0,
             240.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             0.0,
             0.001471669116922026,
             0.03999739757449253,
@@ -554,7 +554,7 @@
           }
         ]
       },
-      "sha256": "75f578fa7556883b4b5bbb908d1f91f854b639f5dcfa7b138c97d527dd645caf",
+      "sha256": "051312151c3d8df4e13c8dbfe3b5384ef407941eec0d60fd9457ac8386091225",
       "iterative": "scipy.optimize.brentq (xtol and rtol 4 eps on ln y): the normal depth of the Muskingum-Cunge reach by Manning's equation (routing.formulas.manning._log_depth)"
     },
     {
@@ -629,7 +629,7 @@
           "parameters": {
             "length_km": 15.0,
             "slope_m_per_m": 0.0008,
-            "reference_discharge_m3s": 40.0,
+            "reference_discharge_m3_per_s": 40.0,
             "celerity_m_per_s": 1.0,
             "top_width_m": 30.0,
             "k_min": 250.0,
@@ -647,11 +647,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 420.0,
-          "inflow_peak_m3s": 40.0,
+          "inflow_peak_m3_per_s": 40.0,
           "inflow_time_to_peak_min": 60.0,
-          "outflow_peak_m3s": 17.08467327822088,
+          "outflow_peak_m3_per_s": 17.08467327822088,
           "outflow_time_to_peak_min": 310.0,
-          "peak_attenuation_pct": 57.2883168044478,
+          "peak_attenuation_percent": 57.2883168044478,
           "peak_delay_min": 250.0,
           "inflow_volume_m3": 239517.0,
           "outflow_volume_m3": 290130.1401592179,
@@ -659,12 +659,12 @@
           "storage_end_m3": 30542.547779927212,
           "balance_error_m3": 0.3120608547978918,
           "times_min": null,
-          "outflow_m3s": null,
+          "outflow_m3_per_s": null,
           "files": [
             {
               "path": "$CASE/outflow.csv",
-              "size_bytes": 1784,
-              "sha256": "33cca51bd1cbe903f068064d7d8d9cbc3c3e8be59d270836915054a047fbf13f",
+              "size_bytes": 1863,
+              "sha256": "ec9056e677de16a45fe2a5fa30f5149cd8ad2c275598ff5c4fe2f0458dde6821",
               "status": "written"
             }
           ]
@@ -706,7 +706,7 @@
           }
         ]
       },
-      "sha256": "a31487aaf6094e835b96d5d048e82c57b868b932de08f55eda858e109359e66f"
+      "sha256": "ed37a4bbd16837ec31220dbbe9a2cfb08ae9756d776362af284ac489701daf2d"
     }
   ]
 }

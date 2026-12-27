@@ -60,14 +60,14 @@ def test_limits_and_oracles():
 @given(inputs=strategies(MUSKINGUM))
 @example(
     inputs={
-        "inflow_m3s": np.array(
+        "inflow_m3_per_s": np.array(
             [2.22507386e-313, 2.22507386e-313, 0.0, 2.22507386e-313]
         ),
         "timestep_min": 60.0,
         "k_min": 120.0,
         "x": 0.2,
         "subreaches": 2,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     }
 ).via("found by the nightly profile: subnormal volumes broke the volume balance")
 def test_properties(inputs):
@@ -85,12 +85,12 @@ def grids(draw) -> dict[str, object]:
     step = draw(st.floats(min_value=1.0, max_value=720.0))
     subreaches = draw(st.integers(min_value=1, max_value=10))
     return {
-        "inflow_m3s": draw(arrays(np.float64, count, elements=flows)),
+        "inflow_m3_per_s": draw(arrays(np.float64, count, elements=flows)),
         "timestep_min": step,
         "k_min": subreaches * step / ratio,
         "x": weight,
         "subreaches": subreaches,
-        "initial_outflow_m3s": draw(flows),
+        "initial_outflow_m3_per_s": draw(flows),
     }
 
 
@@ -111,9 +111,9 @@ def test_a_border_of_the_window_rounds_to_zero_weights():
 
     assert run.c_current == 0.0
     assert min(run.c_previous, run.c_outflow) >= 0.0
-    assert run.outflow_m3s.min() >= 0.0
+    assert run.outflow_m3_per_s.min() >= 0.0
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         [0.0, 0.0, 0.0, 0.0, 5.0, 20.0],
         rel=1e-15,
         abs=1e-12,
@@ -154,7 +154,7 @@ def test_a_long_steady_inflow_stays_steady():
     run = muskingum_route(inflow, 5.0, 60.0, 0.2, 12, 0.001)
 
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         inflow,
         rel=1e-14,
         reason="the weights sum to 1 to rounding and c_outflow < 1 damps the error of "
@@ -176,8 +176,8 @@ def test_the_reach_routes_through_the_formula():
         result = MuskingumReach(k_min=1200.0, x=0.25, subreaches=1).route(
             inflow, extend_min=0.0
         )
-    run = muskingum_route(inflow.discharge_m3s, 720.0, 1200.0, 0.25, 1, 100.0)
+    run = muskingum_route(inflow.discharge_m3_per_s, 720.0, 1200.0, 0.25, 1, 100.0)
 
     assert used == {"muskingum": MUSKINGUM.formula_version}
-    assert result.outflow.discharge_m3s.tolist() == run.outflow_m3s.tolist()
+    assert result.outflow.discharge_m3_per_s.tolist() == run.outflow_m3_per_s.tolist()
     assert result.storage_end_m3 == run.storage_end_m3

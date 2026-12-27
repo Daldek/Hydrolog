@@ -226,7 +226,7 @@ class TestNashIUHToUnitHydrograph:
 
         result = iuh.to_unit_hydrograph(area_km2=45.0, duration_min=30.0)
 
-        assert np.all(result.ordinates_m3s >= 0)
+        assert np.all(result.ordinates_m3_per_s >= 0)
 
     def test_to_uh_volume_conservation(self):
         """Test that UH preserves volume (1 mm over area)."""
@@ -238,7 +238,7 @@ class TestNashIUHToUnitHydrograph:
 
         # Volume = integral of Q(t) dt
         # Q in m³/s, t in min -> need to convert
-        volume_m3 = np.trapezoid(result.ordinates_m3s, result.times_min * 60.0)
+        volume_m3 = np.trapezoid(result.ordinates_m3_per_s, result.times_min * 60.0)
 
         # Expected volume: 1 mm over 45 km² = 45 × 1000 m³ = 45000 m³
         expected_volume = 45.0 * 1000.0
@@ -253,7 +253,9 @@ class TestNashIUHToUnitHydrograph:
         result_small = iuh.to_unit_hydrograph(area_km2=20.0, duration_min=30.0)
         result_large = iuh.to_unit_hydrograph(area_km2=100.0, duration_min=30.0)
 
-        assert result_large.peak_discharge_m3s > result_small.peak_discharge_m3s
+        assert (
+            result_large.peak_discharge_m3_per_s > result_small.peak_discharge_m3_per_s
+        )
 
     def test_to_uh_longer_duration_lower_peak(self):
         """Test that longer rainfall duration gives lower peak (same volume)."""
@@ -262,7 +264,9 @@ class TestNashIUHToUnitHydrograph:
         result_short = iuh.to_unit_hydrograph(area_km2=45.0, duration_min=15.0)
         result_long = iuh.to_unit_hydrograph(area_km2=45.0, duration_min=60.0)
 
-        assert result_long.peak_discharge_m3s < result_short.peak_discharge_m3s
+        assert (
+            result_long.peak_discharge_m3_per_s < result_short.peak_discharge_m3_per_s
+        )
 
     def test_to_uh_zero_area_raises(self):
         """Test that zero area raises error."""
@@ -351,7 +355,7 @@ class TestNashIUHWithArea:
 
         result = iuh.generate(timestep_min=5.0)
 
-        assert np.all(result.ordinates_m3s >= 0)
+        assert np.all(result.ordinates_m3_per_s >= 0)
 
     def test_generate_with_area_volume_conservation(self):
         """Test that UH preserves volume (1 mm over area)."""
@@ -361,7 +365,7 @@ class TestNashIUHWithArea:
 
         # Volume = integral of Q(t) dt
         # Q in m³/s, t in min -> convert to seconds
-        volume_m3 = np.trapezoid(result.ordinates_m3s, result.times_min * 60.0)
+        volume_m3 = np.trapezoid(result.ordinates_m3_per_s, result.times_min * 60.0)
 
         # Expected volume: 1 mm over 45 km² = 45 × 1000 m³
         expected_volume = 45.0 * 1000.0
@@ -436,14 +440,14 @@ class TestNashIUHFromLutz:
             Lc_km=8.0,
             slope=0.02,
             manning_n=0.035,
-            forest_pct=0.0,
+            forest_percent=0.0,
         )
         nash_with_forest = NashIUH.from_lutz(
             L_km=15.0,
             Lc_km=8.0,
             slope=0.02,
             manning_n=0.035,
-            forest_pct=50.0,
+            forest_percent=50.0,
         )
 
         # Forest should increase lag time (more retention)
@@ -456,14 +460,14 @@ class TestNashIUHFromLutz:
             Lc_km=8.0,
             slope=0.02,
             manning_n=0.035,
-            urban_pct=0.0,
+            urban_percent=0.0,
         )
         nash_with_urban = NashIUH.from_lutz(
             L_km=15.0,
             Lc_km=8.0,
             slope=0.02,
             manning_n=0.035,
-            urban_pct=30.0,
+            urban_percent=30.0,
         )
 
         # Urbanization should decrease lag time (faster response)
@@ -559,7 +563,7 @@ class TestNashIUHFromLutz:
         result = nash.generate(timestep_min=10.0)
 
         assert isinstance(result, NashUHResult)
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert len(result.times_min) > 0
 
 
@@ -718,7 +722,7 @@ class TestNashIUHFromUrbanRegression:
         result = nash.generate(timestep_min=5.0)
 
         assert isinstance(result, NashUHResult)
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
         assert len(result.times_min) > 0
 
 

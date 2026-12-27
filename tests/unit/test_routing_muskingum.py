@@ -68,7 +68,7 @@ class TestPublishedExample:
         return self.reach().route(inflow, extend_min=0.0)
 
     def test_the_outflow_agrees_with_the_handout_within_its_rounding(self):
-        outflow = self.route().outflow.discharge_m3s
+        outflow = self.route().outflow.discharge_m3_per_s
 
         difference = np.abs(outflow - IOWA_OUTFLOW)
         assert difference.max() < IOWA_TOLERANCE
@@ -87,14 +87,16 @@ class TestPublishedExample:
 
     def test_the_first_step_by_hand(self):
         # (300 + 11 * 100 + 9 * 100) / 21: the weights are 1/21, 11/21 and 9/21
-        assert self.route().outflow.discharge_m3s[1] == pytest.approx(2300.0 / 21.0)
+        assert self.route().outflow.discharge_m3_per_s[1] == pytest.approx(
+            2300.0 / 21.0
+        )
 
     def test_the_storage_follows_the_wedge_formula(self):
         result = self.route()
 
         # S = K [X I + (1 - X) O] in m3: K in seconds times the weighted flow
         assert result.storage_start_m3 == pytest.approx(IOWA_K_MIN * 60.0 * 100.0)
-        last = result.outflow.discharge_m3s[-1]
+        last = result.outflow.discharge_m3_per_s[-1]
         assert result.storage_end_m3 == pytest.approx(
             IOWA_K_MIN * 60.0 * (IOWA_X * 50.0 + (1.0 - IOWA_X) * last)
         )
@@ -125,11 +127,13 @@ class TestIdentities:
             )
 
         result = MuskingumReach(k_min=storage, x=0.0, subreaches=1).route(
-            Hydrograph.from_step(inflow, step), initial_outflow_m3s=0.0, extend_min=0.0
+            Hydrograph.from_step(inflow, step),
+            initial_outflow_m3_per_s=0.0,
+            extend_min=0.0,
         )
 
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, clark, rtol=1e-13, atol=1e-15
+            result.outflow.discharge_m3_per_s, clark, rtol=1e-13, atol=1e-15
         )
         # S = K O: the storage of the reservoir is K times the outflow
         assert result.storage_end_m3 == pytest.approx(
@@ -145,10 +149,10 @@ class TestIdentities:
 
         assert muskingum.parameters["subreaches"] == 1
         np.testing.assert_array_equal(
-            muskingum.outflow.discharge_m3s, shifted.outflow.discharge_m3s
+            muskingum.outflow.discharge_m3_per_s, shifted.outflow.discharge_m3_per_s
         )
         assert muskingum.storage_end_m3 == pytest.approx(shifted.storage_end_m3)
-        assert muskingum.peak_attenuation_pct == 0.0
+        assert muskingum.peak_attenuation_percent == 0.0
 
     def test_x_half_with_k_of_n_steps_is_a_lag_of_n_steps(self):
         for steps in (2, 3, 7):
@@ -159,8 +163,8 @@ class TestIdentities:
 
             assert muskingum.parameters["subreaches"] == steps
             np.testing.assert_allclose(
-                muskingum.outflow.discharge_m3s,
-                shifted.outflow.discharge_m3s,
+                muskingum.outflow.discharge_m3_per_s,
+                shifted.outflow.discharge_m3_per_s,
                 atol=1e-12,
             )
             assert muskingum.storage_start_m3 == pytest.approx(shifted.storage_start_m3)
@@ -171,16 +175,18 @@ class TestIdentities:
         # sub-reach; the storage at the first ordinate is defined differently (the
         # lag has the initial outflow in transit, the sub-reach 1 the first inflow)
         muskingum = MuskingumReach(k_min=30.0, x=0.5).route(
-            flood(), initial_outflow_m3s=4.0, extend_min=100.0
+            flood(), initial_outflow_m3_per_s=4.0, extend_min=100.0
         )
         shifted = LagReach(lag_min=30.0).route(
-            flood(), initial_outflow_m3s=4.0, extend_min=100.0
+            flood(), initial_outflow_m3_per_s=4.0, extend_min=100.0
         )
 
         np.testing.assert_allclose(
-            muskingum.outflow.discharge_m3s, shifted.outflow.discharge_m3s, atol=1e-12
+            muskingum.outflow.discharge_m3_per_s,
+            shifted.outflow.discharge_m3_per_s,
+            atol=1e-12,
         )
-        assert muskingum.outflow.discharge_m3s[:3].tolist() == [4.0, 4.0, 4.0]
+        assert muskingum.outflow.discharge_m3_per_s[:3].tolist() == [4.0, 4.0, 4.0]
         assert muskingum.storage_end_m3 == pytest.approx(shifted.storage_end_m3)
 
     def test_x_half_with_a_fractional_number_of_steps_is_the_interpolated_lag(self):
@@ -189,7 +195,9 @@ class TestIdentities:
         shifted = LagReach(lag_min=32.0).route(flood(), extend_min=60.0)
 
         np.testing.assert_allclose(
-            muskingum.outflow.discharge_m3s, shifted.outflow.discharge_m3s, atol=1e-12
+            muskingum.outflow.discharge_m3_per_s,
+            shifted.outflow.discharge_m3_per_s,
+            atol=1e-12,
         )
 
     @pytest.mark.parametrize(
@@ -209,7 +217,7 @@ class TestIdentities:
             Hydrograph(times, pulse), extend_min=0.0
         )
 
-        outflow = result.outflow.discharge_m3s
+        outflow = result.outflow.discharge_m3_per_s
         mean = (outflow * times).sum() / outflow.sum()
         variance = (outflow * (times - mean) ** 2).sum() / outflow.sum()
         assert outflow.sum() == pytest.approx(1.0, rel=1e-12)
@@ -221,7 +229,7 @@ class TestIdentities:
         peaks = [
             MuskingumReach(k_min=60.0, x=0.2, subreaches=count)
             .route(flood(), extend_min=300.0)
-            .outflow.peak_discharge_m3s
+            .outflow.peak_discharge_m3_per_s
             for count in (3, 4, 6, 9)
         ]
 
@@ -233,7 +241,7 @@ class TestIdentities:
             Hydrograph.from_step([7.0] * 12, 10.0)
         )
 
-        np.testing.assert_allclose(result.outflow.discharge_m3s, 7.0, rtol=1e-13)
+        np.testing.assert_allclose(result.outflow.discharge_m3_per_s, 7.0, rtol=1e-13)
         assert result.notices == []
         assert result.storage_start_m3 == pytest.approx(result.storage_end_m3)
         assert result.storage_start_m3 == pytest.approx(7.0 * 60.0 * 60.0)
@@ -256,12 +264,12 @@ class TestAgainstTheReferenceLoop:
         start = FLOOD[0] if initial is None else initial
 
         result = MuskingumReach(k_min=k, x=x, subreaches=count).route(
-            inflow, initial_outflow_m3s=initial, extend_min=0.0
+            inflow, initial_outflow_m3_per_s=initial, extend_min=0.0
         )
 
         outflow, first, last = reference(FLOOD, k, x, step, count, start)
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, outflow, rtol=1e-12, atol=1e-12
+            result.outflow.discharge_m3_per_s, outflow, rtol=1e-12, atol=1e-12
         )
         assert result.storage_start_m3 == pytest.approx(first * 60.0, rel=1e-12)
         assert result.storage_end_m3 == pytest.approx(last * 60.0, rel=1e-12)
@@ -270,7 +278,7 @@ class TestAgainstTheReferenceLoop:
     def test_the_volume_balance_closes_with_a_given_initial_outflow(self, count):
         # the trapezoid continuity holds in every sub-reach, so the junctions cancel
         result = MuskingumReach(k_min=60.0, x=0.3, subreaches=count).route(
-            flood(), initial_outflow_m3s=15.0, extend_min=200.0
+            flood(), initial_outflow_m3_per_s=15.0, extend_min=200.0
         )
 
         assert abs(result.balance_error_m3) < 1e-9 * result.volume_in_m3
@@ -284,8 +292,9 @@ class TestAgainstTheReferenceLoop:
             return reach.route(Hydrograph.from_step(values, 10.0), extend_min=80.0)
 
         np.testing.assert_allclose(
-            route(first + second).outflow.discharge_m3s,
-            route(first).outflow.discharge_m3s + route(second).outflow.discharge_m3s,
+            route(first + second).outflow.discharge_m3_per_s,
+            route(first).outflow.discharge_m3_per_s
+            + route(second).outflow.discharge_m3_per_s,
             atol=1e-12,
         )
 
@@ -299,8 +308,8 @@ class TestAgainstTheReferenceLoop:
         )
 
         np.testing.assert_allclose(
-            late.outflow.discharge_m3s,
-            np.concatenate([np.zeros(3), early.outflow.discharge_m3s]),
+            late.outflow.discharge_m3_per_s,
+            np.concatenate([np.zeros(3), early.outflow.discharge_m3_per_s]),
             atol=1e-12,
         )
 
@@ -313,7 +322,7 @@ class TestAgainstTheReferenceLoop:
         assert result.storage_end_m3 == pytest.approx(
             0.0, abs=1e-3 * result.volume_in_m3
         )
-        assert result.outflow.discharge_m3s[-1] < 1e-3 * max(FLOOD)
+        assert result.outflow.discharge_m3_per_s[-1] < 1e-3 * max(FLOOD)
 
 
 class TestSubreaches:
@@ -367,7 +376,7 @@ class TestSubreaches:
 
         result = MuskingumReach(k_min=60.0, x=0.2, subreaches=count).route(spike)
 
-        assert result.outflow.discharge_m3s.min() >= 0.0
+        assert result.outflow.discharge_m3_per_s.min() >= 0.0
 
     @pytest.mark.parametrize("count", [1, 2, 10, 13, 50])
     def test_an_explicit_number_outside_the_window_is_refused_with_the_window(
@@ -403,7 +412,7 @@ class TestSubreaches:
         steps = (details["minimum_timestep_min"], details["maximum_timestep_min"])
         assert steps == pytest.approx((24.0 / count, 96.0 / count))
         for step in steps:
-            moved = Hydrograph.from_step(flood().discharge_m3s, step)
+            moved = Hydrograph.from_step(flood().discharge_m3_per_s, step)
             assert reach.route(moved).parameters["subreaches"] == count
 
     def test_the_border_of_the_window_is_inside_it(self):
@@ -411,7 +420,7 @@ class TestSubreaches:
             result = MuskingumReach(k_min=60.0, x=0.2, subreaches=count).route(flood())
 
             assert result.parameters["subreaches"] == count
-            assert result.outflow.discharge_m3s.min() >= 0.0
+            assert result.outflow.discharge_m3_per_s.min() >= 0.0
 
     def test_an_explicit_number_is_refused_when_the_window_is_empty(self):
         reach = MuskingumReach(k_min=25.0, x=0.5, subreaches=2)
@@ -433,7 +442,7 @@ class TestSubreaches:
         assert codes(result)[0] == "substeps_added"
         assert result.notices[0].level == "info"
         assert "2 sub-steps of 5 min" in result.notices[0].message
-        assert result.outflow.discharge_m3s.min() >= 0.0
+        assert result.outflow.discharge_m3_per_s.min() >= 0.0
         # the weights are those of the sub-step, and are all non-negative
         assert result.parameters["c_outflow"] >= 0.0
         assert result.parameters["c_current"] >= 0.0
@@ -449,10 +458,10 @@ class TestSubreaches:
 
         fine = Hydrograph.from_step(FLOOD, 10.0).extended(4).refined(steps)
         outflow, _, _ = reference(
-            fine.discharge_m3s, 4.0, 0.2, 10.0 / steps, 1, FLOOD[0]
+            fine.discharge_m3_per_s, 4.0, 0.2, 10.0 / steps, 1, FLOOD[0]
         )
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, outflow[::steps], rtol=1e-12, atol=1e-12
+            result.outflow.discharge_m3_per_s, outflow[::steps], rtol=1e-12, atol=1e-12
         )
 
     def test_the_balance_of_a_divided_step_is_a_small_sampling_error(self):
@@ -562,3 +571,11 @@ class TestParameters:
 
     def test_numpy_integers_are_whole_numbers(self):
         assert MuskingumReach(60.0, 0.2, subreaches=np.int64(6)).subreaches == 6
+
+
+def test_a_window_open_by_its_rounding_alone_gives_the_sub_reaches_inside_it():
+    """K / dt a hair below 1.5 rounds down to 1, where the window holds only 2."""
+    reach = MuskingumReach(k_min=90.0 - 1e-9, x=1.0 / 3.0 + 5.04e-10)
+    assert subreach_window(reach.k_min, reach.x, 60.0) == (2, 2)
+    result = reach.route(Hydrograph.from_step([1.0, 5.0, 2.0], 60.0))
+    assert result.parameters["subreaches"] == 2
