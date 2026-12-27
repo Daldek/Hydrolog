@@ -101,3 +101,12 @@ under the new names, so the GUI (point 7) names the provider of a hand-off witho
 by `CHMU`, „ČHMÚ” or `cz.chmu.…`, and, in a hand-off written before ECO-082, still by `IMGW-PIB`, `CHMI` or
 `cz.chmi.…`: the previous erratum's „no longer by `CHMI` or `cz.chmi.…`” does not hold. Hydrolog has no option that
 takes a provider's name, so no old name is accepted as an input.
+
+## Erratum (2026-12-27, Nogat ECO-138)
+
+The line of a file as GUGiK or ČÚZK publishes it (GO, ZO: „pliki w postaci opublikowanej przez GUGiK, bez zmian”), which
+Kartograf writes from 0.18, is true of that file alone (Nogat DEV-20.18). Point 3 carries a line Hydrolog does not know
+verbatim, so a result would have said that nothing was changed. `Attribution.from_lines` therefore reads GO as G and ZO as
+Z, „dane przetworzone”, with the same products, years and days, for every input (a CSV column, a JSON document, a
+Kartograf sidecar, the option `attribution`). An `ATTRIBUTION.txt` that Hydrolog adds to keeps GO and ZO, which describe
+the files already there.

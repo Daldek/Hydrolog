@@ -51,6 +51,27 @@ ATLAS = Attribution.from_lines([ATLAS_SOURCE, ATLAS_BOOK, ATLAS_TERMS])
 """The lines that come with a depth of a source Hydrolog does not know (ADR-0083)."""
 
 
+GO = (
+    "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, NMT (wytworzono 2025, "
+    "pozyskano 2026-12-27); pliki w postaci opublikowanej przez GUGiK, bez zmian"
+)
+ZO = (
+    "Źródło: Český úřad zeměměřický a katastrální (ČÚZK), DMR 5G (pozyskano "
+    "2026-12-27), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); "
+    "pliki w postaci opublikowanej przez ČÚZK, bez zmian"
+)
+"""The lines of files as GUGiK and ČÚZK publish them (Nogat DEV-20.18)."""
+G_BDOT = (
+    "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, BDOT10k (wytworzono 2024, "
+    "pozyskano 2026-12-20); dane przetworzone"
+)
+
+
+def _processed(line: str) -> str:
+    """The line of the same data once they were processed (G of GO, Z of ZO)."""
+    return f"{line.split('; pliki')[0]}; dane przetworzone"
+
+
 class TestTheLines:
     """The lines are those of DEV §20, byte for byte."""
 
@@ -154,6 +175,19 @@ class TestRecognition:
             "Inny dostawca danych",
         )
         assert attribution.terms_notice == (TERMS_DANEPUBLICZNE,)
+
+    def test_a_file_as_published_is_processed_data_in_hydrologs_product(self):
+        """GO and ZO say that nothing was changed, which is false of a result."""
+        read = Attribution.from_lines([ZO, G_BDOT, f"{GO}.", CHMU_SOURCE])
+
+        assert read.lines == (
+            CHMU_SOURCE,
+            CHMU_PROCESSED,
+            G_BDOT,
+            _processed(GO),
+            _processed(ZO),
+        )
+        assert "bez zmian" not in " ".join(read.lines)
 
     def test_terms_lines_given_with_the_lines_are_sorted_out(self):
         """The option takes both kinds mixed; an unknown terms link stays one."""
@@ -268,6 +302,15 @@ class TestFiles:
             ATLAS_TERMS,
         ]
         assert attribution_text(Attribution.of("imgw"), merged) == merged
+
+    def test_attribution_txt_keeps_what_it_says_of_the_files_already_there(self):
+        """A sheet Kartograf placed there stays as published beside Hydrolog's file."""
+        run = Attribution.from_lines([GO])
+
+        merged = attribution_text(run, f"{GO}\n")
+
+        assert merged.splitlines() == [GO, _processed(GO)]
+        assert attribution_text(run, merged) == merged
 
     def test_attribution_txt_written_before_eco_065_merges_into_the_current_lines(self):
         """A run directory's file keeps no retired line once Hydrolog writes to it."""
