@@ -24,7 +24,7 @@ from typing import Any, ClassVar, Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, SzkarpawaWarning
+from szkarpawa import JsonResultMixin, SzkarpawaWarning, check_work
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 from hydrolog._field_names import FormerName, takes_former_fields
@@ -42,6 +42,7 @@ from hydrolog.routing.parameters import (
 
 __all__ = [
     "MAX_ORDINATES",
+    "MAX_SUBREACHES",
     "MIN_EXTENSION_STEPS",
     "REACH_METHODS",
     "TAIL_TOLERANCE",
@@ -59,6 +60,9 @@ MIN_EXTENSION_STEPS = 100
 many steps."""
 MAX_ORDINATES = 1_000_000
 """Largest number of ordinates of a routed hydrograph."""
+MAX_SUBREACHES = 20_000
+"""Most sub-reaches a client of a server may ask for: two weeks of travel in steps of a
+minute."""
 
 _ROUNDING = 1e-9
 """Relative slack for whole numbers of steps and for the sign of the outflow."""
@@ -285,6 +289,34 @@ def _settled(inflow: Hydrograph, run: ReachRun) -> bool:
     )
 
 
+def check_subreaches(option: str, count: int, ordinates: int, most: int) -> None:
+    """Refuse a client of a server a run through too many sub-reaches.
+
+    Every sub-reach takes every ordinate, so their product is the work of the run.
+
+    Parameters
+    ----------
+    option : str
+        The option that gives the number.
+    count : int
+        The sub-reaches in series.
+    ordinates : int
+        The ordinates of the inflow with its sub-steps.
+    most : int
+        The most ordinates of all sub-reaches together (:attr:`Reach.max_work`).
+
+    Raises
+    ------
+    InvalidParameterError
+        For a client of a server, with more sub-reaches than
+        :data:`MAX_SUBREACHES` or than ``most`` allows (``too_much_work``).
+    """
+    maximum = min(MAX_SUBREACHES, max(1, most // ordinates))
+    check_work(
+        option, count, maximum, f"sub-reaches in series for {ordinates} ordinates"
+    )
+
+
 class Reach(ABC):
     """A routing element: a hydrograph in, a hydrograph out.
 
@@ -300,10 +332,14 @@ class Reach(ABC):
         Units of the parameters whose name only ends like a unit (``subreaches_min`` is
         a number); the unit of any other name follows from it
         (:func:`~hydrolog.routing.parameters.unit_of`).
+    max_work : int
+        Most ordinates of all sub-reaches of one run together for a client of a server,
+        a second or two of work.
     """
 
     model: ClassVar[str]
     UNITS: ClassVar[Mapping[str, str | None]] = {}
+    max_work: ClassVar[int] = 200_000_000
 
     @abstractmethod
     def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:

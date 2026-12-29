@@ -79,6 +79,7 @@ from hydrolog.routing.reach import (
     Reach,
     ReachRun,
     RoutingNotice,
+    check_subreaches,
 )
 from hydrolog.routing.sections import TrapezoidalSection
 
@@ -419,6 +420,7 @@ class MuskingumCungeReach(Reach):
                 },
                 hint="Use a shorter hydrograph or a coarser time step.",
             )
+        check_subreaches("length_km", steps, refined, self.max_work)
         # NEH-630 appendix B: Dg <= exp(2.3 Cg) on the grid of the NRCS rule. A grid
         # with non-negative weights always meets it, so a grid beyond the limit is one
         # that this planner has replaced.

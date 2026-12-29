@@ -37,6 +37,7 @@ from hydrolog.routing.reach import (
     Reach,
     ReachRun,
     RoutingNotice,
+    check_subreaches,
 )
 
 __all__ = ["MAX_SUBSTEPS", "SPECS", "TIER_B", "MuskingumReach", "subreach_window"]
@@ -209,10 +210,14 @@ class MuskingumReach(Reach):
     def _plan(self, step_min: float, ordinates: int) -> _Plan:
         """Choose the sub-reaches, and the sub-steps when no whole number fits."""
         if self.subreaches is not None:
-            return self._explicit_plan(self.subreaches, step_min)
+            plan = self._explicit_plan(self.subreaches, step_min)
+            check_subreaches("subreaches", plan.subreaches, ordinates, self.max_work)
+            return plan
         lowest, highest = subreach_window(self.k_min, self.x, step_min)
         if lowest <= highest:
-            return _Plan(_rule_of_thumb(self.k_min, step_min, lowest, highest), 1)
+            count = _rule_of_thumb(self.k_min, step_min, lowest, highest)
+            check_subreaches("k_min", count, ordinates, self.max_work)
+            return _Plan(count, 1)
         for substeps in range(2, MAX_SUBSTEPS + 1):
             lowest, highest = subreach_window(self.k_min, self.x, step_min / substeps)
             if lowest <= highest:
@@ -251,6 +256,7 @@ class MuskingumReach(Reach):
                 hint="Use a shorter hydrograph, a shorter time step or a longer K.",
             )
         count = _rule_of_thumb(self.k_min, step_min / substeps, lowest, highest)
+        check_subreaches("k_min", count, refined, self.max_work)
         observation = SubstepsAdded(
             timestep_min=step_min,
             substeps=substeps,

@@ -95,6 +95,7 @@ from hydrolog.routing.reach import (
     ReachRun,
     RoutingNotice,
     RoutingResult,
+    check_subreaches,
 )
 
 __all__ = [
@@ -370,6 +371,7 @@ class LevelPoolReach(Reach):
     """
 
     model = "level-pool"
+    max_work = 2_000_000  # a loop in Python, not a filter of SciPy
 
     outflow_m3s = FormerName("outflow_m3_per_s")
 
@@ -478,6 +480,7 @@ class LevelPoolReach(Reach):
                 hint="Give the table some storage where the outflow rises.",
             )
         if step_min <= limit * (1.0 + ROUNDING):
+            check_subreaches("subreaches", self.subreaches, len(inflow), self.max_work)
             return _Plan(1, limit)
         substeps = math.ceil(step_min / limit * (1.0 - ROUNDING))
         reaches = (
@@ -520,6 +523,7 @@ class LevelPoolReach(Reach):
                 hint="Use a shorter hydrograph or a time step of at most "
                 f"{limit:g} min.",
             )
+        check_subreaches("subreaches", self.subreaches, refined, self.max_work)
         observation = TimestepRefined(
             timestep_min=step_min,
             substeps=substeps,

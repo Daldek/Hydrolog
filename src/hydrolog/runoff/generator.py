@@ -1,11 +1,11 @@
 """Hydrograph generator combining SCS-CN, unit hydrograph, and convolution."""
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin
+from szkarpawa import JsonResultMixin, check_work
 
 from hydrolog._field_names import FormerName
 from hydrolog._ranges import warn_if_outside
@@ -17,6 +17,10 @@ from hydrolog.runoff.nash_iuh import NashIUH
 from hydrolog.runoff.scs_cn import AMC, SCSCN
 from hydrolog.runoff.snyder_uh import SnyderUH
 from hydrolog.runoff.unit_hydrograph import SCSUnitHydrograph
+
+MAX_PRODUCTS: Final = 2_000_000_000
+"""Most products a convolution sums for a client of a server, a second of work: ten days
+of rain and a unit hydrograph of ten days have a tenth of them in steps of a minute."""
 
 
 @dataclass
@@ -388,6 +392,9 @@ class HydrographGenerator:
         warn_if_outside(
             self.uh_model, "timestep_min", dt, scale=uh_result.time_to_peak_min
         )
+
+        products = len(effective_mm) * len(uh_result.ordinates_m3_per_s)
+        check_work("timestep_min", products, MAX_PRODUCTS, "products to sum")
 
         # Perform convolution
         hydrograph = convolve_discrete(

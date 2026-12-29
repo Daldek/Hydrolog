@@ -77,13 +77,13 @@ source of the document: it is a fact of the data, not of the document.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, NoReturn
 
 import numpy as np
-from szkarpawa import Option, cite
+from szkarpawa import Option, check_work, cite
 
 from hydrolog._attribution import lines_of_document
 from hydrolog._field_names import by_present_names
@@ -123,6 +123,11 @@ _SOURCE_FIELDS: Final = (TIMES_MIN.name, _DISCHARGE.name, VALUE_COLUMN.name)
 _MADE_FIELDS: Final = ("watershed", "runoff", "rainfall")
 _KEPT: Final = frozenset({"timestep_mismatch", "start_mismatch"})
 """Reasons of :class:`RoutingNetwork` that stay ``validation_error`` (data facts)."""
+
+
+MAX_NODES: Final = 1_000
+"""Most nodes a client of a server may give: 300 subcatchments with their reaches and
+junctions; the work of the drawing and of a chain of reaches grows with their square."""
 
 
 @dataclass(frozen=True)
@@ -474,11 +479,20 @@ def _document(
     if network_file is not None:
         path = Path(os.fspath(network_file)).expanduser()
         document = read_json(path)
+        _check_nodes(document)
         return document, _Where(path), Path(os.path.realpath(path)).parent
     # a value that is not an object is reported by the reader, like one from a file
     document = NETWORK.normalize(network) if isinstance(network, Mapping) else network
     cite(lines_of_document(document))  # a file's lines read_json cited
+    _check_nodes(document)
     return document, _Where(None), None
+
+
+def _check_nodes(document: object) -> None:
+    """Refuse a network of more than :data:`MAX_NODES` nodes to a client of a server."""
+    nodes = document.get("nodes") if isinstance(document, Mapping) else None
+    if isinstance(nodes, Sequence):
+        check_work("network", len(nodes), MAX_NODES, "nodes")
 
 
 def load_network(
