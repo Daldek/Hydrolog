@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.20.1] - 2026-12-29
+
+Update public servers to this release.
 
 ### Fixed
 
@@ -23,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `stats low-flow-sequences` | 500,000 days from the first date to the last |
 
   The command line, Python and MCP over stdio have no such limit, and no result changes.
+- Szkarpawa `v0.9.0` → `v0.9.1`, Statystyk `v0.6.0` → `v0.6.1`, in the development group Meteorolog `v0.5.0` → `v0.5.1`: an unexpected failure of the REST server answers one fixed sentence with an `error_id`, no longer the exception's text, in which a path of the server could stand; the server's log has the cause under that id. The memory of the server is bounded: of request bodies, of answers and of the results of ended jobs ([Szkarpawa's changelog](https://github.com/Daldek/Szkarpawa/blob/v0.9.1/CHANGELOG.md)).
 
 ## [0.20.0] - 2026-12-27
 
