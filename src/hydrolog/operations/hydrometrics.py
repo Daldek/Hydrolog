@@ -24,6 +24,7 @@ from szkarpawa import (
     Notice,
     OperationOutput,
     capture_warnings,
+    check_work,
     cite,
     year_bounds,
 )
@@ -59,6 +60,7 @@ __all__ = [
 
 _MIN_PAIRS = 3  # the rating curve has three parameters
 _MIN_PERIOD_PAIRS = 30  # a period of a dated series is fitted from this many pairs
+_MAX_GAUGINGS = 300_000  # for a client of a server; the longest daily series has 60,000
 _MAX_BINS = 100_000  # guards the histogram of the water level zones against a tiny bin
 _NUMERIC_WARNINGS: tuple[type[Warning], ...] = (UserWarning, RuntimeWarning)
 _ALL_PAIRS = "all pairs"  # the curve of all the pairs in implausible_rating_curve
@@ -629,6 +631,7 @@ def hydrometrics_rating_curve(
                 hint="Choose hydrological years that the pairs cover.",
             )
         levels, flows, pair_years = levels[keep], flows[keep], pair_years[keep]
+    check_work("water_levels", len(levels), _MAX_GAUGINGS, "pairs")
     require_count(
         len(levels), _MIN_PAIRS, "Rating curve fitting", unit="measurement pairs"
     )

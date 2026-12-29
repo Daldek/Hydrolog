@@ -49,6 +49,7 @@ from szkarpawa import (
     Notice,
     OperationOutput,
     capture_warnings,
+    check_work,
     cite,
     year_bounds,
 )
@@ -382,6 +383,9 @@ def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
 
 
 _MAX_LISTED_YEARS = 10
+# What a client of a server may ask for (szkarpawa.check_work)
+_MAX_DAYS = 500_000  # the longest daily series has 92,000
+_MAX_PASSES = 99  # Ladson et al. (2013) use 3 for days and 9 for hours
 
 _YEAR_HINT = (
     "A hydrological year counts with a value on at least `min_year_days` days, unless "
@@ -1064,6 +1068,9 @@ def stats_low_flow_sequences(
     )
     record, series = series, select_years(series, first_year, last_year)
     dates_array = _dates_of(series)
+    if dates_array.size:
+        span = int((dates_array[-1] - dates_array[0]) // np.timedelta64(1, "D")) + 1
+        check_work("dates", span, _MAX_DAYS, "days from the first to the last")
     level, threshold_years, year_notices = _low_flow_threshold(
         record,
         series,
@@ -1522,6 +1529,7 @@ def stats_baseflow(
             details={"option": "passes", "reason": "odd", "value": str(passes)},
             hint="Use 3 (forward, backward, forward), 5, 7 ...",
         )
+    check_work("passes", passes, _MAX_PASSES, "passes of the filter")
     series = require_values(
         load_series(
             values=values,

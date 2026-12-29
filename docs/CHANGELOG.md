@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The REST server bounds the work of a call. A client that asks for far more than any use of a command gets a `validation_error`, `too_much_work`, with the `count` and the `maximum`:
+
+  | Command | Limit on the server |
+  |---|---|
+  | `route level-pool` | 20,000 sub-reaches, 2,000,000 ordinates of all of them together |
+  | `route muskingum`, `route muskingum-cunge` | 20,000 sub-reaches, 200,000,000 ordinates of all of them together |
+  | `route network`, `route schematic` | 1,000 nodes, and the limits of each reach |
+  | `hydrograph generate`, `report generate` | 2,000,000,000 products of the convolution, about 45,000 steps of rain and of the unit hydrograph each |
+  | `precip areal`, `idw` | 2,000,000 distances of gauges to grid points |
+  | `hydrometrics rating-curve` | 300,000 pairs |
+  | `stats baseflow` | 99 passes |
+  | `stats low-flow-sequences` | 500,000 days from the first date to the last |
+
+  The command line, Python and MCP over stdio have no such limit, and no result changes.
+
 ## [0.20.0] - 2026-12-27
 
 ### Attribution

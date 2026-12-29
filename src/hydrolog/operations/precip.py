@@ -13,7 +13,7 @@ from typing import Any, Literal, get_args
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
+from szkarpawa import JsonResultMixin, Notice, OperationOutput, check_work, cite
 
 from hydrolog.catalog.inputs import load_depth_duration, load_stations
 from hydrolog.catalog.notices import notice
@@ -55,6 +55,7 @@ HyetographType = Literal["block", "triangular", "beta", "euler_ii"]
 ArealMethod = Literal["arithmetic", "thiessen", "idw", "isohyet"]
 HYETOGRAPH_TYPES: tuple[str, ...] = get_args(HyetographType)
 AREAL_METHODS: tuple[str, ...] = get_args(ArealMethod)
+_MAX_DISTANCES = 2_000_000  # ten seconds: 20 gauges and 100,000 points of a grid
 
 
 @dataclass
@@ -548,6 +549,10 @@ def precip_areal(
     )
     if chosen == "grid":
         assert grid_x is not None and grid_y is not None
+        distances = len(points) * len(grid_x)
+        check_work(
+            "grid_x", distances, _MAX_DISTANCES, "distances of gauges to grid points"
+        )
         mean = areal_precipitation_idw(
             points, np.asarray(grid_x, dtype=np.float64), np.asarray(grid_y), exponent
         )
