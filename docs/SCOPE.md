@@ -4,7 +4,7 @@
 
 **Version:** 1.12
 **Date:** 2026-12-24
-**Status:** v0.20.0 released (2026-12-27)
+**Status:** v0.20.1 released (2026-12-29)
 
 ---
 
@@ -593,6 +593,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.18.1** | The rise of a flood over its base flow in Muskingum-Cunge, the end of an emptying reservoir, Snyder's Lc within L | `routing`, `runoff.snyder_uh` | ✅ Released |
 | **v0.19.0** | Documents read under the former and the present names of their fields, unknown fields passed over with a notice, percent on the limits of the texture classes | `catalog`, `operations`, `soil` | ✅ Released |
 | **v0.20.0** | The present names of the fields are written, the former names of options are gone, where a result comes from (`provenance`), a label for each option | `catalog`, `operations`, `cli` | ✅ Released |
+| **v0.20.1** | The server bounds the work a client may ask for, and its errors name no path of the server | `catalog`, `operations` | ✅ Released |
 
 ---
 
@@ -662,4 +663,4 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 **Document version:** 1.12
 **Last updated:** 2026-12-24
-**Status:** v0.20.0 released (2026-12-27)
+**Status:** v0.20.1 released (2026-12-29)
